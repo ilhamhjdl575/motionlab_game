@@ -1,6 +1,7 @@
 // =========================================================================
 // ฐานที่ 2: แผนที่นักสำรวจ (Distance vs Displacement — สเกลาร์ vs เวกเตอร์)
 // =========================================================================
+import { completeQuest } from "@/app/lib/quests";
 import {
   setupCanvas,
   fillRoundRect,
@@ -229,6 +230,7 @@ function checkMissionStatus(): void {
 
   mapState.missionPassed = passed;
   if (passed) {
+    completeQuest("map-m" + mapState.mission);
     mapState.isTimerRunning = false;
   }
 }

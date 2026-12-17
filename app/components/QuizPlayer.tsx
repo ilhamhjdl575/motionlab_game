@@ -11,6 +11,7 @@ import {
   isStageUnlocked,
   markStageCompleted,
 } from "@/app/lib/progress";
+import { areQuestsComplete, getDoneQuestIds } from "@/app/lib/quests";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 
@@ -50,6 +51,11 @@ export function QuizPlayer({ stage }: QuizPlayerProps) {
     const completed = getCompletedStages();
     if (!isStageUnlocked(stage, completed)) {
       router.replace("/select");
+    } else if (
+      !completed.includes(stage) &&
+      !areQuestsComplete(stage, getDoneQuestIds())
+    ) {
+      router.replace(`/lab/${stage}`);
     }
   }, [stage, router]);
 

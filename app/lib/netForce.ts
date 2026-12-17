@@ -1,6 +1,7 @@
 // =========================================================================
 // ฐานที่ 1: สนามประลองแรงลัพธ์ (Net Force Arena — กฎนิวตันข้อที่ 1 & 2)
 // =========================================================================
+import { completeQuest } from "@/app/lib/quests";
 import {
   setupCanvas,
   fillRoundRect,
@@ -265,12 +266,26 @@ export function resetNetForce(): void {
   renderNetForceCanvas();
 }
 
+const massesTried = new Set<number>();
+
+function trackQuests(netF: number, acc: number): void {
+  if (netF === 0 && getLeftForce() > 0) completeQuest("nf-balance");
+  if (nfState.mass === 10 && Math.abs(acc - 2) < 1e-9) {
+    completeQuest("nf-acc2");
+  }
+  if (netF !== 0) {
+    massesTried.add(nfState.mass);
+    if (massesTried.has(5) && massesTried.has(20)) completeQuest("nf-mass");
+  }
+}
+
 export function stepNetForce(dt: number): void {
   nfState.animTime += dt;
   if (!nfState.isRunning) return;
 
   const netF = getRightForce() - getLeftForce();
   const acc = netF / nfState.mass;
+  trackQuests(netF, acc);
   const timeScale = nfState.slowMo ? 0.225 : 0.45;
   const simDt = dt * timeScale;
 

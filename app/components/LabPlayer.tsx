@@ -34,6 +34,8 @@ import { NetForceLab } from "@/app/components/NetForceLab";
 import { ExplorerMapLab } from "@/app/components/ExplorerMapLab";
 import { SpaceLab } from "@/app/components/SpaceLab";
 import { LawModal } from "@/app/components/LawModal";
+import { QuestPanel, useDoneQuests } from "@/app/components/QuestPanel";
+import { areQuestsComplete } from "@/app/lib/quests";
 
 interface LabPlayerProps {
   initialStage: StageId;
@@ -172,6 +174,8 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
     };
   }, [authorized, initialStage, switchTab]);
 
+  const doneQuests = useDoneQuests();
+  const questsDone = areQuestsComplete(currentStage, doneQuests);
   const isCurrentCompleted = completedStages.includes(currentStage);
   const nextStage = currentStage < 3 ? ((currentStage + 1) as StageId) : null;
 
@@ -224,6 +228,7 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
         </main>
       ) : (
         <main className="main-container">
+          <QuestPanel stage={currentStage} />
           <NetForceLab isActive={currentStage === 1} />
           <ExplorerMapLab isActive={currentStage === 2} />
           <SpaceLab isActive={currentStage === 3} />
@@ -235,25 +240,33 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
               >
                 {isCurrentCompleted
                   ? `✅ ผ่านด่านที่ ${currentStage} แล้ว`
-                  : `🧠 ทดลองเสร็จแล้ว? ไปทำแบบทดสอบด่านที่ ${currentStage}`}
+                  : questsDone
+                  ? `🧠 ทำภารกิจครบแล้ว! ไปทำแบบทดสอบด่านที่ ${currentStage}`
+                  : `🎯 ทำภารกิจการทดลองให้ครบก่อน จึงจะทำแบบทดสอบได้`}
               </div>
               <div style={{ fontSize: "0.84rem", color: "#047857" }}>
                 {isCurrentCompleted
                   ? nextStage
                     ? `ปลดล็อกด่านที่ ${nextStage} เรียบร้อยแล้ว`
                     : "🏆 คุณผ่านครบทุกด่านแล้ว"
-                  : "ตอบ Quick-Check ให้ถูกเพื่อปลดล็อกด่านถัดไป"}
+                  : "ภารกิจครบแล้วจึงจะปลดล็อกแบบทดสอบ และตอบถูกเพื่อไปด่านถัดไป"}
               </div>
             </div>
 
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-              <Link
-                href={`/quiz/${currentStage}`}
-                className="btn btn-green"
-                style={{ textDecoration: "none" }}
-              >
-                🧠 {isCurrentCompleted ? "ทำแบบทดสอบซ้ำ" : "ไปทำแบบทดสอบ"}
-              </Link>
+              {questsDone || isCurrentCompleted ? (
+                <Link
+                  href={`/quiz/${currentStage}`}
+                  className="btn btn-green"
+                  style={{ textDecoration: "none" }}
+                >
+                  🧠 {isCurrentCompleted ? "ทำแบบทดสอบซ้ำ" : "ไปทำแบบทดสอบ"}
+                </Link>
+              ) : (
+                <button type="button" className="btn btn-slate" disabled>
+                  🔒 ทำภารกิจให้ครบก่อน
+                </button>
+              )}
               {isCurrentCompleted && nextStage && (
                 <button
                   type="button"

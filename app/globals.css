@@ -1497,3 +1497,33 @@ canvas {
   justify-content: space-between;
   gap: 12px;
 }
+
+/* ---------- Quest panel ---------- */
+.quest-panel {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fffbeb;
+  border: 1.5px solid #f59e0b;
+}
+.quest-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: #92400e;
+  margin-bottom: 8px;
+}
+.quest-count {
+  background: #f59e0b;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+.quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.quest-item { display: flex; gap: 8px; align-items: flex-start; }
+.quest-title { font-weight: 700; font-size: 0.86rem; color: #78350f; }
+.quest-item.done .quest-title { color: #047857; text-decoration: line-through; }
+.quest-hint { font-size: 0.78rem; color: #92400e; opacity: 0.85; }

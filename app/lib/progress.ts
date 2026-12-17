@@ -1,4 +1,5 @@
 import { StageId } from "@/app/lib/stages";
+import { resetQuests } from "@/app/lib/quests";
 
 const STORAGE_KEY = "motionlab_progress_v1";
 export const PROGRESS_UPDATED_EVENT = "motionlab:progress-updated";
@@ -56,5 +57,6 @@ export function resetProgress(): void {
   } catch {
     // ignore
   }
+  resetQuests();
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
 }

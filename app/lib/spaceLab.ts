@@ -1,6 +1,7 @@
 // =========================================================================
 // ฐานที่ 3: ห้องทดลองอวกาศ (Push & Glide — กฎนิวตันครบทั้ง 3 ข้อ)
 // =========================================================================
+import { completeQuest } from "@/app/lib/quests";
 import {
   setupCanvas,
   fillRoundRect,
@@ -179,6 +180,32 @@ function spawnGasParticles(): void {
   }
 }
 
+let coastTime = 0;
+let boostTimer = 0;
+const boostTimes: Record<number, number> = {};
+
+function trackQuests(dt: number): void {
+  const speed = Math.abs(pgState.vel);
+  if (speed >= 10) completeQuest("sp-speed10");
+
+  // ปิดเครื่อง (ไม่มีแรง) แล้วลอยต่อที่ความเร็ว >= 5 m/s
+  if (pgState.pushDir === 0 && speed >= 5) {
+    coastTime += dt;
+    if (coastTime >= 3) completeQuest("sp-coast");
+  } else {
+    coastTime = 0;
+  }
+
+  // เร่งจากหยุดนิ่งให้ถึง 5 m/s ด้วยมวลต่างกันอย่างน้อย 2 ค่า
+  if (pgState.pushDir !== 0 && speed < 5) boostTimer += dt;
+  if (speed < 0.05) boostTimer = 0;
+  if (speed >= 5 && boostTimer > 0) {
+    boostTimes[pgState.mass] = boostTimer;
+    boostTimer = 0;
+    if (Object.keys(boostTimes).length >= 2) completeQuest("sp-mass");
+  }
+}
+
 export function stepPushGlide(dt: number): void {
   const force = pgState.pushDir * pgState.pushForce;
   const acc = force / pgState.mass;
@@ -188,6 +215,8 @@ export function stepPushGlide(dt: number): void {
   if (pgState.pushDir === 0 && Math.abs(pgState.vel) < 0.05) {
     pgState.vel = 0;
   }
+
+  trackQuests(dt);
 
   pgState.worldX += pgState.vel * dt;
   pgState.bgOffset = -pgState.worldX * PIXELS_PER_METER;
