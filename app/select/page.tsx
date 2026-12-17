@@ -70,7 +70,7 @@ export default function SelectStagePage() {
             </p>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <span className="stage-done-pill">
               ความคืบหน้า: {hydrated ? completedStages.length : 0}/
               {STAGES.length} ด่าน
@@ -86,6 +86,21 @@ export default function SelectStagePage() {
               </button>
             )}
           </div>
+        </div>
+
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-valuenow={hydrated ? completedStages.length : 0}
+          aria-valuemin={0}
+          aria-valuemax={STAGES.length}
+        >
+          <div
+            className="progress-fill"
+            style={{
+              width: `${hydrated ? (completedStages.length / STAGES.length) * 100 : 0}%`,
+            }}
+          />
         </div>
 
         <div className="stage-grid">

@@ -27,62 +27,19 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
       className={`tab-panel${isActive ? " active" : ""}`}
     >
       <div className="card" style={{ borderColor: "#c7d2fe" }}>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: "10px",
-          }}
-        >
-          <div
+        <div className="quest-card-header">
+          <span
             style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "center",
-              gap: "8px",
-              flex: 1,
+              background: "#4f46e5",
+              color: "#fff",
+              fontSize: "0.8rem",
+              fontWeight: 700,
+              padding: "5px 12px",
+              borderRadius: "8px",
             }}
           >
-            <span
-              style={{
-                background: "#4f46e5",
-                color: "#fff",
-                fontSize: "0.78rem",
-                fontWeight: 700,
-                padding: "4px 10px",
-                borderRadius: "8px",
-              }}
-            >
-              🎯 ภารกิจท้าทาย
-            </span>
-            <select
-              id="map-mission-select"
-              defaultValue="1"
-              onChange={selectMission}
-              style={{
-                padding: "7px 12px",
-                borderRadius: "10px",
-                border: "1px solid #cbd5e1",
-                fontFamily: "inherit",
-                fontSize: "0.85rem",
-                fontWeight: 600,
-                background: "#f8fafc",
-                maxWidth: "100%",
-              }}
-            >
-              <option value="1">
-                ภารกิจที่ 1: เดินทางจากบ้าน 🏠 ไปถึงโรงเรียน 🏫
-              </option>
-              <option value="2">
-                ภารกิจที่ 2: เดินให้ได้ระยะทางอย่างน้อย 80 m แต่การกระจัดเป็น 0 m
-              </option>
-              <option value="3">
-                ภารกิจที่ 3: เดินแนวตั้งฉาก (30 m + 40 m) ให้ได้ขนาดการกระจัด 50.0 m
-              </option>
-            </select>
-          </div>
+            🎯 ภารกิจท้าทาย
+          </span>
           <div
             id="map-mission-badge"
             style={{
@@ -97,6 +54,25 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
             ⏳ กำลังปฏิบัติภารกิจ...
           </div>
         </div>
+
+        <select
+          id="map-mission-select"
+          defaultValue="1"
+          onChange={selectMission}
+          className="quest-select"
+          aria-label="เลือกภารกิจท้าทาย"
+        >
+          <option value="1">
+            ภารกิจที่ 1: เดินทางจากบ้าน 🏠 ไปถึงโรงเรียน 🏫
+          </option>
+          <option value="2">
+            ภารกิจที่ 2: เดินให้ได้ระยะทางอย่างน้อย 80 m แต่การกระจัดเป็น 0 m
+          </option>
+          <option value="3">
+            ภารกิจที่ 3: เดินแนวตั้งฉาก (30 m + 40 m) ให้ได้ขนาดการกระจัด 50.0 m
+          </option>
+        </select>
+
         <p style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "8px" }}>
           คำแนะนำ: คลิกช่องบนแผนที่ที่อยู่ติดกับตัวละคร 🚶
           หรือกดปุ่มลูกศรเพื่อเดิน (1 ช่อง = 10 m) • ห้ามเดินผ่านสิ่งกีดขวาง

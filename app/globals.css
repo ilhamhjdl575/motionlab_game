@@ -1500,30 +1500,265 @@ canvas {
 
 /* ---------- Quest panel ---------- */
 .quest-panel {
-  margin-bottom: 12px;
-  padding: 12px 16px;
-  border-radius: 14px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
   background: #fffbeb;
   border: 1.5px solid #f59e0b;
+  box-shadow: var(--shadow-sm);
 }
+
+.quest-panel.all-done {
+  background: #ecfdf5;
+  border-color: #10b981;
+}
+
 .quest-head {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   color: #92400e;
   margin-bottom: 8px;
 }
+
+.quest-panel.all-done .quest-head {
+  color: #065f46;
+}
+
+.quest-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.quest-complete-badge {
+  background: #10b981;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
 .quest-count {
   background: #f59e0b;
   color: #fff;
-  padding: 2px 10px;
+  padding: 3px 11px;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
-.quest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.quest-item { display: flex; gap: 8px; align-items: flex-start; }
-.quest-title { font-weight: 700; font-size: 0.86rem; color: #78350f; }
-.quest-item.done .quest-title { color: #047857; text-decoration: line-through; }
-.quest-hint { font-size: 0.78rem; color: #92400e; opacity: 0.85; }
+
+.quest-count.done {
+  background: #059669;
+}
+
+.quest-progress-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(245, 158, 11, 0.22);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.quest-panel.all-done .quest-progress-track {
+  background: rgba(16, 185, 129, 0.2);
+}
+
+.quest-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b 0%, #10b981 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.quest-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.quest-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid #fde68a;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.quest-item.done {
+  background: rgba(236, 253, 245, 0.95);
+  border-color: #6ee7b7;
+}
+
+.quest-check {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.quest-item.done .quest-check {
+  background: transparent;
+  font-size: 1.05rem;
+}
+
+.quest-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.quest-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: #78350f;
+}
+
+.quest-item.done .quest-title {
+  color: #065f46;
+}
+
+.quest-hint {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #92400e;
+  margin-top: 3px;
+}
+
+.quest-done-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #059669;
+  margin-top: 2px;
+}
+
+@media (max-width: 639px) {
+  .quest-panel {
+    padding: 12px;
+  }
+
+  .quest-list {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+/* ========================================================================= */
+/* Responsive Quest Views (Mobile, Tablet, Desktop)                          */
+/* ========================================================================= */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.quest-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.quest-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.quest-select:focus {
+  outline: none;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.quiz-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.quiz-opt {
+  min-height: 48px;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 960px) and (min-width: 640px) {
+  .stage-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .select-main {
+    padding: 20px 12px 36px;
+  }
+
+  .select-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stage-card {
+    padding: 16px;
+  }
+
+  .stage-clear-banner {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .stage-clear-banner .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .quiz-box {
+    padding: 14px;
+  }
+}
