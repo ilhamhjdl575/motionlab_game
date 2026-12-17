@@ -227,13 +227,14 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
           </div>
         </main>
       ) : (
-        <main className="main-container">
-          <QuestPanel stage={currentStage} />
-          <NetForceLab isActive={currentStage === 1} />
-          <ExplorerMapLab isActive={currentStage === 2} />
-          <SpaceLab isActive={currentStage === 3} />
+        <main className="main-container with-sidebar">
+          <div className="lab-workspace-grid">
+            <div className="lab-workspace-main">
+              <NetForceLab isActive={currentStage === 1} />
+              <ExplorerMapLab isActive={currentStage === 2} />
+              <SpaceLab isActive={currentStage === 3} />
 
-          <div className="stage-clear-banner">
+              <div className="stage-clear-banner">
             <div>
               <div
                 style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}
@@ -276,6 +277,12 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
                   ▶ ไปด่านที่ {nextStage}
                 </button>
               )}
+            </div>
+          </div>
+            </div>
+
+            <div className="lab-workspace-aside">
+              <QuestPanel stage={currentStage} />
             </div>
           </div>
         </main>
