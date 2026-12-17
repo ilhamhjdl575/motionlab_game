@@ -9,7 +9,6 @@ import {
   toggleNetForceRun,
   resetNetForce,
 } from "@/app/lib/netForce";
-import { QuizBox } from "@/app/components/QuizBox";
 
 interface NetForceLabProps {
   isActive: boolean;
@@ -42,12 +41,6 @@ const TEAMS = [
     magColor: "#c2410c",
     plusClass: "step-plus-right",
   },
-];
-
-const QUIZ_OPTIONS = [
-  { choice: "A" as const, label: "ก. ไปทางขวา ด้วยความเร่ง 8.0 m/s²" },
-  { choice: "B" as const, label: "ข. ไปทางซ้าย ด้วยความเร่ง 2.0 m/s²" },
-  { choice: "C" as const, label: "ค. หยุดนิ่ง ไม่เคลื่อนที่ (a = 0 m/s²)" },
 ];
 
 export function NetForceLab({ isActive }: NetForceLabProps) {
@@ -265,12 +258,6 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
           </div>
         ))}
       </div>
-
-      <QuizBox
-        stage={1}
-        question="คำถาม: ถ้าฝั่งซ้ายออกแรงดึง 50 N และฝั่งขวาออกแรงดึง 30 N กล่องมวล 10 kg จะเคลื่อนที่ไปทางใด และมีความเร่งเท่าใด?"
-        options={QUIZ_OPTIONS}
-      />
     </section>
   );
 }

@@ -1,9 +1,15 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { openLawModal } from "@/app/lib/modal";
+import {
+  PROGRESS_UPDATED_EVENT,
+  getCompletedStages,
+  isStageUnlocked,
+} from "@/app/lib/progress";
 import {
   updateNetForceUI,
   stepNetForce,
@@ -19,7 +25,6 @@ import {
 import {
   setSpacePushDir,
   releaseSpacePushDir,
-  initSpaceLab,
   stepPushGlide,
   renderSpaceCanvas,
 } from "@/app/lib/spaceLab";
@@ -35,32 +40,64 @@ interface LabPlayerProps {
 }
 
 export function LabPlayer({ initialStage }: LabPlayerProps) {
+  const router = useRouter();
   const activeTabRef = useRef<StageId>(initialStage);
+  const [currentStage, setCurrentStage] = useState<StageId>(initialStage);
+  const [completedStages, setCompletedStages] = useState<StageId[]>([]);
+  const [authorized, setAuthorized] = useState<boolean>(initialStage === 1);
 
-  const switchTab = useCallback((tabIndex: StageId) => {
-    activeTabRef.current = tabIndex;
-    for (let i = 1; i <= 3; i++) {
-      const panel = document.getElementById("tab-panel-" + i);
-      const btn = document.getElementById("tab-btn-" + i);
-      if (i === tabIndex) {
-        panel?.classList.add("active");
-        btn?.classList.add("active");
-      } else {
-        panel?.classList.remove("active");
-        btn?.classList.remove("active");
+  const switchTab = useCallback(
+    (tabIndex: StageId) => {
+      const completed = getCompletedStages();
+      if (!isStageUnlocked(tabIndex, completed)) return;
+
+      activeTabRef.current = tabIndex;
+      setCurrentStage(tabIndex);
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById("tab-panel-" + i);
+        const btn = document.getElementById("tab-btn-" + i);
+        if (i === tabIndex) {
+          panel?.classList.add("active");
+          btn?.classList.add("active");
+        } else {
+          panel?.classList.remove("active");
+          btn?.classList.remove("active");
+        }
       }
-    }
 
-    requestAnimationFrame(() => {
-      if (tabIndex === 1) renderNetForceCanvas();
-      if (tabIndex === 2) renderMapCanvas();
-      if (tabIndex === 3) renderSpaceCanvas();
-    });
-  }, []);
+      requestAnimationFrame(() => {
+        if (tabIndex === 1) renderNetForceCanvas();
+        if (tabIndex === 2) renderMapCanvas();
+        if (tabIndex === 3) renderSpaceCanvas();
+      });
+    },
+    []
+  );
 
   useEffect(() => {
+    const completed = getCompletedStages();
+    setCompletedStages(completed);
+
+    if (!isStageUnlocked(initialStage, completed)) {
+      setAuthorized(false);
+      router.replace("/select");
+      return;
+    }
+    setAuthorized(true);
+
+    const onProgressUpdate = () => {
+      setCompletedStages(getCompletedStages());
+    };
+    window.addEventListener(PROGRESS_UPDATED_EVENT, onProgressUpdate);
+    return () => {
+      window.removeEventListener(PROGRESS_UPDATED_EVENT, onProgressUpdate);
+    };
+  }, [initialStage, router]);
+
+  useEffect(() => {
+    if (!authorized) return;
+
     const cleanMap = initExplorerMap();
-    const cleanSpace = initSpaceLab();
     updateNetForceUI();
     updateMapUI();
     switchTab(initialStage);
@@ -132,9 +169,11 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
       window.removeEventListener("keyup", handleKeyUp);
       window.removeEventListener("resize", handleResize);
       cleanMap();
-      cleanSpace();
     };
-  }, [initialStage, switchTab]);
+  }, [authorized, initialStage, switchTab]);
+
+  const isCurrentCompleted = completedStages.includes(currentStage);
+  const nextStage = currentStage < 3 ? ((currentStage + 1) as StageId) : null;
 
   return (
     <>
@@ -145,16 +184,27 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
               ← เลือกด่าน
             </Link>
             <nav className="tab-nav" role="tablist">
-              {STAGES.map((stage) => (
-                <button
-                  key={stage.id}
-                  id={`tab-btn-${stage.id}`}
-                  className={`tab-btn${initialStage === stage.id ? " active" : ""}`}
-                  onClick={() => switchTab(stage.id)}
-                >
-                  {stage.shortLabel}
-                </button>
-              ))}
+              {STAGES.map((stage) => {
+                const unlocked = isStageUnlocked(stage.id, completedStages);
+                const done = completedStages.includes(stage.id);
+                return (
+                  <button
+                    key={stage.id}
+                    id={`tab-btn-${stage.id}`}
+                    disabled={!unlocked}
+                    className={`tab-btn${currentStage === stage.id ? " active" : ""}`}
+                    onClick={() => switchTab(stage.id)}
+                    title={
+                      unlocked
+                        ? stage.title
+                        : `ต้องผ่านด่านที่ ${stage.id - 1} ก่อน`
+                    }
+                  >
+                    {!unlocked ? "🔒 " : done ? "✅ " : ""}
+                    {stage.shortLabel}
+                  </button>
+                );
+              })}
             </nav>
             <button className="btn-law-guide" onClick={openLawModal}>
               <span>📖</span> <span>สรุปกฎฟิสิกส์ทั้งหมด</span>
@@ -163,11 +213,60 @@ export function LabPlayer({ initialStage }: LabPlayerProps) {
         }
       />
 
-      <main className="main-container">
-        <NetForceLab isActive={initialStage === 1} />
-        <ExplorerMapLab isActive={initialStage === 2} />
-        <SpaceLab isActive={initialStage === 3} />
-      </main>
+      {!authorized ? (
+        <main className="main-container">
+          <div className="card" style={{ textAlign: "center", padding: "40px" }}>
+            <div style={{ fontSize: "2rem", marginBottom: "8px" }}>🔒</div>
+            <div style={{ fontWeight: 700, fontSize: "1.1rem" }}>
+              ด่านนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกด่าน...
+            </div>
+          </div>
+        </main>
+      ) : (
+        <main className="main-container">
+          <NetForceLab isActive={currentStage === 1} />
+          <ExplorerMapLab isActive={currentStage === 2} />
+          <SpaceLab isActive={currentStage === 3} />
+
+          <div className="stage-clear-banner">
+            <div>
+              <div
+                style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}
+              >
+                {isCurrentCompleted
+                  ? `✅ ผ่านด่านที่ ${currentStage} แล้ว`
+                  : `🧠 ทดลองเสร็จแล้ว? ไปทำแบบทดสอบด่านที่ ${currentStage}`}
+              </div>
+              <div style={{ fontSize: "0.84rem", color: "#047857" }}>
+                {isCurrentCompleted
+                  ? nextStage
+                    ? `ปลดล็อกด่านที่ ${nextStage} เรียบร้อยแล้ว`
+                    : "🏆 คุณผ่านครบทุกด่านแล้ว"
+                  : "ตอบ Quick-Check ให้ถูกเพื่อปลดล็อกด่านถัดไป"}
+              </div>
+            </div>
+
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              <Link
+                href={`/quiz/${currentStage}`}
+                className="btn btn-green"
+                style={{ textDecoration: "none" }}
+              >
+                🧠 {isCurrentCompleted ? "ทำแบบทดสอบซ้ำ" : "ไปทำแบบทดสอบ"}
+              </Link>
+              {isCurrentCompleted && nextStage && (
+                <button
+                  type="button"
+                  className="btn btn-green"
+                  onClick={() => switchTab(nextStage)}
+                >
+                  ▶ ไปด่านที่ {nextStage}
+                </button>
+              )}
+            </div>
+          </div>
+        </main>
+      )}
 
       <LawModal />
       <GameFooter />

@@ -7,8 +7,9 @@ import {
   toggleSpaceDots,
   toggleSpaceGraph,
   stopSpacecraft,
+  setSpacePushDir,
+  releaseSpacePushDir,
 } from "@/app/lib/spaceLab";
-import { QuizBox } from "@/app/components/QuizBox";
 
 interface SpaceLabProps {
   isActive: boolean;
@@ -20,18 +21,6 @@ const MASS_OPTIONS = [
   { mass: 1, label: "เบา" },
   { mass: 2, label: "ปานกลาง" },
   { mass: 4, label: "หนัก" },
-];
-
-const QUIZ_OPTIONS = [
-  { choice: "A" as const, label: "ก. ค่อยๆ ช้าลงจนหยุดนิ่งเพราะไม่มีแรงผลัก" },
-  {
-    choice: "B" as const,
-    label: "ข. เคลื่อนที่ต่อไปด้วยความเร็ว 10 m/s คงที่ (กฎข้อที่ 1)",
-  },
-  {
-    choice: "C" as const,
-    label: "ค. เคลื่อนที่เร็วขึ้นเรื่อยๆ เพราะแรงปฏิกิริยา",
-  },
 ];
 
 export function SpaceLab({ isActive }: SpaceLabProps) {
@@ -156,11 +145,40 @@ export function SpaceLab({ isActive }: SpaceLabProps) {
             (ปล่อยมือเมื่อต้องการหยุดออกแรง)
           </div>
           <div className="grid-3-keep">
-            <button id="pg-push-left" className="hold-btn btn-blue">
+            <button
+              id="pg-push-left"
+              type="button"
+              className="hold-btn btn-blue"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setSpacePushDir(-1);
+              }}
+              onMouseUp={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(-1);
+              }}
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(-1);
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                setSpacePushDir(-1);
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(-1);
+              }}
+              onTouchCancel={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(-1);
+              }}
+            >
               <span style={{ fontSize: "1.15rem" }}>◀ 🔥</span>
               <span>ผลักไปทางซ้าย (◀)</span>
             </button>
             <button
+              type="button"
               className="hold-btn"
               style={{ background: "#e2e8f0", color: "#1e293b" }}
               onClick={stopSpacecraft}
@@ -168,7 +186,35 @@ export function SpaceLab({ isActive }: SpaceLabProps) {
               <span style={{ fontSize: "1.15rem" }}>⏹</span>
               <span>หยุดยาน / รีเซ็ต</span>
             </button>
-            <button id="pg-push-right" className="hold-btn btn-orange">
+            <button
+              id="pg-push-right"
+              type="button"
+              className="hold-btn btn-orange"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                setSpacePushDir(1);
+              }}
+              onMouseUp={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(1);
+              }}
+              onMouseLeave={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(1);
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                setSpacePushDir(1);
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(1);
+              }}
+              onTouchCancel={(e) => {
+                e.preventDefault();
+                releaseSpacePushDir(1);
+              }}
+            >
               <span style={{ fontSize: "1.15rem" }}>🔥 ▶</span>
               <span>ผลักไปทางขวา (▶)</span>
             </button>
@@ -256,12 +302,6 @@ export function SpaceLab({ isActive }: SpaceLabProps) {
           </div>
         </div>
       </div>
-
-      <QuizBox
-        stage={3}
-        question="คำถาม: ขณะยานอวกาศกำลังเคลื่อนที่ด้วยความเร็ว 10 m/s ในอวกาศที่ไร้แรงต้าน แล้วนักบินปิดเครื่องยนต์ (F = 0 N) ยานอวกาศจะเป็นอย่างไร?"
-        options={QUIZ_OPTIONS}
-      />
     </section>
   );
 }

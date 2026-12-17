@@ -9,7 +9,6 @@ import {
   setExplorerSpeed,
   toggleMapTriangle,
 } from "@/app/lib/explorerMap";
-import { QuizBox } from "@/app/components/QuizBox";
 
 interface ExplorerMapLabProps {
   isActive: boolean;
@@ -19,15 +18,6 @@ const SPEED_OPTIONS = [
   { speed: 5, label: "🚶 ช้า" },
   { speed: 10, label: "🏃 ปกติ" },
   { speed: 20, label: "⚡ เร็ว" },
-];
-
-const QUIZ_OPTIONS = [
-  { choice: "A" as const, label: "ก. 70.0 m (เท่ากับระยะทางรวม)" },
-  {
-    choice: "B" as const,
-    label: "ข. 50.0 m (ตามทฤษฎีบทพีทาโกรัส √(30² + 40²))",
-  },
-  { choice: "C" as const, label: "ค. 10.0 m (นำ 40 m ลบด้วย 30 m)" },
 ];
 
 export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
@@ -476,18 +466,6 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
           </div>
         </div>
       </div>
-
-      <QuizBox
-        stage={2}
-        question={
-          <>
-            คำถาม: นักเรียนเดินไปทางทิศตะวันออก 30 m
-            แล้วเลี้ยวขึ้นไปทางทิศเหนืออีก 40 m ขนาดของการกระจัด (
-            <span className="vec">s</span>) จะมีค่าเท่าใด?
-          </>
-        }
-        options={QUIZ_OPTIONS}
-      />
     </section>
   );
 }
