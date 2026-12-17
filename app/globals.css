@@ -1441,3 +1441,59 @@ canvas {
 .nav-link-btn:hover {
   background: rgba(255, 255, 255, 0.28);
 }
+
+/* ========================================================================= */
+/* Sequential Stage Unlocking & Progress UI                                  */
+/* ========================================================================= */
+.stage-card.locked {
+  opacity: 0.72;
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+
+.stage-card.locked:hover {
+  transform: none;
+  border-color: #cbd5e1;
+}
+
+.stage-play-btn.locked {
+  background: #cbd5e1;
+  color: #475569;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.stage-play-btn.locked:hover {
+  opacity: 1;
+}
+
+.stage-done-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.tab-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.stage-clear-banner {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border: 1.5px solid #10b981;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
