@@ -1975,3 +1975,27 @@ canvas {
   border-color: #3b82f6;
   background: #ffffff;
 }
+
+/* ป้ายสถานะการเชื่อมต่อเซิร์ฟเวอร์ */
+.api-status-badge {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+}
+.api-status-badge.online { color: #047857; border-color: #a7f3d0; }
+.api-status-badge.offline { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+.api-status-badge.online .api-status-text { display: none; }
+.api-status-badge.online:hover .api-status-text { display: inline; }

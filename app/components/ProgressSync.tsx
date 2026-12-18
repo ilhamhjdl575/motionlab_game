@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 import {
+  checkApi,
+  getApiStatus,
+  subscribeApiStatus,
   fetchServerLevels,
   fetchServerProgress,
   fetchServerQuests,
@@ -21,7 +24,11 @@ import { getDoneQuestIds, mergeDoneQuests } from "@/app/lib/quests";
 /** โหลดความคืบหน้าจากฐานข้อมูลมาผสานกับ localStorage ตอนเปิดเว็บ (และอัปโหลดส่วนที่ขาด) */
 export function ProgressSync() {
   useEffect(() => {
-    void (async () => {
+    let running = false;
+    const sync = async () => {
+      if (running) return;
+      running = true;
+      try {
       const [progress, levels, quests] = await Promise.all([
         fetchServerProgress(),
         fetchServerLevels(),
@@ -48,7 +55,24 @@ export function ProgressSync() {
         local.filter((q) => !quests.doneQuestIds.includes(q)).forEach(saveQuest);
       }
       window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
-    })();
+      } finally {
+        running = false;
+      }
+    };
+
+    // ตรวจสถานะ API ตอนเปิดเว็บและทุก 30 วินาที — กลับมาออนไลน์เมื่อไรให้ซิงก์ความคืบหน้าที่ค้างอยู่ทันที
+    let wasOnline = false;
+    const unsubscribe = subscribeApiStatus(() => {
+      const online = getApiStatus() === "online";
+      if (online && !wasOnline) void sync();
+      wasOnline = online;
+    });
+    void checkApi();
+    const timer = window.setInterval(() => void checkApi(), 30000);
+    return () => {
+      unsubscribe();
+      window.clearInterval(timer);
+    };
   }, []);
   return null;
 }

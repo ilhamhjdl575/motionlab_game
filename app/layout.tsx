@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ProgressSync } from "@/app/components/ProgressSync";
+import { ApiStatusBadge } from "@/app/components/ApiStatusBadge";
 
 export const metadata: Metadata = {
   title: "MotionLab Basic — ห้องทดลองแรงและการเคลื่อนที่ (ม.ต้น)",
@@ -18,6 +19,7 @@ export default function RootLayout({
       <body>
         <ProgressSync />
         {children}
+        <ApiStatusBadge />
       </body>
     </html>
   );
