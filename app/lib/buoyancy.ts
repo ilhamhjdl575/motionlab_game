@@ -1,0 +1,325 @@
+// =========================================================================
+// ห้องทดลองความดันในของเหลวและแรงพยุง (ว 2.2): P = ρgh, B = ρ_ของเหลว·g·V_จม, ลอย/จม
+// ถังของเหลว + วัตถุ: เลือกวัตถุ ของเหลว ปริมาตร แล้วปล่อยวัตถุ; เลื่อนหัววัดความดันตามความลึก
+// =========================================================================
+import type { LevelRow } from "@/app/lib/levelStore";
+import {
+  canCompleteQuest,
+  completeQuest,
+  getDoneQuestIds,
+} from "@/app/lib/quests";
+import { setupCanvas, drawVectorArrow } from "./canvas";
+
+export type MaterialKey = "wood" | "ice" | "plastic" | "alu";
+export type LiquidKey = "oil" | "water" | "salt";
+
+/** ความหนาแน่นหน่วย g/cm³ */
+export const MATERIALS: Record<MaterialKey, { label: string; rho: number; color: string }> = {
+  wood: { label: "ไม้", rho: 0.6, color: "#b45309" },
+  ice: { label: "น้ำแข็ง", rho: 0.9, color: "#bae6fd" },
+  plastic: { label: "พลาสติกพิเศษ", rho: 1.2, color: "#a78bfa" },
+  alu: { label: "อะลูมิเนียม", rho: 2.7, color: "#94a3b8" },
+};
+
+export const LIQUIDS: Record<LiquidKey, { label: string; rho: number; color: string }> = {
+  oil: { label: "น้ำมัน", rho: 0.8, color: "rgba(250, 204, 21, 0.42)" },
+  water: { label: "น้ำ", rho: 1.0, color: "rgba(56, 189, 248, 0.42)" },
+  salt: { label: "น้ำเกลือ", rho: 1.2, color: "rgba(20, 184, 166, 0.45)" },
+};
+
+export const VOLUMES = [100, 200, 300] as const;
+export const MAX_PROBE_CM = 30;
+
+const G = 10;
+const TANK_DEPTH = 0.3; // m
+const START_Y = -0.1; // ศูนย์กลางวัตถุก่อนปล่อย (เหนือผิวของเหลว)
+const DRAG = 5;
+
+const bState = {
+  material: "wood" as MaterialKey,
+  liquid: "water" as LiquidKey,
+  volume: 200 as number,
+  probeCm: 0,
+  released: false,
+  y: START_Y,
+  v: 0,
+  restTime: 0,
+  sinceReset: 0,
+  probeTime: 0,
+};
+
+function sideLength(): number {
+  return Math.cbrt(bState.volume * 1e-6);
+}
+
+function submergedFraction(): number {
+  const hh = sideLength() / 2;
+  return Math.max(0, Math.min(1, (bState.y + hh) / (2 * hh)));
+}
+
+function getForces() {
+  const vm3 = bState.volume * 1e-6;
+  const rhoO = MATERIALS[bState.material].rho * 1000;
+  const rhoL = LIQUIDS[bState.liquid].rho * 1000;
+  const weight = rhoO * vm3 * G;
+  const frac = submergedFraction();
+  const buoy = rhoL * G * vm3 * frac;
+  return { weight, buoy, frac, rhoO, rhoL, mass: rhoO * vm3 };
+}
+
+function probePressure(): number {
+  return LIQUIDS[bState.liquid].rho * 1000 * G * (bState.probeCm / 100);
+}
+
+function setActive(prefix: string, keys: string[], active: string): void {
+  keys.forEach((k) => {
+    document.getElementById(prefix + k)?.classList.toggle("active", k === active);
+  });
+}
+
+export function setBuoyancyMaterial(key: MaterialKey): void {
+  bState.material = key;
+  setActive("bu-mat-", Object.keys(MATERIALS), key);
+  dropObject(false);
+}
+
+export function setBuoyancyLiquid(key: LiquidKey): void {
+  bState.liquid = key;
+  setActive("bu-liq-", Object.keys(LIQUIDS), key);
+  dropObject(false);
+}
+
+export function setBuoyancyVolume(v: number): void {
+  bState.volume = v;
+  setActive("bu-vol-", VOLUMES.map(String), String(v));
+  dropObject(false);
+}
+
+export function setProbeDepth(cm: number): void {
+  bState.probeCm = Math.max(0, Math.min(MAX_PROBE_CM, cm));
+  const label = document.getElementById("bu-probe-label");
+  if (label) label.textContent = bState.probeCm + " cm";
+}
+
+/** ปล่อยวัตถุ (release=true) หรือวางกลับตำแหน่งเริ่มต้น (release=false) */
+export function dropObject(release: boolean): void {
+  bState.released = release;
+  bState.y = START_Y;
+  bState.v = 0;
+  bState.restTime = 0;
+}
+
+/** คืนห้องทดลองเป็นค่าเริ่มต้นทั้งหมด: ไม้ 200 cm³ ในน้ำ หัววัดที่ผิว */
+export function resetBuoyancyAll(): void {
+  setBuoyancyMaterial("wood");
+  setBuoyancyLiquid("water");
+  setBuoyancyVolume(200);
+  setProbeDepth(0);
+  const input = document.getElementById("bu-probe-input") as HTMLInputElement | null;
+  if (input) input.value = "0";
+  dropObject(false);
+  bState.sinceReset = 0;
+  bState.probeTime = 0;
+}
+
+/** ตั้งค่าสำหรับด่านย่อยแบบนำทาง: ไม้ในน้ำ 200 cm³ */
+export function applyBuoyancyGuidedPreset(): void {
+  setBuoyancyMaterial("wood");
+  setBuoyancyLiquid("water");
+  setBuoyancyVolume(200);
+}
+
+export type SnapshotResult =
+  | { ok: true; cells: string[]; key: string }
+  | { ok: false; message: string };
+
+/** บันทึกผลลงตาราง: ของเหลว, ความลึกของหัววัด, ความดัน */
+export function snapshotBuoyancy(rows: LevelRow[]): SnapshotResult {
+  if (bState.probeCm <= 0) {
+    return { ok: false, message: "เลื่อนหัววัดลงใต้ผิวของเหลวก่อน (ความลึก > 0)" };
+  }
+  if (rows.length > 0 && Number(rows[0].cells[1]) !== bState.probeCm) {
+    return { ok: false, message: "ใช้ความลึกเท่ากับแถวแรก (" + rows[0].cells[1] + " cm)" };
+  }
+  return {
+    ok: true,
+    cells: [LIQUIDS[bState.liquid].label, String(bState.probeCm), String(probePressure())],
+    key: bState.liquid,
+  };
+}
+
+function award(id: string): void {
+  if (canCompleteQuest(3, id, getDoneQuestIds())) completeQuest(id);
+}
+
+function trackQuests(dt: number): void {
+  const { material, liquid, volume, probeCm, released } = bState;
+  const f = getForces();
+  const rest = released && bState.restTime >= 1.5;
+  const atBottom = bState.y + sideLength() / 2 >= TANK_DEPTH - 1e-4;
+  const floating = rest && f.frac > 0.001 && f.frac < 0.999;
+  const sunk = rest && atBottom && f.frac >= 0.999;
+  const suspended = rest && !atBottom && f.frac >= 0.999 && Math.abs(f.rhoO - f.rhoL) < 5;
+
+  // ด่านย่อย 1: นำทาง
+  if (probeCm >= 20) {
+    bState.probeTime += dt;
+    if (bState.probeTime >= 1) award("bu-probe");
+  } else {
+    bState.probeTime = 0;
+  }
+  if (floating) award("bu-float");
+
+  // ด่านย่อย 2: สำรวจอิสระ
+  if (sunk) award("bu-sink");
+  if (sunk && material === "ice" && liquid === "oil") award("bu-ice-oil");
+
+  // ด่านย่อย 4: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
+  if (liquid === "water" && probeCm === 20 && bState.probeTime >= 1.5) award("bu-p20");
+  if (sunk && material === "alu" && liquid === "water" && volume === 200) award("bu-b2");
+
+  // ด่านย่อย 5: ปริศนา ภายใน 40 วินาทีหลังกดรีเซ็ต
+  if (bState.sinceReset <= 40) {
+    if (suspended && material === "plastic" && liquid === "salt") award("bu-neutral");
+    if (floating && material === "wood" && liquid === "oil" && Math.abs(f.frac - 0.75) < 0.02) {
+      award("bu-wood-oil");
+    }
+    if (sunk && material === "alu" && liquid === "salt" && volume === 200) award("bu-b24");
+  }
+}
+
+function setHtml(id: string, html: string): void {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+export function stepBuoyancy(dt: number): void {
+  bState.sinceReset += dt;
+
+  if (bState.released) {
+    const f = getForces();
+    const a = (f.weight - f.buoy) / f.mass - DRAG * bState.v;
+    bState.v += a * dt;
+    bState.y += bState.v * dt;
+    const hh = sideLength() / 2;
+    if (bState.y + hh >= TANK_DEPTH) {
+      bState.y = TANK_DEPTH - hh;
+      if (bState.v > 0) bState.v = 0;
+    }
+    if (Math.abs(bState.v) < 0.01) bState.restTime += dt;
+    else bState.restTime = 0;
+  }
+
+  trackQuests(dt);
+
+  const f = getForces();
+  const atBottom = bState.y + sideLength() / 2 >= TANK_DEPTH - 1e-4;
+  let state = "⏸ ยังไม่ปล่อยวัตถุ";
+  let color = "#475569";
+  if (bState.released) {
+    if (bState.restTime < 0.5) {
+      state = "⏳ วัตถุกำลังเคลื่อนที่...";
+      color = "#0369a1";
+    } else if (f.frac < 0.999 && f.frac > 0.001) {
+      state = "🟢 ลอย (จมใต้ผิว " + (f.frac * 100).toFixed(0) + "% ของปริมาตร): B = W";
+      color = "#047857";
+    } else if (atBottom) {
+      state = "🔴 จมถึงก้นถัง: B < W";
+      color = "#b91c1c";
+    } else {
+      state = "🟣 ลอยนิ่งกลางของเหลว: B = W (ρวัตถุ = ρของเหลว)";
+      color = "#6d28d9";
+    }
+  }
+  setHtml("bu-weight-val", f.weight.toFixed(2) + ' <span class="unit">N</span>');
+  setHtml("bu-buoy-val", f.buoy.toFixed(2) + ' <span class="unit">N</span>');
+  setHtml("bu-pressure-val", probePressure().toFixed(0) + ' <span class="unit">Pa</span>');
+  setHtml("bu-dens-val", f.rhoO.toFixed(0) + " / " + f.rhoL.toFixed(0) + ' <span class="unit">kg/m³</span>');
+  const st = document.getElementById("bu-status-text");
+  if (st) {
+    st.textContent = state;
+    st.style.color = color;
+  }
+  const info = document.getElementById("bu-info-text");
+  if (info) {
+    info.textContent =
+      "W = ρวัตถุ·V·g = " + f.weight.toFixed(2) + " N | B = ρของเหลว·V_จม·g = " +
+      f.buoy.toFixed(2) + " N | P(" + bState.probeCm + " cm) = ρ·g·h = " +
+      probePressure().toFixed(0) + " Pa";
+  }
+  const timer = document.getElementById("bu-timer");
+  if (timer) timer.textContent = "⏱ " + bState.sinceReset.toFixed(1) + " s";
+}
+
+export function renderBuoyancyCanvas(): void {
+  const setup = setupCanvas(document.getElementById("buoyancyCanvas") as HTMLCanvasElement | null);
+  if (!setup) return;
+  const { ctx, width, height } = setup;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(0, 0, width, height);
+
+  const tankW = Math.min(260, width * 0.5);
+  const tankX = width / 2 - tankW / 2;
+  const surfaceY = 95;
+  const bottomY = height - 24;
+  const scale = (bottomY - surfaceY) / TANK_DEPTH; // px ต่อเมตร
+
+  // ตัววัตถุ
+  const side = sideLength() * scale;
+  const cx = width / 2;
+  const cy = surfaceY + bState.y * scale;
+  ctx.fillStyle = MATERIALS[bState.material].color;
+  ctx.fillRect(cx - side / 2, cy - side / 2, side, side);
+  ctx.strokeStyle = "#1e293b";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cx - side / 2, cy - side / 2, side, side);
+
+  // ของเหลว (วาดทับ ทำให้ส่วนที่จมดูมีสี)
+  ctx.fillStyle = LIQUIDS[bState.liquid].color;
+  ctx.fillRect(tankX, surfaceY, tankW, bottomY - surfaceY);
+
+  // ถัง
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(tankX, surfaceY - 40);
+  ctx.lineTo(tankX, bottomY);
+  ctx.lineTo(tankX + tankW, bottomY);
+  ctx.lineTo(tankX + tankW, surfaceY - 40);
+  ctx.stroke();
+
+  // หัววัดความดัน
+  if (bState.probeCm > 0) {
+    const py = surfaceY + (bState.probeCm / 100) * scale;
+    ctx.strokeStyle = "#dc2626";
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(tankX, py);
+    ctx.lineTo(tankX + tankW, py);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#dc2626";
+    ctx.font = 'bold 12px "Prompt", sans-serif';
+    ctx.textAlign = "left";
+    ctx.fillText(
+      "h = " + bState.probeCm + " cm  P = " + probePressure().toFixed(0) + " Pa",
+      tankX + tankW + 8,
+      py + 4
+    );
+  }
+
+  // ลูกศรแรง (น้ำหนักลง แรงพยุงขึ้น)
+  const f = getForces();
+  const k = 18; // px ต่อนิวตัน
+  drawVectorArrow(ctx, cx - side / 2 - 10, cy, cx - side / 2 - 10, cy + Math.max(16, f.weight * k), "#dc2626", 3, "W", 0);
+  if (f.buoy > 0.01) {
+    drawVectorArrow(ctx, cx + side / 2 + 10, cy, cx + side / 2 + 10, cy - Math.max(16, f.buoy * k), "#16a34a", 3, "B", 0);
+  }
+
+  ctx.fillStyle = "#475569";
+  ctx.font = '12px "Prompt", sans-serif';
+  ctx.textAlign = "left";
+  ctx.fillText(LIQUIDS[bState.liquid].label + " (ρ = " + LIQUIDS[bState.liquid].rho + " g/cm³)", tankX, surfaceY - 46);
+}
