@@ -42,6 +42,8 @@ const frState = {
 };
 
 let stillTime = 0;
+let still30Time = 0;
+let lessTime = 0;
 let constTime = 0;
 let fastSeen = false;
 let sinceReset = 0; // วินาทีนับจากกดรีเซ็ต (ใช้กับด่านปริศนาจับเวลา)
@@ -52,9 +54,24 @@ export type SnapshotResult =
   | { ok: false; message: string };
 
 /** บันทึกผลลงตาราง (ด่านย่อยแบบเก็บข้อมูล): พื้นผิว, มวล, แรงที่ทำให้เริ่มขยับ */
-export function snapshotFriction(rows: LevelRow[]): SnapshotResult {
+export function snapshotFriction(rows: LevelRow[], level = 4): SnapshotResult {
   if (!lastStart) {
     return { ok: false, message: "ผลักให้กล่องเริ่มขยับก่อน แล้วจึงกดบันทึกผล" };
+  }
+  // ด่านย่อย 6 (index 5): ปัจจัยมวล — พื้นผิวเดียวกัน เปลี่ยนมวล
+  if (level === 5) {
+    const label = SURFACES[lastStart.surface].label;
+    if (rows.length > 0 && rows[0].cells[1] !== label) {
+      lastStart = null;
+      return { ok: false, message: "ใช้พื้นผิวเดียวกับแถวแรก (" + rows[0].cells[1] + ") แล้วผลักใหม่" };
+    }
+    const row = {
+      ok: true as const,
+      cells: [String(lastStart.mass), label, String(lastStart.force)],
+      key: String(lastStart.mass),
+    };
+    lastStart = null;
+    return row;
   }
   if (rows.length > 0 && Number(rows[0].cells[1]) !== lastStart.mass) {
     return { ok: false, message: "ใช้มวลเท่ากับแถวแรก (" + rows[0].cells[1] + " kg)" };
@@ -104,6 +121,8 @@ export function resetFriction(): void {
   frState.friction = 0;
   frState.acc = 0;
   stillTime = 0;
+  still30Time = 0;
+  lessTime = 0;
   constTime = 0;
   fastSeen = false;
   sinceReset = 0;
@@ -123,17 +142,27 @@ export function resetFrictionAll(): void {
 
 function trackQuests(dt: number, moving: boolean, started: boolean): void {
   const { mass, surface, force, vel, acc } = frState;
+  const fsMax = SURFACES[surface].mus * mass * G;
 
-  // ด่านย่อย 1: แรงเสียดทานสถิต
+  // ด่านย่อย 1: แรงเสียดทานสถิต (กล่องยังนิ่ง f_s = แรงผลัก)
   if (!moving && force >= 10) {
     stillTime += dt;
     if (stillTime >= 1.5) award("fr-static");
   } else {
     stillTime = 0;
   }
-  if (moving && vel >= 0.5) award("fr-break");
+  if (!moving && force >= 30) {
+    still30Time += dt;
+    if (still30Time >= 1.5) award("fr-static-30");
+  } else {
+    still30Time = 0;
+  }
 
-  // ด่านย่อย 2: แรงเสียดทานจลน์
+  // ด่านย่อย 2: แรงเสียดทานสถิตสูงสุด
+  if (moving && vel >= 0.5) award("fr-break");
+  if (started && force - fsMax <= 5) award("fr-edge");
+
+  // ด่านย่อย 3: แรงเสียดทานจลน์
   if (moving && acc >= 0.5) award("fr-accel");
   if (moving && vel >= 1) fastSeen = true;
   if (!moving && fastSeen) {
@@ -141,10 +170,19 @@ function trackQuests(dt: number, moving: boolean, started: boolean): void {
     award("fr-stop");
   }
 
-  // ด่านย่อย 4: ความเร็วคงที่ 2 วินาที (ΣF = 0 ขณะเลื่อน)
+  // ด่านย่อย 4: เปรียบเทียบสถิตกับจลน์ — เลื่อนต่อได้ด้วยแรงที่ไม่ถึง f_s,max
+  if (moving && vel >= 0.3 && force > 0 && force < fsMax) {
+    lessTime += dt;
+    if (lessTime >= 1.5) award("fr-kin-less");
+  } else {
+    lessTime = 0;
+  }
+
+  // ความเร็วคงที่ 2 วินาที (ΣF = 0 ขณะเลื่อน) — ด่านย่อย 4 (ทั่วไป) และ 7 (คำนวณ)
   if (moving && vel >= 1 && Math.abs(acc) < 0.06) {
     constTime += dt;
     if (constTime >= 2) {
+      award("fr-const-any");
       if (mass === 10 && surface === "wood") award("fr-const-wood");
       if (mass === 20 && surface === "sand") award("fr-const-sand");
     }
@@ -152,7 +190,7 @@ function trackQuests(dt: number, moving: boolean, started: boolean): void {
     constTime = 0;
   }
 
-  // ด่านย่อย 5: ปริศนาจับเวลา (นับจากกดรีเซ็ต)
+  // ด่านย่อย 8: ปริศนาจับเวลา (นับจากกดรีเซ็ต)
   if (started && mass === 20 && sinceReset <= 25) {
     if (surface === "sand" && force === 165) award("fr-min-sand");
     if (surface === "ice" && force === 25) award("fr-min-ice");

@@ -134,7 +134,26 @@ export type SnapshotResult =
   | { ok: false; message: string };
 
 /** บันทึกผลลงตาราง: ของเหลว, ความลึกของหัววัด, ความดัน */
-export function snapshotBuoyancy(rows: LevelRow[]): SnapshotResult {
+export function snapshotBuoyancy(rows: LevelRow[], level = 4): SnapshotResult {
+  // ด่านย่อย 6 (index 5): ลอยหรือจมตามความหนาแน่น (ในน้ำ)
+  if (level === 5) {
+    if (bState.liquid !== "water") {
+      return { ok: false, message: "เลือกน้ำเป็นของเหลวก่อนบันทึกผล" };
+    }
+    if (!bState.released || bState.restTime < 1.5) {
+      return { ok: false, message: "ปล่อยวัตถุและรอให้นิ่งก่อน (อย่างน้อย 1.5 วินาที)" };
+    }
+    const f = getForces();
+    const atBottom = bState.y + sideLength() / 2 >= TANK_DEPTH - 1e-4;
+    const result =
+      f.frac < 0.999 ? "ลอย" : atBottom ? "จม" : "ลอยนิ่งกลางน้ำ";
+    void rows;
+    return {
+      ok: true,
+      cells: [MATERIALS[bState.material].label, String(MATERIALS[bState.material].rho), result],
+      key: bState.material,
+    };
+  }
   if (bState.probeCm <= 0) {
     return { ok: false, message: "เลื่อนหัววัดลงใต้ผิวของเหลวก่อน (ความลึก > 0)" };
   }
@@ -168,17 +187,25 @@ function trackQuests(dt: number): void {
   } else {
     bState.probeTime = 0;
   }
-  if (floating) award("bu-float");
+  if (probeCm >= 30 && bState.probeTime >= 1.5) award("bu-deep");
 
-  // ด่านย่อย 2: สำรวจอิสระ
+  // ด่านย่อย 2: แรงพยุง (จมทั้งก้อน อ่านค่า B)
+  if (sunk && liquid === "water" && volume === 300) award("bu-b-vol");
+  if (sunk && liquid === "oil" && volume === 300) award("bu-b-oil");
+
+  // ด่านย่อย 3: การลอย
+  if (floating) award("bu-float");
+  if (floating && material === "ice" && liquid === "water") award("bu-float-ice");
+
+  // ด่านย่อย 4: การจม
   if (sunk) award("bu-sink");
   if (sunk && material === "ice" && liquid === "oil") award("bu-ice-oil");
 
-  // ด่านย่อย 4: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
+  // ด่านย่อย 7: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
   if (liquid === "water" && probeCm === 20 && bState.probeTime >= 1.5) award("bu-p20");
   if (sunk && material === "alu" && liquid === "water" && volume === 200) award("bu-b2");
 
-  // ด่านย่อย 5: ปริศนา ภายใน 40 วินาทีหลังกดรีเซ็ต
+  // ด่านย่อย 8: ปริศนา ภายใน 40 วินาทีหลังกดรีเซ็ต
   if (bState.sinceReset <= 40) {
     if (suspended && material === "plastic" && liquid === "salt") award("bu-neutral");
     if (floating && material === "wood" && liquid === "oil" && Math.abs(f.frac - 0.75) < 0.02) {

@@ -310,10 +310,21 @@ export type SnapshotResult =
   | { ok: false; message: string };
 
 /** บันทึกผลลงตาราง (ด่านย่อยแบบเก็บข้อมูล): มวล, ΣF, a */
-export function snapshotNetForce(rows: LevelRow[]): SnapshotResult {
+export function snapshotNetForce(rows: LevelRow[], level = 5): SnapshotResult {
   const netF = Math.abs(getRightForce() - getLeftForce());
   if (netF === 0) {
     return { ok: false, message: "ต้องมีแรงลัพธ์ไม่เป็น 0 ก่อนบันทึก" };
+  }
+  // ด่านย่อย 5 (index 4): ผลของแรงลัพธ์ — มวลเท่ากันทุกแถว เปลี่ยนแรงลัพธ์
+  if (level === 4) {
+    if (rows.length > 0 && Number(rows[0].cells[0]) !== nfState.mass) {
+      return { ok: false, message: "ใช้มวลเท่ากับแถวแรก (" + rows[0].cells[0] + " kg)" };
+    }
+    return {
+      ok: true,
+      cells: [String(nfState.mass), String(netF), (netF / nfState.mass).toFixed(1)],
+      key: String(netF),
+    };
   }
   if (rows.length > 0 && Number(rows[0].cells[1]) !== netF) {
     return {
@@ -332,10 +343,29 @@ function trackQuests(netF: number, acc: number, dt: number): void {
   const vel = nfState.vel;
   const mass = nfState.mass;
 
-  // ด่านย่อย 1–2
-  if (netF === 0 && getLeftForce() > 0) award("nf-balance");
+  const L = getLeftForce();
+  const R = getRightForce();
+  const chips = (side: ForceSide) =>
+    nfState[side][10] + nfState[side][20] + nfState[side][50];
+
+  // ด่านย่อย 1: แรงสมดุล
+  if (netF === 0 && L > 0) award("nf-balance");
+  if (netF === 0 && L >= 50) award("nf-balance-big");
+
+  // ด่านย่อย 2: แรงทิศเดียวกัน (อีกฝั่งไม่มีแรง)
+  if (L === 0 && chips("right") >= 2 && R >= 40 && vel >= 0.3) award("nf-same-dir");
+  if (R === 0 && chips("left") >= 2 && L >= 40 && vel <= -0.3) award("nf-same-dir");
+  if (L === 0 && R >= 70 && vel >= 0.5) award("nf-same-big");
+  if (R === 0 && L >= 70 && vel <= -0.5) award("nf-same-big");
+
+  // ด่านย่อย 3: แรงทิศตรงข้าม
+  if (L > 0 && R > 0 && Math.abs(netF) === 10 && netF * vel > 0 && Math.abs(vel) >= 0.3) {
+    award("nf-sub");
+  }
   if (netF > 0 && vel >= 0.3) award("nf-right");
   if (netF < 0 && vel <= -0.3) award("nf-left");
+  // ด่านย่อย 4: ความเฉื่อย / ช้าลงเมื่อแรงลัพธ์สวนทิศการเคลื่อนที่
+  if (Math.abs(vel) >= 0.5 && netF * vel < 0) award("nf-brake");
   if (netF === 0 && Math.abs(vel) >= 1) {
     inertiaTime += dt;
     if (inertiaTime >= 2) award("nf-inertia");
@@ -343,11 +373,11 @@ function trackQuests(netF: number, acc: number, dt: number): void {
     inertiaTime = 0;
   }
 
-  // ด่านย่อย 4: คำนวณ a = ΣF / m (ต้องตอบโจทย์คำนวณถูกก่อน — ตรวจใน canCompleteQuest)
+  // ด่านย่อย 7: คำนวณ a = ΣF / m (ต้องตอบโจทย์คำนวณถูกก่อน — ตรวจใน canCompleteQuest)
   if (mass === 10 && Math.abs(acc - 2) < 1e-9) award("nf-acc2");
   if (mass === 20 && Math.abs(acc - 1.5) < 1e-9) award("nf-acc15");
 
-  // ด่านย่อย 5: ปริศนาจำกัดเงื่อนไข
+  // ด่านย่อย 8: ปริศนาจำกัดเงื่อนไข
   if (netF === 0 && totalChips() === 5 && !sameComposition()) award("nf-multi");
   if (mass === 20 && Math.abs(acc + 2) < 1e-9 && totalChips() <= 3) {
     award("nf-left-acc2");

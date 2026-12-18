@@ -299,6 +299,24 @@ function checkMissionStatus(): void {
     case "map-m2":
       passed = distance >= 80 && dispMag === 0;
       break;
+    case "map-east30":
+      passed = dx === 30 && dy === 0;
+      break;
+    case "map-north20":
+      passed = dx === 0 && dy === -20;
+      break;
+    case "map-fast":
+      passed = atGoal && mapState.walkSpeed >= 20;
+      break;
+    case "map-slow":
+      passed = atGoal && mapState.walkSpeed <= 5;
+      break;
+    case "map-v-east":
+      passed = dx === 50 && dy === 0;
+      break;
+    case "map-v-zero":
+      passed = distance >= 40 && dispMag === 0;
+      break;
     case "map-d60":
       passed = distance === 60 && dispMag === 20;
       break;
