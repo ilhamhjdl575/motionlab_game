@@ -1,7 +1,8 @@
 // =========================================================================
 // ตัวเชื่อมต่อ MotionLab API (เก็บความคืบหน้าลงฐานข้อมูล)
-// localStorage ยังเป็นแคชหลักของ UI — ฟังก์ชันที่นี่ทำงานแบบ "best effort"
-// ถ้า API ล่ม เกมยังเล่นต่อได้ และจะซิงก์รอบถัดไปที่โหลดหน้า
+// ฐานข้อมูล (ผ่าน API) เป็นแหล่งความจริงหลัก ส่วน localStorage เป็นแคชให้ UI อ่านเร็ว
+// และเป็น "กล่องส่งออก (outbox)" เก็บรายการที่ยังส่งไม่สำเร็จตอนเชื่อมต่อไม่ได้
+// เมื่อกลับมาเชื่อมต่อ รายการค้างจะถูกส่งทีละรายการตามลำดับ แล้วลบออกจาก outbox
 // =========================================================================
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5011").replace(/\/$/, "");
@@ -58,21 +59,41 @@ export async function checkApi(): Promise<boolean> {
   }
 }
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T | null> {
+type RequestResult<T> =
+  | { kind: "ok"; data: T }
+  /** เซิร์ฟเวอร์ตอบ 4xx: คำขอไม่ถูกต้อง ส่งซ้ำก็ไม่สำเร็จ */
+  | { kind: "rejected" }
+  /** ต่อไม่ได้/หมดเวลา/เซิร์ฟเวอร์ตอบ 5xx: ลองใหม่ภายหลังได้ */
+  | { kind: "failed" };
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<RequestResult<T>> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetch(`${API_URL}${path}`, {
       method,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
+      signal: ctrl.signal,
     });
-    // 5xx = เซิร์ฟเวอร์/ฐานข้อมูลมีปัญหา; 4xx = คำขอไม่ถูกต้อง (เซิร์ฟเวอร์ยังทำงานอยู่)
-    setApiStatus(res.status >= 500 ? "offline" : "online");
-    if (!res.ok) return null;
-    return (await res.json()) as T;
+    if (res.status >= 500) {
+      setApiStatus("offline");
+      return { kind: "failed" };
+    }
+    setApiStatus("online");
+    if (!res.ok) return { kind: "rejected" };
+    return { kind: "ok", data: (await res.json()) as T };
   } catch {
     setApiStatus("offline");
-    return null;
+    return { kind: "failed" };
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+async function call<T>(method: string, path: string, body?: unknown): Promise<T | null> {
+  const r = await request<T>(method, path, body);
+  return r.kind === "ok" ? r.data : null;
 }
 
 export function fetchServerProgress() {
@@ -93,28 +114,118 @@ export function fetchServerQuests() {
   return call<{ doneQuestIds: string[] }>("GET", `/api/players/${id}/quests`);
 }
 
-export function saveStage(stageId: number): void {
+// ---- outbox: รายการเขียนที่ยังไม่ถึงเซิร์ฟเวอร์ (เก็บใน localStorage ส่งตามลำดับ) ----
+export type OutboxOp =
+  | { t: "stage"; stage: number }
+  | { t: "level"; stage: number; level: number }
+  | { t: "quest"; quest: string }
+  | { t: "quiz"; stage: number; level: number; choice: string; correct: boolean }
+  | { t: "reset" };
+type StoredOp = OutboxOp & { id: string };
+
+const OUTBOX_KEY = "motionlab_outbox_v1";
+const OUTBOX_MAX = 500;
+export const OUTBOX_EVENT = "motionlab:outbox-changed";
+
+function readOutbox(): StoredOp[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(OUTBOX_KEY) ?? "[]");
+    return Array.isArray(parsed) ? (parsed as StoredOp[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeOutbox(ops: StoredOp[]): void {
+  try {
+    if (ops.length === 0) window.localStorage.removeItem(OUTBOX_KEY);
+    else window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(ops.slice(-OUTBOX_MAX)));
+  } catch {
+    // ignore storage errors
+  }
+  window.dispatchEvent(new CustomEvent(OUTBOX_EVENT));
+}
+
+/** รายการที่ยังรอส่ง (ใช้ซ้อนทับข้อมูลจากเซิร์ฟเวอร์ตอนดึงมาแทนที่แคช) */
+export function getPendingOps(): OutboxOp[] {
+  return readOutbox();
+}
+
+function enqueue(op: OutboxOp): void {
+  if (typeof window === "undefined" || !getPlayerId()) return;
+  // รีเซ็ตล้างทุกอย่างบนเซิร์ฟเวอร์ รายการเขียนก่อนหน้าที่ยังค้างจึงไม่มีความหมายอีกต่อไป
+  const base = op.t === "reset" ? [] : readOutbox();
+  writeOutbox([...base, { ...op, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }]);
+  void pumpOutbox();
+}
+
+function runOp(op: OutboxOp): Promise<RequestResult<unknown>> {
   const id = getPlayerId();
-  if (id) void call("PUT", `/api/players/${id}/progress/stages/${stageId}`);
+  if (!id) return Promise.resolve({ kind: "rejected" });
+  switch (op.t) {
+    case "stage":
+      return request("PUT", `/api/players/${id}/progress/stages/${op.stage}`);
+    case "level":
+      return request("PUT", `/api/players/${id}/levels/${op.stage}/${op.level}`);
+    case "quest":
+      return request("PUT", `/api/players/${id}/quests/${encodeURIComponent(op.quest)}`);
+    case "quiz":
+      return request("POST", `/api/players/${id}/quiz-attempts`, {
+        stage: op.stage,
+        level: op.level,
+        choice: op.choice,
+        correct: op.correct,
+      });
+    case "reset":
+      return request("DELETE", `/api/players/${id}/progress`);
+  }
+}
+
+let pumping = false;
+let current: Promise<boolean> = Promise.resolve(true);
+
+/**
+ * ส่งรายการใน outbox ทีละรายการตามลำดับ คืน true เมื่อ outbox ว่าง
+ * ถ้าเชื่อมต่อไม่ได้จะหยุดและเก็บรายการที่เหลือไว้ (เรียกซ้ำได้เมื่อกลับมาออนไลน์)
+ */
+export function pumpOutbox(): Promise<boolean> {
+  if (pumping) return current;
+  pumping = true;
+  current = (async () => {
+    try {
+      for (;;) {
+        const op = readOutbox()[0];
+        if (!op) return true;
+        const res = await runOp(op);
+        if (res.kind === "failed") return false;
+        // สำเร็จ หรือถูกปฏิเสธ (4xx) → เอาออกจาก outbox
+        writeOutbox(readOutbox().filter((o) => o.id !== op.id));
+      }
+    } finally {
+      pumping = false;
+    }
+  })();
+  return current;
+}
+
+export function saveStage(stageId: number): void {
+  enqueue({ t: "stage", stage: stageId });
 }
 
 /** ด่านย่อยที่ผ่าน (level เริ่มที่ 0) */
 export function saveLevel(stageId: number, level: number): void {
-  const id = getPlayerId();
-  if (id) void call("PUT", `/api/players/${id}/levels/${stageId}/${level}`);
+  enqueue({ t: "level", stage: stageId, level });
 }
 
 export function saveQuest(questId: string): void {
-  const id = getPlayerId();
-  if (id) void call("PUT", `/api/players/${id}/quests/${encodeURIComponent(questId)}`);
+  enqueue({ t: "quest", quest: questId });
 }
 
 export function saveQuizAttempt(stage: number, level: number, choice: string, correct: boolean): void {
-  const id = getPlayerId();
-  if (id) void call("POST", `/api/players/${id}/quiz-attempts`, { stage, level, choice, correct });
+  enqueue({ t: "quiz", stage, level, choice, correct });
 }
 
 export function resetServerProgress(): void {
-  const id = getPlayerId();
-  if (id) void call("DELETE", `/api/players/${id}/progress`);
+  enqueue({ t: "reset" });
 }
