@@ -1,0 +1,349 @@
+// =========================================================================
+// ห้องทดลองแรงเสียดทาน (ว 2.2): แรงเสียดทานสถิต/จลน์ และปัจจัยที่มีผลต่อแรงต้าน
+// กล่องบนพื้น ออกแรงผลักไปทางขวา — เปลี่ยนมวล (แรงกดตั้งฉาก N = mg) และพื้นผิว (μ)
+// =========================================================================
+import {
+  canCompleteQuest,
+  completeQuest,
+  getDoneQuestIds,
+} from "@/app/lib/quests";
+import type { LevelRow } from "@/app/lib/levelStore";
+import { setupCanvas, fillRoundRect, drawVectorArrow } from "./canvas";
+
+export type SurfaceKey = "ice" | "wood" | "sand";
+
+interface Surface {
+  label: string;
+  mus: number; // สัมประสิทธิ์แรงเสียดทานสถิต
+  muk: number; // สัมประสิทธิ์แรงเสียดทานจลน์
+  ground: string;
+  line: string;
+}
+
+export const SURFACES: Record<SurfaceKey, Surface> = {
+  ice: { label: "พื้นน้ำแข็ง", mus: 0.1, muk: 0.05, ground: "#bae6fd", line: "#e0f2fe" },
+  wood: { label: "พื้นไม้", mus: 0.5, muk: 0.4, ground: "#d6a066", line: "#b4783c" },
+  sand: { label: "พื้นกระดาษทราย", mus: 0.8, muk: 0.6, ground: "#a8a29e", line: "#78716c" },
+};
+
+const G = 10; // m/s²
+const PIXELS_PER_METER = 40;
+const MAX_SPEED = 12;
+export const MAX_FORCE = 200;
+
+const frState = {
+  mass: 10,
+  surface: "wood" as SurfaceKey,
+  force: 0,
+  vel: 0,
+  worldX: 0,
+  friction: 0,
+  acc: 0,
+};
+
+let stillTime = 0;
+let constTime = 0;
+let fastSeen = false;
+let sinceReset = 0; // วินาทีนับจากกดรีเซ็ต (ใช้กับด่านปริศนาจับเวลา)
+let lastStart: { surface: SurfaceKey; mass: number; force: number } | null = null;
+
+export type SnapshotResult =
+  | { ok: true; cells: string[]; key: string }
+  | { ok: false; message: string };
+
+/** บันทึกผลลงตาราง (ด่านย่อยแบบเก็บข้อมูล): พื้นผิว, มวล, แรงที่ทำให้เริ่มขยับ */
+export function snapshotFriction(rows: LevelRow[]): SnapshotResult {
+  if (!lastStart) {
+    return { ok: false, message: "ผลักให้กล่องเริ่มขยับก่อน แล้วจึงกดบันทึกผล" };
+  }
+  if (rows.length > 0 && Number(rows[0].cells[1]) !== lastStart.mass) {
+    return { ok: false, message: "ใช้มวลเท่ากับแถวแรก (" + rows[0].cells[1] + " kg)" };
+  }
+  const row = {
+    ok: true as const,
+    cells: [SURFACES[lastStart.surface].label, String(lastStart.mass), String(lastStart.force)],
+    key: lastStart.surface,
+  };
+  lastStart = null;
+  return row;
+}
+
+/** ให้คะแนนภารกิจ โดยนับเฉพาะด่านย่อยปัจจุบันหรือก่อนหน้า (ข้ามด่านย่อยไม่ได้) */
+function award(id: string): void {
+  if (canCompleteQuest(2, id, getDoneQuestIds())) completeQuest(id);
+}
+
+function getNormal(): number {
+  return frState.mass * G;
+}
+
+export function setFrictionForce(f: number): void {
+  frState.force = Math.max(0, Math.min(MAX_FORCE, f));
+  const label = document.getElementById("fr-force-label");
+  if (label) label.textContent = frState.force + " N";
+}
+
+export function setFrictionMass(m: number): void {
+  frState.mass = m;
+  [5, 10, 20].forEach((x) => {
+    document.getElementById("fr-mass-btn-" + x)?.classList.toggle("active", x === m);
+  });
+}
+
+export function setFrictionSurface(key: SurfaceKey): void {
+  frState.surface = key;
+  (Object.keys(SURFACES) as SurfaceKey[]).forEach((k) => {
+    document.getElementById("fr-surf-" + k)?.classList.toggle("active", k === key);
+  });
+}
+
+export function resetFriction(): void {
+  frState.force = 0;
+  frState.vel = 0;
+  frState.worldX = 0;
+  frState.friction = 0;
+  frState.acc = 0;
+  stillTime = 0;
+  constTime = 0;
+  fastSeen = false;
+  sinceReset = 0;
+  lastStart = null;
+  const input = document.getElementById("fr-force-input") as HTMLInputElement | null;
+  if (input) input.value = "0";
+  const label = document.getElementById("fr-force-label");
+  if (label) label.textContent = "0 N";
+}
+
+/** คืนห้องทดลองเป็นค่าเริ่มต้นทั้งหมด: ไม่ออกแรง, พื้นไม้, มวล 10 kg */
+export function resetFrictionAll(): void {
+  setFrictionMass(10);
+  setFrictionSurface("wood");
+  resetFriction();
+}
+
+function trackQuests(dt: number, moving: boolean, started: boolean): void {
+  const { mass, surface, force, vel, acc } = frState;
+
+  // ด่านย่อย 1: แรงเสียดทานสถิต
+  if (!moving && force >= 10) {
+    stillTime += dt;
+    if (stillTime >= 1.5) award("fr-static");
+  } else {
+    stillTime = 0;
+  }
+  if (moving && vel >= 0.5) award("fr-break");
+
+  // ด่านย่อย 2: แรงเสียดทานจลน์
+  if (moving && acc >= 0.5) award("fr-accel");
+  if (moving && vel >= 1) fastSeen = true;
+  if (!moving && fastSeen) {
+    fastSeen = false;
+    award("fr-stop");
+  }
+
+  // ด่านย่อย 4: ความเร็วคงที่ 2 วินาที (ΣF = 0 ขณะเลื่อน)
+  if (moving && vel >= 1 && Math.abs(acc) < 0.06) {
+    constTime += dt;
+    if (constTime >= 2) {
+      if (mass === 10 && surface === "wood") award("fr-const-wood");
+      if (mass === 20 && surface === "sand") award("fr-const-sand");
+    }
+  } else {
+    constTime = 0;
+  }
+
+  // ด่านย่อย 5: ปริศนาจับเวลา (นับจากกดรีเซ็ต)
+  if (started && mass === 20 && sinceReset <= 25) {
+    if (surface === "sand" && force === 165) award("fr-min-sand");
+    if (surface === "ice" && force === 25) award("fr-min-ice");
+  }
+  if (moving && vel >= 0.3 && mass === 10 && surface === "wood" &&
+      force === 60 && Math.abs(acc - 2) < 0.01 && sinceReset <= 30) {
+    award("fr-acc2");
+  }
+}
+
+export function stepFriction(dt: number): void {
+  const s = SURFACES[frState.surface];
+  const normal = getNormal();
+  const fsMax = s.mus * normal;
+  const fk = s.muk * normal;
+  const F = frState.force;
+
+  const wasMoving = frState.vel > 0;
+  let moving = wasMoving;
+  let started = false;
+
+  if (!moving) {
+    if (F > fsMax) {
+      // ชนะแรงเสียดทานสถิตสูงสุด → เริ่มเคลื่อนที่ ใช้แรงเสียดทานจลน์
+      moving = true;
+      started = !wasMoving;
+      lastStart = { surface: frState.surface, mass: frState.mass, force: F };
+      frState.vel = 0.001;
+    } else {
+      frState.vel = 0;
+      frState.friction = F; // แรงเสียดทานสถิตเท่ากับแรงที่ผลัก
+      frState.acc = 0;
+    }
+  }
+
+  if (moving) {
+    frState.friction = fk;
+    frState.acc = (F - fk) / frState.mass;
+    frState.vel += frState.acc * dt;
+    if (frState.vel <= 0) {
+      frState.vel = 0;
+      moving = false;
+      frState.acc = 0;
+      frState.friction = Math.min(F, fsMax);
+    }
+    frState.vel = Math.min(MAX_SPEED, frState.vel);
+  }
+
+  frState.worldX += frState.vel * dt;
+  sinceReset += dt;
+  trackQuests(dt, moving, started);
+  const timer = document.getElementById("fr-timer");
+  if (timer) timer.textContent = "⏱ " + sinceReset.toFixed(1) + " s";
+  updateFrictionUI(moving, fsMax, fk);
+}
+
+function setHtml(id: string, html: string): void {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = html;
+}
+
+function updateFrictionUI(moving: boolean, fsMax: number, fk: number): void {
+  const s = SURFACES[frState.surface];
+  setHtml("fr-applied-val", frState.force + ' <span class="unit">N</span>');
+  setHtml("fr-normal-val", getNormal() + ' <span class="unit">N</span>');
+  setHtml("fr-fric-val", frState.friction.toFixed(1) + ' <span class="unit">N</span>');
+  setHtml("fr-vel-val", frState.vel.toFixed(1) + ' <span class="unit">m/s</span>');
+  setHtml("fr-acc-val", frState.acc.toFixed(2) + ' <span class="unit">m/s²</span>');
+
+  const staticCard = document.getElementById("fr-static-card");
+  const staticPill = document.getElementById("fr-static-pill");
+  const staticText = document.getElementById("fr-static-text");
+  const kineticCard = document.getElementById("fr-kinetic-card");
+  const kineticPill = document.getElementById("fr-kinetic-pill");
+  const kineticText = document.getElementById("fr-kinetic-text");
+  const banner = document.getElementById("fr-status-text");
+  const factors = document.getElementById("fr-factor-text");
+
+  if (factors) {
+    factors.textContent =
+      s.label + ": μs = " + s.mus + ", μk = " + s.muk +
+      " | N = mg = " + frState.mass + " × 10 = " + getNormal() + " N" +
+      " | f_s,max = " + fsMax.toFixed(1) + " N, f_k = " + fk.toFixed(1) + " N";
+  }
+
+  if (!staticCard || !staticPill || !staticText || !kineticCard || !kineticPill || !kineticText || !banner) return;
+
+  if (moving) {
+    staticCard.className = "law-card";
+    staticPill.textContent = "○ ผ่านจุดเริ่มขยับไปแล้ว";
+    staticText.textContent =
+      "แรงผลักชนะ f_s,max = " + fsMax.toFixed(1) + " N แล้ว กล่องจึงเริ่มเคลื่อนที่";
+    kineticCard.className = "law-card active-green";
+    kineticPill.textContent = "● ทำงานอยู่";
+    kineticText.textContent =
+      "f_k = μk × N = " + s.muk + " × " + getNormal() + " = " + fk.toFixed(1) +
+      " N (คงที่ขณะเลื่อน) ΣF = " + frState.force + " − " + fk.toFixed(1) +
+      " = " + (frState.force - fk).toFixed(1) + " N";
+    banner.style.color = "#047857";
+    banner.textContent =
+      frState.force > fk
+        ? "🟢 กล่องกำลังเร่ง: แรงผลักมากกว่าแรงเสียดทานจลน์"
+        : frState.force === fk
+        ? "🟢 กล่องเคลื่อนที่ด้วยความเร็วคงที่: แรงผลัก = แรงเสียดทานจลน์ (ΣF = 0)"
+        : "🟠 กล่องกำลังช้าลง: แรงเสียดทานจลน์มากกว่าแรงผลัก";
+  } else {
+    staticCard.className = frState.force > 0 ? "law-card active-green" : "law-card";
+    staticPill.textContent = frState.force > 0 ? "● ทำงานอยู่" : "○ ยังไม่ได้ออกแรง";
+    staticText.textContent =
+      frState.force > 0
+        ? "กล่องยังนิ่ง: f_s = F = " + frState.force + " N (ต้องออกแรงเกิน " +
+          fsMax.toFixed(1) + " N กล่องจึงเริ่มขยับ)"
+        : "ยังไม่ออกแรง: f_s = 0 N ลองเลื่อนแถบแรงผลักเพิ่มทีละน้อย";
+    kineticCard.className = "law-card";
+    kineticPill.textContent = "○ รอให้กล่องเคลื่อนที่";
+    kineticText.textContent =
+      "f_k = μk × N = " + s.muk + " × " + getNormal() + " = " + fk.toFixed(1) +
+      " N (เกิดเมื่อกล่องกำลังไถล) และมักน้อยกว่า f_s,max";
+    banner.style.color = "#0369a1";
+    banner.textContent =
+      frState.force > 0
+        ? "🔵 แรงเสียดทานสถิตต้านไว้: กล่องยังไม่ขยับ (ΣF = 0)"
+        : "🛑 กล่องหยุดนิ่ง — เลื่อนแถบแรงผลักเพื่อออกแรงดันกล่อง";
+  }
+}
+
+export function renderFrictionCanvas(): void {
+  const setup = setupCanvas(document.getElementById("frictionCanvas") as HTMLCanvasElement | null);
+  if (!setup) return;
+  const { ctx, width, height } = setup;
+  const s = SURFACES[frState.surface];
+
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#f0f9ff";
+  ctx.fillRect(0, 0, width, height);
+
+  const groundY = height * 0.7;
+  ctx.fillStyle = s.ground;
+  ctx.fillRect(0, groundY, width, height - groundY);
+
+  // เส้น/จุดบนพื้นเลื่อนตามการเคลื่อนที่ เพื่อให้เห็นว่ากล่องไถลไป
+  const offset = -(frState.worldX * PIXELS_PER_METER) % 60;
+  ctx.strokeStyle = s.line;
+  ctx.fillStyle = s.line;
+  ctx.lineWidth = 2;
+  for (let x = offset - 60; x < width + 60; x += 60) {
+    if (frState.surface === "wood") {
+      ctx.beginPath();
+      ctx.moveTo(x, groundY);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    } else if (frState.surface === "sand") {
+      for (let k = 0; k < 6; k++) {
+        ctx.fillRect(x + ((k * 23) % 55), groundY + 8 + ((k * 17) % (height - groundY - 14)), 3, 3);
+      }
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x, groundY + 10);
+      ctx.lineTo(x + 28, groundY + 10);
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(0, groundY - 2, width, 3);
+
+  const size = 54 + frState.mass * 1.4;
+  const bx = width / 2 - size / 2;
+  const by = groundY - size;
+  ctx.fillStyle = "#f59e0b";
+  fillRoundRect(ctx, bx, by, size, size, 8);
+  ctx.fill();
+  ctx.strokeStyle = "#b45309";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#451a03";
+  ctx.font = 'bold 14px "Prompt", sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(frState.mass + " kg", bx + size / 2, by + size / 2);
+
+  const cx = bx + size / 2;
+  const cy = by + size / 2;
+  const scale = 0.7;
+  if (frState.force > 0) {
+    drawVectorArrow(ctx, bx + size, cy, bx + size + Math.max(14, frState.force * scale), cy,
+      "#2563eb", 4, "F = " + frState.force + " N", -22);
+  }
+  if (frState.friction > 0.5) {
+    drawVectorArrow(ctx, bx, groundY - 6, bx - Math.max(14, frState.friction * scale), groundY - 6,
+      "#dc2626", 4, "f = " + frState.friction.toFixed(0) + " N", 18);
+  }
+  drawVectorArrow(ctx, cx, by, cx, by - 34, "#16a34a", 3, "N", -2);
+  drawVectorArrow(ctx, cx, groundY, cx, groundY + 26, "#64748b", 3);
+}
