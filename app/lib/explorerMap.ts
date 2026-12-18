@@ -1,7 +1,16 @@
 // =========================================================================
 // ฐานที่ 2: แผนที่นักสำรวจ (Distance vs Displacement — สเกลาร์ vs เวกเตอร์)
 // =========================================================================
-import { completeQuest } from "@/app/lib/quests";
+import type { LevelRow } from "@/app/lib/levelStore";
+import {
+  QUESTS,
+  canCompleteQuest,
+  completeQuest,
+  firstQuestOfLevel,
+  firstUnfinishedInLevel,
+  getActiveLevel,
+  getDoneQuestIds,
+} from "@/app/lib/quests";
 import {
   setupCanvas,
   fillRoundRect,
@@ -150,6 +159,7 @@ export function undoExplorerStep(): void {
 }
 
 export function resetExplorer(): void {
+  lastGoalPathLen = -1;
   mapState.path = [{ x: mapState.start.x, y: mapState.start.y }];
   mapState.elapsedTime = 0;
   mapState.isTimerRunning = false;
@@ -161,13 +171,45 @@ export function resetExplorer(): void {
   renderMapCanvas();
 }
 
-export function selectMission(): void {
-  const sel = document.getElementById(
-    "map-mission-select"
-  ) as HTMLSelectElement | null;
-  if (!sel) return;
-  mapState.mission = parseInt(sel.value, 10);
+export const MISSION_CHANGED_EVENT = "motionlab:map-mission-changed";
+
+export function getMission(): number {
+  return mapState.mission;
+}
+
+export function subscribeMission(cb: () => void): () => void {
+  window.addEventListener(MISSION_CHANGED_EVENT, cb);
+  return () => window.removeEventListener(MISSION_CHANGED_EVENT, cb);
+}
+
+function setMission(mission: number): void {
+  if (mission === mapState.mission) return;
+  mapState.mission = mission;
+  speedsAtGoal.clear();
   resetExplorer();
+  window.dispatchEvent(new CustomEvent(MISSION_CHANGED_EVENT));
+}
+
+/** ภารกิจปัจจุบัน = ข้อแรกที่ยังไม่เสร็จในด่านย่อยที่กำลังเล่น (ถ้าครบแล้วกลับไปข้อแรกของด่านย่อย) */
+function syncMissionWithProgress(): void {
+  const lv = getActiveLevel();
+  if (!lv || lv.stage !== 5) return;
+  const next =
+    firstUnfinishedInLevel(5, lv.index, getDoneQuestIds()) ??
+    firstQuestOfLevel(5, lv.index);
+  setMission(next);
+}
+
+/** คืนห้องทดลองเป็นค่าเริ่มต้นทั้งหมด: กลับจุดเริ่มต้น, ความเร็วเดินปกติ */
+export function resetMapAll(): void {
+  setExplorerSpeed(10);
+  speedsAtGoal.clear();
+  resetExplorer();
+}
+
+/** เรียกจากหน้าห้องทดลองเมื่อเข้าด่านย่อยใหม่ */
+export function syncMapMission(): void {
+  syncMissionWithProgress();
 }
 
 export function stepExplorerMap(dt: number): void {
@@ -204,6 +246,33 @@ export function stepExplorerMap(dt: number): void {
   }
 }
 
+export type SnapshotResult =
+  | { ok: true; cells: string[]; key: string }
+  | { ok: false; message: string };
+
+/** บันทึกผลลงตาราง (ด่านย่อยแบบเก็บข้อมูล): Δx, Δy, การกระจัด, ระยะทาง ณ จุดที่หยุดอยู่ */
+export function snapshotMap(rows: LevelRow[]): SnapshotResult {
+  void rows;
+  if (mapState.anim || mapState.moveQueue.length > 0) {
+    return { ok: false, message: "รอให้ตัวละครเดินหยุดก่อนจึงบันทึกผลได้" };
+  }
+  const curr = mapState.path[mapState.path.length - 1];
+  const dx = (curr.x - mapState.start.x) * 10;
+  const dy = -(curr.y - mapState.start.y) * 10; // ทิศเหนือเป็นบวก
+  const disp = Math.hypot(dx, dy);
+  if (disp === 0) {
+    return { ok: false, message: "เดินออกจากจุดเริ่มต้นไปยังจุดอื่นก่อนจึงบันทึกผลได้" };
+  }
+  return {
+    ok: true,
+    cells: [String(dx), String(dy), disp.toFixed(1), String((mapState.path.length - 1) * 10)],
+    key: dx + "," + dy,
+  };
+}
+
+const speedsAtGoal = new Set<number>();
+let lastGoalPathLen = -1;
+
 function checkMissionStatus(): void {
   const curr = mapState.path[mapState.path.length - 1];
   const distance = (mapState.path.length - 1) * 10;
@@ -211,26 +280,53 @@ function checkMissionStatus(): void {
   const dy = (curr.y - mapState.start.y) * 10;
   const dispMag = Math.hypot(dx, dy);
 
+  const atGoal = curr.x === mapState.goal.x && curr.y === mapState.goal.y;
+  const questId = QUESTS[5][mapState.mission - 1]?.id;
+  // บันทึกความเร็วเดินครั้งเดียวต่อการเดินไปถึงโรงเรียนหนึ่งรอบ (ไม่ใช่ตอนยืนอยู่เฉย ๆ)
+  if (atGoal && lastGoalPathLen !== mapState.path.length) {
+    lastGoalPathLen = mapState.path.length;
+    speedsAtGoal.add(mapState.walkSpeed);
+  }
+
   let passed = false;
-  if (
-    mapState.mission === 1 &&
-    curr.x === mapState.goal.x &&
-    curr.y === mapState.goal.y
-  ) {
-    passed = true;
-  } else if (mapState.mission === 2 && distance >= 80 && dispMag === 0) {
-    passed = true;
-  } else if (
-    mapState.mission === 3 &&
-    Math.abs(dispMag - 50) < 0.05 &&
-    distance === 70
-  ) {
-    passed = true;
+  switch (questId) {
+    case "map-m1":
+      passed = atGoal;
+      break;
+    case "map-line":
+      passed = distance === 40 && dispMag === 40;
+      break;
+    case "map-m2":
+      passed = distance >= 80 && dispMag === 0;
+      break;
+    case "map-d60":
+      passed = distance === 60 && dispMag === 20;
+      break;
+    case "map-far":
+      passed = atGoal && distance >= 100;
+      break;
+    case "map-spd":
+      passed = atGoal && speedsAtGoal.size >= 2;
+      break;
+    case "map-loop100":
+      passed = distance >= 100 && distance <= 120 && dispMag === 0;
+      break;
+    case "map-short":
+      passed = atGoal && distance === 80;
+      break;
+  }
+
+  // ภารกิจที่ยังติด gate (ยังไม่ตอบโจทย์คำนวณ) ยังไม่นับว่าสำเร็จ
+  if (passed && questId && !canCompleteQuest(5, questId, getDoneQuestIds())) {
+    passed = false;
   }
 
   mapState.missionPassed = passed;
   if (passed) {
-    completeQuest("map-m" + mapState.mission);
+    if (questId && canCompleteQuest(5, questId, getDoneQuestIds())) {
+      completeQuest(questId);
+    }
+    // ไม่ขึ้นภารกิจถัดไปเอง: LabPlayer รีเซ็ตแล้วเรียก syncMapMission() เมื่อผู้เล่นกด "ถัดไป" หรือครบเวลาดูผลลัพธ์
     mapState.isTimerRunning = false;
   }
 }
@@ -528,6 +624,7 @@ export function renderMapCanvas(): void {
 export function initExplorerMap(): () => void {
   const canvas = document.getElementById("mapCanvas");
   if (!canvas) return () => {};
+  syncMissionWithProgress();
 
   const handleClick = (e: MouseEvent) => {
     const rect = canvas.getBoundingClientRect();

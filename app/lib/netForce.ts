@@ -1,7 +1,12 @@
 // =========================================================================
 // ฐานที่ 1: สนามประลองแรงลัพธ์ (Net Force Arena — กฎนิวตันข้อที่ 1 & 2)
 // =========================================================================
-import { completeQuest } from "@/app/lib/quests";
+import {
+  canCompleteQuest,
+  completeQuest,
+  getDoneQuestIds,
+} from "@/app/lib/quests";
+import type { LevelRow } from "@/app/lib/levelStore";
 import {
   setupCanvas,
   fillRoundRect,
@@ -266,16 +271,89 @@ export function resetNetForce(): void {
   renderNetForceCanvas();
 }
 
-const massesTried = new Set<number>();
+let inertiaTime = 0;
 
-function trackQuests(netF: number, acc: number): void {
-  if (netF === 0 && getLeftForce() > 0) completeQuest("nf-balance");
-  if (nfState.mass === 10 && Math.abs(acc - 2) < 1e-9) {
-    completeQuest("nf-acc2");
+/** คืนห้องทดลองเป็นค่าเริ่มต้นทั้งหมด: ไม่มีแรง, มวล 10 kg, กล่องอยู่ตำแหน่งเริ่ม */
+export function resetNetForceAll(): void {
+  (["left", "right"] as ForceSide[]).forEach((side) => {
+    ([10, 20, 50] as ForceMag[]).forEach((mag) => {
+      nfState[side][mag] = 0;
+      const el = document.getElementById("cnt-" + side + "-" + mag);
+      if (el) el.textContent = "0";
+    });
+  });
+  inertiaTime = 0;
+  setNetForceMass(10);
+  resetNetForce();
+}
+
+/** ให้คะแนนภารกิจ โดยนับเฉพาะด่านย่อยปัจจุบันหรือก่อนหน้า และผ่านเงื่อนไข gate (ถ้ามี) */
+function award(id: string): void {
+  if (canCompleteQuest(1, id, getDoneQuestIds())) completeQuest(id);
+}
+
+function totalChips(): number {
+  return (
+    nfState.left[10] + nfState.left[20] + nfState.left[50] +
+    nfState.right[10] + nfState.right[20] + nfState.right[50]
+  );
+}
+
+function sameComposition(): boolean {
+  return ([10, 20, 50] as ForceMag[]).every(
+    (m) => nfState.left[m] === nfState.right[m]
+  );
+}
+
+export type SnapshotResult =
+  | { ok: true; cells: string[]; key: string }
+  | { ok: false; message: string };
+
+/** บันทึกผลลงตาราง (ด่านย่อยแบบเก็บข้อมูล): มวล, ΣF, a */
+export function snapshotNetForce(rows: LevelRow[]): SnapshotResult {
+  const netF = Math.abs(getRightForce() - getLeftForce());
+  if (netF === 0) {
+    return { ok: false, message: "ต้องมีแรงลัพธ์ไม่เป็น 0 ก่อนบันทึก" };
   }
-  if (netF !== 0) {
-    massesTried.add(nfState.mass);
-    if (massesTried.has(5) && massesTried.has(20)) completeQuest("nf-mass");
+  if (rows.length > 0 && Number(rows[0].cells[1]) !== netF) {
+    return {
+      ok: false,
+      message: "แรงลัพธ์ต้องเท่ากับแถวแรก (" + rows[0].cells[1] + " N)",
+    };
+  }
+  return {
+    ok: true,
+    cells: [String(nfState.mass), String(netF), (netF / nfState.mass).toFixed(1)],
+    key: String(nfState.mass),
+  };
+}
+
+function trackQuests(netF: number, acc: number, dt: number): void {
+  const vel = nfState.vel;
+  const mass = nfState.mass;
+
+  // ด่านย่อย 1–2
+  if (netF === 0 && getLeftForce() > 0) award("nf-balance");
+  if (netF > 0 && vel >= 0.3) award("nf-right");
+  if (netF < 0 && vel <= -0.3) award("nf-left");
+  if (netF === 0 && Math.abs(vel) >= 1) {
+    inertiaTime += dt;
+    if (inertiaTime >= 2) award("nf-inertia");
+  } else {
+    inertiaTime = 0;
+  }
+
+  // ด่านย่อย 4: คำนวณ a = ΣF / m (ต้องตอบโจทย์คำนวณถูกก่อน — ตรวจใน canCompleteQuest)
+  if (mass === 10 && Math.abs(acc - 2) < 1e-9) award("nf-acc2");
+  if (mass === 20 && Math.abs(acc - 1.5) < 1e-9) award("nf-acc15");
+
+  // ด่านย่อย 5: ปริศนาจำกัดเงื่อนไข
+  if (netF === 0 && totalChips() === 5 && !sameComposition()) award("nf-multi");
+  if (mass === 20 && Math.abs(acc + 2) < 1e-9 && totalChips() <= 3) {
+    award("nf-left-acc2");
+  }
+  if (mass === 5 && Math.abs(acc - 6) < 1e-9 && totalChips() <= 3) {
+    award("nf-acc6");
   }
 }
 
@@ -285,7 +363,7 @@ export function stepNetForce(dt: number): void {
 
   const netF = getRightForce() - getLeftForce();
   const acc = netF / nfState.mass;
-  trackQuests(netF, acc);
+  trackQuests(netF, acc, dt);
   const timeScale = nfState.slowMo ? 0.225 : 0.45;
   const simDt = dt * timeScale;
 

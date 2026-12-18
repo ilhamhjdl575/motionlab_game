@@ -118,7 +118,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
         <div className="control-bar">
           <div className="sim-controls-left">
             <div
-              className="sim-pill-group"
+              className="sim-pill-group guided-lock"
               role="group"
               aria-label="เลือกมวลกล่อง"
             >

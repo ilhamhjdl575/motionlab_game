@@ -5,7 +5,6 @@ import {
   moveExplorer,
   undoExplorerStep,
   resetExplorer,
-  selectMission,
   setExplorerSpeed,
   toggleMapTriangle,
 } from "@/app/lib/explorerMap";
@@ -28,17 +27,8 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
     >
       <div className="card" style={{ borderColor: "#c7d2fe" }}>
         <div className="quest-card-header">
-          <span
-            style={{
-              background: "#4f46e5",
-              color: "#fff",
-              fontSize: "0.8rem",
-              fontWeight: 700,
-              padding: "5px 12px",
-              borderRadius: "8px",
-            }}
-          >
-            🎯 ภารกิจท้าทาย
+          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#4338ca" }}>
+            🎯 ทำภารกิจที่กำลังทำอยู่ตามแผงด้านข้าง (ขึ้นข้อถัดไปให้อัตโนมัติ)
           </span>
           <div
             id="map-mission-badge"
@@ -54,24 +44,6 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
             ⏳ กำลังปฏิบัติภารกิจ...
           </div>
         </div>
-
-        <select
-          id="map-mission-select"
-          defaultValue="1"
-          onChange={selectMission}
-          className="quest-select"
-          aria-label="เลือกภารกิจท้าทาย"
-        >
-          <option value="1">
-            ภารกิจที่ 1: เดินทางจากบ้าน 🏠 ไปถึงโรงเรียน 🏫
-          </option>
-          <option value="2">
-            ภารกิจที่ 2: เดินให้ได้ระยะทางอย่างน้อย 80 m แต่การกระจัดเป็น 0 m
-          </option>
-          <option value="3">
-            ภารกิจที่ 3: เดินแนวตั้งฉาก (30 m + 40 m) ให้ได้ขนาดการกระจัด 50.0 m
-          </option>
-        </select>
 
         <p style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "8px" }}>
           คำแนะนำ: คลิกช่องบนแผนที่ที่อยู่ติดกับตัวละคร 🚶
@@ -108,7 +80,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
 
           <div className="map-sim-bar">
             <div
-              className="map-pill-group"
+              className="map-pill-group guided-lock"
               role="group"
               aria-label="เลือกความเร็วเดิน"
             >

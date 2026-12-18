@@ -9,7 +9,7 @@ interface GameHeaderProps {
 
 export function GameHeader({
   title = "MotionLab Basic: ห้องทดลองแรงและการเคลื่อนที่ (ม.ต้น)",
-  subtitle = "สื่อการเรียนรู้เชิงโต้ตอบ บูรณาการกฎการเคลื่อนที่ของนิวตันทั้ง 3 ข้อ",
+  subtitle = "สื่อการเรียนรู้เชิงโต้ตอบ แรง แรงเสียดทาน ความดัน โมเมนต์ การเคลื่อนที่ และงาน",
   actions,
 }: GameHeaderProps) {
   return (
