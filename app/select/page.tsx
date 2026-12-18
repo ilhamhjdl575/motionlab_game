@@ -1,21 +1,50 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
+import { getPlayerId, parseTransferInput } from "@/app/lib/api";
 import {
   isLevelCompleted,
   isStageUnlocked,
   resetProgress,
+  switchPlayerAccount,
   useProgress,
 } from "@/app/lib/progress";
 import { LEVELS } from "@/app/lib/quests";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
+import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
 
 export default function SelectStagePage() {
   const progress = useProgress();
   const completedStages = progress.stages;
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [syncBanner, setSyncBanner] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const raw = (params.get("code") ?? params.get("player") ?? "").trim();
+    if (!raw) return;
+    window.history.replaceState({}, "", "/select");
+    void (async () => {
+      const target = parseTransferInput(raw);
+      if (!target) {
+        setSyncBanner({ type: "err", text: "ลิงก์สลับอุปกรณ์ไม่ถูกต้อง" });
+        return;
+      }
+      if (target.kind === "uuid" && target.id === getPlayerId()?.toLowerCase()) {
+        setSyncBanner({ type: "ok", text: "✅ อุปกรณ์นี้ใช้รหัสผู้เล่นเดียวกันอยู่แล้ว" });
+        return;
+      }
+      const res = await switchPlayerAccount(raw);
+      if (res.ok) {
+        setSyncBanner({ type: "ok", text: "✅ สลับอุปกรณ์และดึงความคืบหน้าเรียบร้อยแล้ว" });
+      } else {
+        setSyncBanner({ type: "err", text: res.message });
+      }
+    })();
+  }, []);
 
   const levelsDone = (stageId: StageId) =>
     LEVELS[stageId].filter((_, i) =>
@@ -68,6 +97,14 @@ export default function SelectStagePage() {
             <span className="stage-done-pill">
               ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
             </span>
+            <button
+              type="button"
+              onClick={() => setSyncOpen(true)}
+              className="btn btn-slate"
+              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+            >
+              📱 สลับอุปกรณ์
+            </button>
             {anyProgress && (
               <button
                 type="button"
@@ -80,6 +117,41 @@ export default function SelectStagePage() {
             )}
           </div>
         </div>
+
+        {syncBanner && (
+          <div
+            style={{
+              marginBottom: "14px",
+              padding: "10px 14px",
+              borderRadius: "10px",
+              fontSize: "0.84rem",
+              fontWeight: 600,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+              background: syncBanner.type === "ok" ? "#dcfce7" : "#fee2e2",
+              color: syncBanner.type === "ok" ? "#14532d" : "#7f1d1d",
+              border: `1px solid ${syncBanner.type === "ok" ? "#86efac" : "#fca5a5"}`,
+            }}
+          >
+            <span>{syncBanner.text}</span>
+            <button
+              type="button"
+              onClick={() => setSyncBanner(null)}
+              style={{
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                fontWeight: 700,
+                color: "inherit",
+              }}
+              aria-label="ปิดข้อความ"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         <div
           className="progress-track"
@@ -216,6 +288,7 @@ export default function SelectStagePage() {
         </div>
       </main>
 
+      {syncOpen && <DeviceSyncModal onClose={() => setSyncOpen(false)} />}
       <GameFooter />
     </div>
   );
