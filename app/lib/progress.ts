@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import { STAGE_IDS, StageId } from "@/app/lib/stages";
 import { LEVELS, resetQuests } from "@/app/lib/quests";
 import { resetLevelState } from "@/app/lib/levelStore";
-import { resetServerProgress, saveStage } from "@/app/lib/api";
+import { resetServerProgress, saveLevel, saveStage } from "@/app/lib/api";
 
 // v2: ลำดับหัวข้อเปลี่ยนตามหลักสูตร (เลขหัวข้อไม่ตรงกับ v1 จึงเริ่มเก็บใหม่)
 const STORAGE_KEY = "motionlab_progress_v2";
@@ -98,6 +98,7 @@ export function markLevelCompleted(stage: StageId, level: number): void {
   const key = levelKey(stage, level);
   const updated = keys.includes(key) ? keys : [...keys, key];
   if (updated !== keys) {
+    saveLevel(stage, level);
     try {
       window.localStorage.setItem(LEVEL_KEY, JSON.stringify(updated));
     } catch {
@@ -107,6 +108,18 @@ export function markLevelCompleted(stage: StageId, level: number): void {
   const allDone = LEVELS[stage].every((_, i) => updated.includes(levelKey(stage, i)));
   if (allDone) markStageCompleted(stage);
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
+}
+
+/** ผสานด่านย่อยที่ผ่านจากเซิร์ฟเวอร์เข้ากับ localStorage (ไม่ยิง event) */
+export function mergeCompletedLevels(serverKeys: string[]): void {
+  if (typeof window === "undefined") return;
+  const valid = serverKeys.filter((k) => /^[1-9]-\d$/.test(k));
+  const merged = Array.from(new Set([...getCompletedLevelKeys(), ...valid]));
+  try {
+    window.localStorage.setItem(LEVEL_KEY, JSON.stringify(merged));
+  } catch {
+    // ignore
+  }
 }
 
 export interface ProgressSnapshot {

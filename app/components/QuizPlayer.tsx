@@ -57,8 +57,7 @@ export function QuizPlayer({ stage, level }: QuizPlayerProps) {
 
   const answer = (choice: QuizChoice) => {
     setPicked(choice);
-    // API เดิมรับเลขด่านเดียว: ส่งเป็นหัวข้อ (ยังไม่แยกด่านย่อย)
-    saveQuizAttempt(stage, choice, choice === quiz.correct);
+    saveQuizAttempt(stage, level, choice, choice === quiz.correct);
     if (choice === quiz.correct) {
       markLevelCompleted(stage, level);
     }

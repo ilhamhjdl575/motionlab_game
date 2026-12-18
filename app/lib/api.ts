@@ -41,6 +41,12 @@ export function fetchServerProgress() {
   return call<{ completedStages: number[] }>("GET", `/api/players/${id}/progress`);
 }
 
+export function fetchServerLevels() {
+  const id = getPlayerId();
+  if (!id) return Promise.resolve(null);
+  return call<{ completedLevels: string[] }>("GET", `/api/players/${id}/levels`);
+}
+
 export function fetchServerQuests() {
   const id = getPlayerId();
   if (!id) return Promise.resolve(null);
@@ -52,14 +58,20 @@ export function saveStage(stageId: number): void {
   if (id) void call("PUT", `/api/players/${id}/progress/stages/${stageId}`);
 }
 
+/** ด่านย่อยที่ผ่าน (level เริ่มที่ 0) */
+export function saveLevel(stageId: number, level: number): void {
+  const id = getPlayerId();
+  if (id) void call("PUT", `/api/players/${id}/levels/${stageId}/${level}`);
+}
+
 export function saveQuest(questId: string): void {
   const id = getPlayerId();
   if (id) void call("PUT", `/api/players/${id}/quests/${encodeURIComponent(questId)}`);
 }
 
-export function saveQuizAttempt(stage: number, choice: string, correct: boolean): void {
+export function saveQuizAttempt(stage: number, level: number, choice: string, correct: boolean): void {
   const id = getPlayerId();
-  if (id) void call("POST", `/api/players/${id}/quiz-attempts`, { stage, choice, correct });
+  if (id) void call("POST", `/api/players/${id}/quiz-attempts`, { stage, level, choice, correct });
 }
 
 export function resetServerProgress(): void {
