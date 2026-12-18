@@ -1,8 +1,17 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { STAGE_IDS, StageId } from "@/app/lib/stages";
-import { LEVELS, resetQuests } from "@/app/lib/quests";
+import { LEVELS, replaceDoneQuests, resetQuests } from "@/app/lib/quests";
 import { resetLevelState } from "@/app/lib/levelStore";
-import { resetServerProgress, saveLevel, saveStage } from "@/app/lib/api";
+import {
+  clearOutbox,
+  fetchPlayerSnapshot,
+  parseTransferInput,
+  resetServerProgress,
+  resolveTransferCode,
+  saveLevel,
+  saveStage,
+  setPlayerId,
+} from "@/app/lib/api";
 
 // v3: สลับลำดับหัวข้อ 3 (โมเมนต์ของแรง) และหัวข้อ 4 (ความดันและแรงพยุง) ตามสารบัญหลักสูตร ว 2.2
 const STORAGE_KEY = "motionlab_progress_v3";
@@ -188,4 +197,53 @@ export function replaceCompletedStages(serverStages: number[]): void {
   } catch {
     // ignore
   }
+}
+
+/**
+ * สลับรหัสผู้เล่นไปยังอุปกรณ์เดิม (รองรับรหัสสั้น 8 หลัก, UUID หรือลิงก์)
+ * โดยดึงความคืบหน้าจากเซิร์ฟเวอร์มาก่อน แล้วค่อยแทนที่ข้อมูลในเครื่อง
+ */
+export async function switchPlayerAccount(
+  input: string
+): Promise<{ ok: true; playerId: string } | { ok: false; message: string }> {
+  const target = parseTransferInput(input);
+  if (!target) {
+    return {
+      ok: false,
+      message: "รูปแบบรหัสไม่ถูกต้อง กรุณากรอกรหัส 8 หลัก (เช่น AB3K-9M2P) หรือลิงก์สลับเครื่อง",
+    };
+  }
+
+  let targetPlayerId: string;
+  if (target.kind === "code") {
+    const resolved = await resolveTransferCode(target.code);
+    if (resolved.kind === "not_found") {
+      return { ok: false, message: "ไม่พบรหัสย้ายเครื่องนี้ หรือรหัสหมดอายุแล้ว" };
+    }
+    if (resolved.kind === "failed") {
+      return {
+        ok: false,
+        message: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบว่าเปิด API และเชื่อมต่ออินเทอร์เน็ตอยู่",
+      };
+    }
+    targetPlayerId = resolved.playerId;
+  } else {
+    targetPlayerId = target.id;
+  }
+
+  const snapshot = await fetchPlayerSnapshot(targetPlayerId);
+  if (!snapshot) {
+    return {
+      ok: false,
+      message: "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาตรวจสอบว่าเปิด API และเชื่อมต่ออินเทอร์เน็ตอยู่",
+    };
+  }
+  clearOutbox();
+  setPlayerId(targetPlayerId);
+  replaceCompletedStages(snapshot.completedStages);
+  replaceCompletedLevels(snapshot.completedLevels);
+  replaceDoneQuests(snapshot.doneQuestIds);
+  resetLevelState();
+  window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
+  return { ok: true, playerId: targetPlayerId };
 }

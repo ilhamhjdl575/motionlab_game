@@ -7,6 +7,40 @@
 
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5011").replace(/\/$/, "");
 const PLAYER_KEY = "motionlab_player_id_v1";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const TRANSFER_CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$/;
+
+export function isValidPlayerId(id: string): boolean {
+  return UUID_RE.test(id.trim());
+}
+
+export function normalizeTransferCode(input: string): string | null {
+  const clean = input.trim().replace(/[\s-]+/g, "").toUpperCase();
+  return TRANSFER_CODE_RE.test(clean) ? clean : null;
+}
+
+export type TransferTarget =
+  | { kind: "uuid"; id: string }
+  | { kind: "code"; code: string };
+
+/** แยกรหัสย้ายเครื่อง 8 หลัก, UUID หรือลิงก์ที่มี ?code= / ?player= */
+export function parseTransferInput(input: string): TransferTarget | null {
+  const trimmed = input.trim();
+  if (isValidPlayerId(trimmed)) return { kind: "uuid", id: trimmed.toLowerCase() };
+  const code = normalizeTransferCode(trimmed);
+  if (code) return { kind: "code", code };
+  try {
+    const url = new URL(trimmed);
+    const codeParam = url.searchParams.get("code") ?? "";
+    const parsedCode = normalizeTransferCode(codeParam);
+    if (parsedCode) return { kind: "code", code: parsedCode };
+    const playerParam = url.searchParams.get("player")?.trim() ?? "";
+    if (isValidPlayerId(playerParam)) return { kind: "uuid", id: playerParam.toLowerCase() };
+  } catch {
+    // not a URL
+  }
+  return null;
+}
 
 export function getPlayerId(): string | null {
   if (typeof window === "undefined") return null;
@@ -19,6 +53,15 @@ export function getPlayerId(): string | null {
     return id;
   } catch {
     return null;
+  }
+}
+
+export function setPlayerId(id: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PLAYER_KEY, id.trim().toLowerCase());
+  } catch {
+    // ignore storage errors
   }
 }
 
@@ -114,6 +157,43 @@ export function fetchServerQuests() {
   return call<{ doneQuestIds: string[] }>("GET", `/api/players/${id}/quests`);
 }
 
+export interface PlayerSnapshot {
+  completedStages: number[];
+  completedLevels: string[];
+  doneQuestIds: string[];
+}
+
+export async function fetchPlayerSnapshot(id: string): Promise<PlayerSnapshot | null> {
+  const [progress, levels, quests] = await Promise.all([
+    call<{ completedStages: number[] }>("GET", `/api/players/${id}/progress`),
+    call<{ completedLevels: string[] }>("GET", `/api/players/${id}/levels`),
+    call<{ doneQuestIds: string[] }>("GET", `/api/players/${id}/quests`),
+  ]);
+  if (!progress || !levels || !quests) return null;
+  return {
+    completedStages: progress.completedStages,
+    completedLevels: levels.completedLevels,
+    doneQuestIds: quests.doneQuestIds,
+  };
+}
+
+export function createTransferCode(): Promise<{ code: string; expiresAt: string } | null> {
+  const id = getPlayerId();
+  if (!id) return Promise.resolve(null);
+  return call<{ code: string; expiresAt: string }>("POST", `/api/players/${id}/transfer-code`);
+}
+
+export async function resolveTransferCode(
+  code: string
+): Promise<{ kind: "ok"; playerId: string } | { kind: "not_found" } | { kind: "failed" }> {
+  const normalized = normalizeTransferCode(code);
+  if (!normalized) return { kind: "not_found" };
+  const r = await request<{ playerId: string }>("GET", `/api/transfer-codes/${normalized}`);
+  if (r.kind === "ok") return { kind: "ok", playerId: r.data.playerId };
+  if (r.kind === "rejected") return { kind: "not_found" };
+  return { kind: "failed" };
+}
+
 // ---- outbox: รายการเขียนที่ยังไม่ถึงเซิร์ฟเวอร์ (เก็บใน localStorage ส่งตามลำดับ) ----
 export type OutboxOp =
   | { t: "stage"; stage: number }
@@ -150,6 +230,11 @@ function writeOutbox(ops: StoredOp[]): void {
 /** รายการที่ยังรอส่ง (ใช้ซ้อนทับข้อมูลจากเซิร์ฟเวอร์ตอนดึงมาแทนที่แคช) */
 export function getPendingOps(): OutboxOp[] {
   return readOutbox();
+}
+
+export function clearOutbox(): void {
+  if (typeof window === "undefined") return;
+  writeOutbox([]);
 }
 
 function enqueue(op: OutboxOp): void {
