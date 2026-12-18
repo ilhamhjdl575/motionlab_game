@@ -109,7 +109,7 @@ export function QuestPanel({
         </li>
         <LevelIntro level={level} />
         {level.format === "table" && (
-          <TableBox stage={stage} level={level} done={done} snapshot={snapshot} />
+          <TableBox stage={stage} level={level} levelIndex={levelIndex} done={done} snapshot={snapshot} />
         )}
         {quests.map((q, idx) => {
           const ok = done.includes(q.id);

@@ -29,7 +29,8 @@ function useLevelState(): LevelState {
 export type SnapshotResult =
   | { ok: true; cells: string[]; key: string }
   | { ok: false; message: string };
-export type SnapshotFn = (rows: LevelRow[]) => SnapshotResult;
+/** อ่านค่าจากห้องทดลองไปบันทึกลงตาราง (level = ด่านย่อยที่กำลังเล่น เริ่มที่ 0) */
+export type SnapshotFn = (rows: LevelRow[], level: number) => SnapshotResult;
 
 /** หัวบอกรูปแบบของด่านย่อย + ขั้นตอน (ด่านแบบนำทาง) */
 export function LevelIntro({ level }: { level: QuestLevel }) {
@@ -57,17 +58,20 @@ export function LevelIntro({ level }: { level: QuestLevel }) {
 export function TableBox({
   stage,
   level,
+  levelIndex,
   done,
   snapshot,
 }: {
   stage: StageId;
   level: QuestLevel;
+  levelIndex: number;
   done: string[];
   snapshot?: SnapshotFn;
 }) {
   const spec = level.table;
   const state = useLevelState();
-  const rows = state.rows[String(stage)] ?? NO_ROWS;
+  const rowsKey = stage + "-" + levelIndex;
+  const rows = state.rows[rowsKey] ?? NO_ROWS;
   const [msg, setMsg] = useState("");
   if (!spec) return null;
 
@@ -76,7 +80,7 @@ export function TableBox({
 
   const record = () => {
     if (!snapshot) return;
-    const res = snapshot(rows);
+    const res = snapshot(rows, levelIndex);
     if (!res.ok) {
       setMsg("⚠ " + res.message);
       return;
@@ -86,7 +90,7 @@ export function TableBox({
       return;
     }
     const next = [...rows, { cells: res.cells, key: res.key }];
-    setRows(stage, next);
+    setRows(rowsKey, next);
     setMsg("✅ บันทึกแล้ว");
     if (
       new Set(next.map((r) => r.key)).size >= spec.distinct &&
@@ -146,7 +150,7 @@ export function TableBox({
             type="button"
             className="btn btn-slate"
             onClick={() => {
-              setRows(stage, []);
+              setRows(rowsKey, []);
               setMsg("");
             }}
           >

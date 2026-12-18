@@ -60,10 +60,11 @@ export function markCalcSolved(questId: string): void {
   write({ ...s, calc: [...s.calc, questId] });
 }
 
-export function setRows(stage: number, rows: LevelRow[]): void {
+/** key = "หัวข้อ-ด่านย่อย" เช่น "2-5" (แต่ละด่านย่อยมีตารางของตัวเอง) */
+export function setRows(key: string, rows: LevelRow[]): void {
   if (typeof window === "undefined") return;
   const s = getLevelState();
-  write({ ...s, rows: { ...s.rows, [String(stage)]: rows } });
+  write({ ...s, rows: { ...s.rows, [key]: rows } });
 }
 
 export function resetLevelState(): void {
