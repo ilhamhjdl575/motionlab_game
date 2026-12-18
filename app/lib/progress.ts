@@ -1,5 +1,6 @@
 import { StageId } from "@/app/lib/stages";
 import { resetQuests } from "@/app/lib/quests";
+import { resetServerProgress, saveStage } from "@/app/lib/api";
 
 const STORAGE_KEY = "motionlab_progress_v1";
 export const PROGRESS_UPDATED_EVENT = "motionlab:progress-updated";
@@ -36,6 +37,7 @@ export function markStageCompleted(stageId: StageId): StageId[] {
     } catch {
       // ignore storage quota errors
     }
+    saveStage(stageId);
     window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
     return updated;
   }
@@ -58,5 +60,19 @@ export function resetProgress(): void {
     // ignore
   }
   resetQuests();
+  resetServerProgress();
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
+}
+
+/** ผสานด่านที่ผ่านจากเซิร์ฟเวอร์เข้ากับ localStorage (ไม่ยิง event) */
+export function mergeCompletedStages(serverStages: number[]): void {
+  if (typeof window === "undefined") return;
+  const merged = Array.from(
+    new Set([...getCompletedStages(), ...serverStages])
+  ).filter((id): id is StageId => id === 1 || id === 2 || id === 3).sort();
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completedStages: merged }));
+  } catch {
+    // ignore
+  }
 }

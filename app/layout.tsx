@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ProgressSync } from "@/app/components/ProgressSync";
 
 export const metadata: Metadata = {
   title: "MotionLab Basic — ห้องทดลองแรงและการเคลื่อนที่ (ม.ต้น)",
@@ -14,7 +15,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <ProgressSync />
+        {children}
+      </body>
     </html>
   );
 }

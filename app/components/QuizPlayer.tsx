@@ -1,5 +1,6 @@
 "use client";
 
+import { saveQuizAttempt } from "@/app/lib/api";
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -61,6 +62,7 @@ export function QuizPlayer({ stage }: QuizPlayerProps) {
 
   const answer = (choice: QuizChoice) => {
     setPicked(choice);
+    saveQuizAttempt(stage, choice, choice === quiz.correct);
     if (choice === quiz.correct) {
       markStageCompleted(stage);
     }

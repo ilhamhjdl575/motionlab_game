@@ -3,6 +3,7 @@
 // lab ต่างๆ เรียก completeQuest(id) เมื่อนักเรียนทำเงื่อนไขสำเร็จ
 // =========================================================================
 import { StageId } from "@/app/lib/stages";
+import { saveQuest } from "@/app/lib/api";
 
 export interface Quest {
   id: string;
@@ -94,6 +95,7 @@ export function completeQuest(id: string): void {
   } catch {
     // ignore storage errors
   }
+  saveQuest(id);
   window.dispatchEvent(new CustomEvent(QUESTS_UPDATED_EVENT));
 }
 
@@ -109,4 +111,15 @@ export function resetQuests(): void {
     // ignore
   }
   window.dispatchEvent(new CustomEvent(QUESTS_UPDATED_EVENT));
+}
+
+/** ผสาน quest ที่ทำแล้วจากเซิร์ฟเวอร์เข้ากับ localStorage */
+export function mergeDoneQuests(serverIds: string[]): void {
+  if (typeof window === "undefined") return;
+  const merged = Array.from(new Set([...getDoneQuestIds(), ...serverIds]));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+  } catch {
+    // ignore
+  }
 }
