@@ -27,7 +27,7 @@ export const STAGES: StageInfo[] = [
   {
     id: 1,
     shortLabel: "หัวข้อ 1",
-    levelLabel: "5 ด่านย่อย",
+    levelLabel: "8 ด่านย่อย",
     levelClass: "diff-pill diff-easy",
     icon: "⚖️",
     title: "หัวข้อที่ 1: แรงและการหาแรงลัพธ์",
@@ -41,7 +41,7 @@ export const STAGES: StageInfo[] = [
   {
     id: 2,
     shortLabel: "หัวข้อ 2",
-    levelLabel: "5 ด่านย่อย",
+    levelLabel: "8 ด่านย่อย",
     levelClass: "diff-pill diff-easy",
     icon: "🧱",
     title: "หัวข้อที่ 2: แรงเสียดทาน",
@@ -55,7 +55,7 @@ export const STAGES: StageInfo[] = [
   {
     id: 3,
     shortLabel: "หัวข้อ 3",
-    levelLabel: "5 ด่านย่อย",
+    levelLabel: "8 ด่านย่อย",
     levelClass: "diff-pill diff-medium",
     icon: "🚢",
     title: "หัวข้อที่ 3: ความดันในของเหลวและแรงพยุง",
@@ -83,7 +83,7 @@ export const STAGES: StageInfo[] = [
   {
     id: 5,
     shortLabel: "หัวข้อ 5",
-    levelLabel: "5 ด่านย่อย",
+    levelLabel: "8 ด่านย่อย",
     levelClass: "diff-pill diff-medium",
     icon: "🗺️",
     title: "หัวข้อที่ 5: การเคลื่อนที่",

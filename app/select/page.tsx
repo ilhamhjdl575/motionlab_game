@@ -33,7 +33,7 @@ export default function SelectStagePage() {
     <div className="game-shell">
       <GameHeader
         title="MotionLab Basic — เลือกหัวข้อ"
-        subtitle="แต่ละหัวข้อมี 5 ด่านย่อย เรียงจากง่ายไปยาก (ผ่านแบบทดสอบท้ายด่านย่อยเพื่อปลดล็อกด่านถัดไป)"
+        subtitle="แต่ละหัวข้อมี 5–8 ด่านย่อย เรียงจากง่ายไปยาก (ผ่านแบบทดสอบท้ายด่านย่อยเพื่อปลดล็อกด่านถัดไป)"
         actions={
           <Link href="/" className="nav-link-btn">
             ← กลับหน้าแรก
