@@ -1,70 +1,66 @@
 "use client";
 
 import { saveQuizAttempt } from "@/app/lib/api";
-import React, { useEffect, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { QUIZZES, QUIZ_WRONG_MSG, QuizChoice } from "@/app/lib/quiz";
 import {
-  PROGRESS_UPDATED_EVENT,
+  getCompletedLevelKeys,
   getCompletedStages,
-  isStageUnlocked,
-  markStageCompleted,
+  isLevelCompleted,
+  isLevelUnlocked,
+  markLevelCompleted,
+  useProgress,
 } from "@/app/lib/progress";
-import { areQuestsComplete, getDoneQuestIds } from "@/app/lib/quests";
+import {
+  LEVELS,
+  areLevelQuestsComplete,
+  getDoneQuestIds,
+} from "@/app/lib/quests";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 
 interface QuizPlayerProps {
   stage: StageId;
+  /** ด่านย่อย เริ่มที่ 0 */
+  level: number;
 }
 
-export function QuizPlayer({ stage }: QuizPlayerProps) {
+export function QuizPlayer({ stage, level }: QuizPlayerProps) {
   const router = useRouter();
-  const quiz = QUIZZES[stage];
+  const progress = useProgress();
+  const quiz = QUIZZES[stage][level];
   const stageInfo = STAGES.find((s) => s.id === stage)!;
-  const nextStage = stage < 3 ? ((stage + 1) as StageId) : null;
+  const levelInfo = LEVELS[stage][level];
+  const nextLevel = level + 1 < LEVELS[stage].length ? level + 1 : null;
 
   const [picked, setPicked] = useState<QuizChoice | null>(null);
 
-  // อ่านความคืบหน้าจาก localStorage (server snapshot = ยังไม่ผ่านด่านใดเลย)
-  const progressKey = useSyncExternalStore(
-    (cb) => {
-      window.addEventListener(PROGRESS_UPDATED_EVENT, cb);
-      window.addEventListener("storage", cb);
-      return () => {
-        window.removeEventListener(PROGRESS_UPDATED_EVENT, cb);
-        window.removeEventListener("storage", cb);
-      };
-    },
-    () => getCompletedStages().join(","),
-    () => ""
-  );
-  const completed = progressKey
-    ? (progressKey.split(",").map(Number) as StageId[])
-    : [];
-  const authorized = isStageUnlocked(stage, completed);
-  const passed = completed.includes(stage);
+  const authorized = isLevelUnlocked(stage, level, progress.levels, progress.stages);
+  const passed = isLevelCompleted(stage, level, progress.levels, progress.stages);
 
   useEffect(() => {
     // เช็กตรงจาก localStorage (ไม่ใช้ค่า snapshot ช่วง hydrate)
-    const completed = getCompletedStages();
-    if (!isStageUnlocked(stage, completed)) {
-      router.replace("/select");
+    const stages = getCompletedStages();
+    const keys = getCompletedLevelKeys();
+    if (!isLevelUnlocked(stage, level, keys, stages)) {
+      router.replace(`/topic/${stage}`);
     } else if (
-      !completed.includes(stage) &&
-      !areQuestsComplete(stage, getDoneQuestIds())
+      !isLevelCompleted(stage, level, keys, stages) &&
+      !areLevelQuestsComplete(stage, level, getDoneQuestIds())
     ) {
-      router.replace(`/lab/${stage}`);
+      router.replace(`/lab/${stage}/${level + 1}`);
     }
-  }, [stage, router]);
+  }, [stage, level, router]);
 
   const answer = (choice: QuizChoice) => {
     setPicked(choice);
+    // API เดิมรับเลขด่านเดียว: ส่งเป็นหัวข้อ (ยังไม่แยกด่านย่อย)
     saveQuizAttempt(stage, choice, choice === quiz.correct);
     if (choice === quiz.correct) {
-      markStageCompleted(stage);
+      markLevelCompleted(stage, level);
     }
   };
 
@@ -74,14 +70,14 @@ export function QuizPlayer({ stage }: QuizPlayerProps) {
     <div className="game-shell">
       <GameHeader
         title="MotionLab Basic — แบบทดสอบ"
-        subtitle={stageInfo.title}
+        subtitle={`${stageInfo.title} • ด่านย่อย ${level + 1}: ${levelInfo.title}`}
         actions={
           <>
-            <Link href={stageInfo.href} className="nav-link-btn">
+            <Link href={`/lab/${stage}/${level + 1}`} className="nav-link-btn">
               ← กลับไปห้องทดลอง
             </Link>
-            <Link href="/select" className="nav-link-btn">
-              เลือกด่าน
+            <Link href={`/topic/${stage}`} className="nav-link-btn">
+              เลือกด่านย่อย
             </Link>
           </>
         }
@@ -90,14 +86,12 @@ export function QuizPlayer({ stage }: QuizPlayerProps) {
       <main className="main-container">
         {!authorized ? (
           <div className="card" style={{ textAlign: "center", padding: "40px" }}>
-            🔒 ด่านนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกด่าน...
+            🔒 ด่านย่อยนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกด่านย่อย...
           </div>
         ) : (
           <div className="quiz-box">
-            <div
-              style={{ fontSize: "0.76rem", fontWeight: 700, color: "#4338ca" }}
-            >
-              🧠 ทดสอบความเข้าใจ (Quick-Check) • ด่านที่ {stage}
+            <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#4338ca" }}>
+              🧠 ทดสอบความเข้าใจ (Quick-Check) • ด่านย่อย {level + 1}/{LEVELS[stage].length} • {levelInfo.difficulty}
             </div>
             <div
               className="quiz-question"
@@ -148,23 +142,21 @@ export function QuizPlayer({ stage }: QuizPlayerProps) {
             {passed && (
               <div className="stage-clear-banner">
                 <div>
-                  <div
-                    style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}
-                  >
-                    🎉 ผ่านด่านที่ {stage} แล้ว!
+                  <div style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}>
+                    🎉 ผ่านด่านย่อย {level + 1} แล้ว!
                   </div>
                   <div style={{ fontSize: "0.84rem", color: "#047857" }}>
-                    {nextStage
-                      ? `ปลดล็อกด่านที่ ${nextStage} เรียบร้อยแล้ว`
-                      : "🏆 ยินดีด้วย! คุณผ่านครบทุกด่านแล้ว"}
+                    {nextLevel !== null
+                      ? `ปลดล็อกด่านย่อย ${nextLevel + 1} เรียบร้อยแล้ว`
+                      : "🏆 ยินดีด้วย! คุณผ่านครบทุกด่านย่อยของหัวข้อนี้แล้ว"}
                   </div>
                 </div>
                 <Link
-                  href={nextStage ? `/lab/${nextStage}` : "/select"}
+                  href={nextLevel !== null ? `/lab/${stage}/${nextLevel + 1}` : `/topic/${stage}`}
                   className="btn btn-green"
                   style={{ textDecoration: "none" }}
                 >
-                  {nextStage ? `▶ ไปด่านที่ ${nextStage} ต่อเลย` : "🏆 กลับหน้าเลือกด่าน"}
+                  {nextLevel !== null ? `▶ ไปด่านย่อย ${nextLevel + 1} ต่อเลย` : "🏆 กลับไปเลือกด่านย่อย"}
                 </Link>
               </div>
             )}

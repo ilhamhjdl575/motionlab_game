@@ -1,35 +1,29 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import {
-  PROGRESS_UPDATED_EVENT,
-  getCompletedStages,
+  isLevelCompleted,
   isStageUnlocked,
   resetProgress,
+  useProgress,
 } from "@/app/lib/progress";
+import { LEVELS } from "@/app/lib/quests";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 
 export default function SelectStagePage() {
-  const [completedStages, setCompletedStages] = useState<StageId[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const progress = useProgress();
+  const completedStages = progress.stages;
 
-  useEffect(() => {
-    const sync = () => {
-      setCompletedStages(getCompletedStages());
-      setHydrated(true);
-    };
-    sync();
-
-    window.addEventListener(PROGRESS_UPDATED_EVENT, sync);
-    window.addEventListener("storage", sync);
-    return () => {
-      window.removeEventListener(PROGRESS_UPDATED_EVENT, sync);
-      window.removeEventListener("storage", sync);
-    };
-  }, []);
+  const levelsDone = (stageId: StageId) =>
+    LEVELS[stageId].filter((_, i) =>
+      isLevelCompleted(stageId, i, progress.levels, progress.stages)
+    ).length;
+  const totalLevels = STAGES.reduce((n, st) => n + LEVELS[st.id].length, 0);
+  const totalDone = STAGES.reduce((n, st) => n + levelsDone(st.id), 0);
+  const anyProgress = totalDone > 0;
 
   const handleResetProgress = () => {
     resetProgress();
@@ -38,8 +32,8 @@ export default function SelectStagePage() {
   return (
     <div className="game-shell">
       <GameHeader
-        title="MotionLab Basic — เลือกด่านบทเรียน"
-        subtitle="เล่นเรียงตามลำดับ ง่าย → ปานกลาง → ยาก (ตอบ Quick-Check ท้ายด่านให้ถูกเพื่อปลดล็อกด่านถัดไป)"
+        title="MotionLab Basic — เลือกหัวข้อ"
+        subtitle="แต่ละหัวข้อมี 5 ด่านย่อย เรียงจากง่ายไปยาก (ผ่านแบบทดสอบท้ายด่านย่อยเพื่อปลดล็อกด่านถัดไป)"
         actions={
           <Link href="/" className="nav-link-btn">
             ← กลับหน้าแรก
@@ -57,7 +51,7 @@ export default function SelectStagePage() {
                 color: "#0f172a",
               }}
             >
-              🎯 เลือกบทเรียนที่ต้องการทดลอง
+              🎯 เลือกหัวข้อที่ต้องการเรียน
             </h1>
             <p
               style={{
@@ -66,16 +60,15 @@ export default function SelectStagePage() {
                 marginTop: "4px",
               }}
             >
-              ต้องผ่านด่านก่อนหน้า (ตอบคำถามท้ายด่านถูกต้อง) จึงจะปลดล็อกด่านถัดไปได้
+              ผ่านทุกด่านย่อยของหัวข้อก่อนหน้า จึงจะปลดล็อกหัวข้อถัดไปได้
             </p>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <span className="stage-done-pill">
-              ความคืบหน้า: {hydrated ? completedStages.length : 0}/
-              {STAGES.length} ด่าน
+              ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
             </span>
-            {hydrated && completedStages.length > 0 && (
+            {anyProgress && (
               <button
                 type="button"
                 onClick={handleResetProgress}
@@ -91,25 +84,23 @@ export default function SelectStagePage() {
         <div
           className="progress-track"
           role="progressbar"
-          aria-valuenow={hydrated ? completedStages.length : 0}
+          aria-valuenow={totalDone}
           aria-valuemin={0}
-          aria-valuemax={STAGES.length}
+          aria-valuemax={totalLevels}
         >
           <div
             className="progress-fill"
             style={{
-              width: `${hydrated ? (completedStages.length / STAGES.length) * 100 : 0}%`,
+              width: `${(totalDone / totalLevels) * 100}%`,
             }}
           />
         </div>
 
         <div className="stage-grid">
           {STAGES.map((stage) => {
-            const unlocked = hydrated
-              ? isStageUnlocked(stage.id, completedStages)
-              : stage.id === 1;
-            const completed =
-              hydrated && completedStages.includes(stage.id);
+            const unlocked = isStageUnlocked(stage.id, completedStages);
+            const done = levelsDone(stage.id);
+            const completed = done === LEVELS[stage.id].length;
 
             return (
               <article
@@ -141,8 +132,8 @@ export default function SelectStagePage() {
                       {completed && (
                         <span className="stage-done-pill">✅ ผ่านแล้ว</span>
                       )}
-                      <span className={stage.levelClass}>
-                        {stage.levelLabel}
+                      <span className="quest-level-diff">
+                        {done}/{LEVELS[stage.id].length} ด่านย่อย
                       </span>
                     </div>
                   </div>
@@ -203,8 +194,10 @@ export default function SelectStagePage() {
                     <span>▶</span>
                     <span>
                       {completed
-                        ? `เล่นทบทวนด่านที่ ${stage.id}`
-                        : `เข้าเล่นด่านที่ ${stage.id}`}
+                        ? `เลือกด่านย่อย (ทบทวน)`
+                        : done > 0
+                        ? `เลือกด่านย่อย (ต่อจากด่านย่อย ${done + 1})`
+                        : `เลือกด่านย่อย`}
                     </span>
                   </Link>
                 ) : (
@@ -214,7 +207,7 @@ export default function SelectStagePage() {
                     className="stage-play-btn locked"
                   >
                     <span>🔒</span>
-                    <span>ต้องผ่านด่านที่ {stage.id - 1} ก่อน</span>
+                    <span>ต้องผ่านหัวข้อที่ {stage.id - 1} ก่อน</span>
                   </button>
                 )}
               </article>

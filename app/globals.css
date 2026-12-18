@@ -364,47 +364,6 @@ body {
     background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 75%, #e2e8f0 100%);
 }
 
-.canvas-stage.space-stage {
-    background: #0f172a;
-    height: 300px;
-}
-
-.space-graph-wrap {
-    background: #0b1220;
-    border-top: 1px solid #334155;
-    padding: 8px 14px 10px;
-}
-
-.space-graph-wrap.hidden {
-    display: none;
-}
-
-.space-graph-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    font-size: 0.73rem;
-    font-weight: 700;
-    color: #cbd5e1;
-    margin-bottom: 6px;
-}
-
-.space-graph-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 0.71rem;
-    font-weight: 600;
-}
-
-.space-graph-stage {
-    width: 100%;
-    height: 88px;
-    position: relative;
-}
-
 .canvas-stage.map-stage {
     background: #ecfdf5;
     width: 100%;
@@ -1089,11 +1048,7 @@ canvas {
         height: 235px;
     }
 
-    .canvas-stage.space-stage {
-        height: 245px;
-    }
-
-    .control-bar {
+        .control-bar {
         padding: 10px 12px;
         flex-direction: column;
         align-items: stretch;
@@ -1822,24 +1777,76 @@ canvas {
   margin-bottom: 0;
 }
 
+.quest-peek {
+  display: none;
+}
+
+/* มือถือ/แท็บเล็ต: ตรึงแผงภารกิจไว้ล่างจอ (bottom sheet) แตะเพื่อขยาย */
 @media (max-width: 1080px) {
   .lab-workspace-grid {
     grid-template-columns: 1fr;
     gap: 14px;
+    padding-bottom: 84px;
   }
 
   .lab-workspace-aside {
-    position: static;
-    order: -1;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+    pointer-events: none;
   }
 
-  .lab-workspace-aside .quest-list {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  .lab-workspace-aside .quest-panel {
+    pointer-events: auto;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 10px 12px;
+    box-shadow: 0 -4px 22px rgba(15, 23, 42, 0.22);
+  }
+
+  .quest-head {
+    cursor: pointer;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
   }
 
   .quest-toggle-btn {
     display: inline-flex;
     align-items: center;
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+
+  .quest-progress-track {
+    margin-bottom: 8px;
+  }
+
+  .quest-peek {
+    display: block;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: #78350f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .quest-panel.all-done .quest-peek {
+    color: #065f46;
+  }
+
+  .quest-panel:not(.is-open) .quest-list {
+    display: none;
+  }
+
+  .quest-panel.is-open .quest-list {
+    max-height: 52vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1848,3 +1855,100 @@ canvas {
     grid-template-columns: 1fr;
   }
 }
+
+.quest-item.active {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+}
+
+.quest-now-badge {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #4f46e5;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.quest-level-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 2px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #92400e;
+  list-style: none;
+}
+
+.quest-level-head.current {
+  color: #4338ca;
+}
+
+.quest-level-head.done {
+  color: #15803d;
+}
+
+.quest-level-head.locked {
+  color: #94a3b8;
+}
+
+.quest-level-diff {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.1);
+  white-space: nowrap;
+}
+
+/* ===== รูปแบบของด่านย่อย ===== */
+.guided-lock { transition: opacity 0.2s; }
+.lab-workspace-main[data-level-format="guided"] .guided-lock {
+  pointer-events: none;
+  opacity: 0.45;
+}
+.puzzle-only { display: none; }
+.lab-workspace-main[data-level-format="puzzle"] .puzzle-only { display: inline; }
+
+.level-body { list-style: none; padding: 2px 0 6px; }
+.level-format-badge {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 7px 10px; border-radius: 10px;
+  background: #eef2ff; border: 1px solid #c7d2fe;
+  font-size: 0.74rem; color: #3730a3;
+}
+.level-format-badge.fmt-table { background: #ecfeff; border-color: #a5f3fc; color: #155e75; }
+.level-format-badge.fmt-calc { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.level-format-badge.fmt-puzzle { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; }
+.level-format-badge.fmt-free { background: #f0fdf4; border-color: #bbf7d0; color: #166534; }
+.level-steps { margin: 6px 0 0 18px; padding: 0; font-size: 0.76rem; color: #334155; }
+.level-steps li { margin-bottom: 3px; }
+
+.level-table { width: 100%; border-collapse: collapse; font-size: 0.74rem; margin-top: 6px; }
+.level-table th, .level-table td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: center; }
+.level-table th { background: #f1f5f9; font-weight: 700; }
+.level-table-empty { color: #94a3b8; }
+.level-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.level-actions .btn { padding: 6px 10px; font-size: 0.78rem; }
+.level-progress { font-size: 0.74rem; font-weight: 700; color: #475569; }
+.level-mcq { margin-top: 8px; display: grid; gap: 6px; }
+.level-mcq-q { font-size: 0.8rem; font-weight: 700; color: #0f172a; }
+.level-mcq-opt {
+  text-align: left; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid #94a3b8; background: #fff; cursor: pointer; font-size: 0.78rem;
+}
+.level-mcq-opt:hover { border-color: #4f46e5; background: #eef2ff; }
+.level-msg { margin-top: 6px; font-size: 0.76rem; font-weight: 600; color: #334155; }
+
+.level-calc { margin-top: 6px; padding: 8px; border-radius: 8px; background: #fffbeb; border: 1px solid #fde68a; }
+.level-calc.solved { background: #f0fdf4; border-color: #bbf7d0; color: #166534; font-size: 0.76rem; font-weight: 700; }
+.level-calc-q { font-size: 0.78rem; font-weight: 700; color: #78350f; }
+.level-calc-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.level-calc-row input { width: 80px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.level-calc-row .btn { padding: 5px 10px; font-size: 0.76rem; }
+.level-calc-lock { margin-top: 4px; font-size: 0.7rem; color: #92400e; }
+.quest-constraint { margin-top: 3px; font-size: 0.72rem; font-weight: 700; color: #6d28d9; }

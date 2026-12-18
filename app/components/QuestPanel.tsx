@@ -3,6 +3,13 @@
 import React, { useState, useSyncExternalStore } from "react";
 import { StageId } from "@/app/lib/stages";
 import {
+  CalcForm,
+  LevelIntro,
+  SnapshotFn,
+  TableBox,
+} from "@/app/components/LevelBody";
+import {
+  LEVELS,
   QUESTS,
   QUESTS_UPDATED_EVENT,
   getDoneQuestIds,
@@ -23,24 +30,38 @@ export function useDoneQuests(): string[] {
   return useSyncExternalStore(subscribe, getDoneQuestIds, () => EMPTY);
 }
 
-export function QuestPanel({ stage }: { stage: StageId }) {
+export function QuestPanel({
+  stage,
+  levelIndex,
+  activeQuest,
+  snapshot,
+}: {
+  stage: StageId;
+  /** ด่านย่อยที่กำลังเล่น (เริ่มที่ 0) */
+  levelIndex: number;
+  /** เลขภารกิจ (เริ่มที่ 1 นับทั้งหัวข้อ) ที่กำลังทำอยู่ — ใช้กับด่านที่เกมกำหนดภารกิจให้ */
+  activeQuest?: number;
+  /** ฟังก์ชันอ่านค่าจากห้องทดลองไปบันทึกลงตาราง (ด่านย่อยแบบเก็บข้อมูล) */
+  snapshot?: SnapshotFn;
+}) {
   const done = useDoneQuests();
-  const quests = QUESTS[stage];
+  const level = LEVELS[stage][levelIndex];
+  const quests = level.quests;
   const count = quests.filter((q) => done.includes(q.id)).length;
   const allDone = quests.length > 0 && count === quests.length;
-  const [collapsed, setCollapsed] = useState(false);
+  // มือถือ/แท็บเล็ต: แผงถูกตรึงไว้ล่างจอ ค่าเริ่มต้นย่อไว้ ไม่บังแล็บ
+  const [open, setOpen] = useState(false);
+  const nextQuest = quests.find((q) => !done.includes(q.id));
 
   return (
     <aside
-      className={`quest-panel${allDone ? " all-done" : ""}${collapsed ? " is-collapsed" : ""}`}
+      className={`quest-panel${allDone ? " all-done" : ""}${open ? " is-open" : ""}`}
       aria-label="ภารกิจการทดลอง"
     >
-      <div className="quest-head">
+      <div className="quest-head" onClick={() => setOpen((prev) => !prev)}>
         <div className="quest-head-title">
           <span>🎯 ภารกิจการทดลอง</span>
-          {allDone && (
-            <span className="quest-complete-badge">ครบแล้ว!</span>
-          )}
+          {allDone && <span className="quest-complete-badge">ครบแล้ว!</span>}
         </div>
         <div className="quest-head-actions">
           <span className={`quest-count${allDone ? " done" : ""}`}>
@@ -49,10 +70,13 @@ export function QuestPanel({ stage }: { stage: StageId }) {
           <button
             type="button"
             className="quest-toggle-btn"
-            onClick={() => setCollapsed((prev) => !prev)}
-            aria-expanded={!collapsed}
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen((prev) => !prev);
+            }}
+            aria-expanded={open}
           >
-            {collapsed ? "ดูภารกิจ ▾" : "ซ่อน ▴"}
+            {open ? "ซ่อน ▾" : "ดูภารกิจ ▴"}
           </button>
         </div>
       </div>
@@ -66,34 +90,59 @@ export function QuestPanel({ stage }: { stage: StageId }) {
       >
         <div
           className="quest-progress-fill"
-          style={{
-            width: `${quests.length > 0 ? (count / quests.length) * 100 : 0}%`,
-          }}
+          style={{ width: `${(count / quests.length) * 100}%` }}
         />
       </div>
 
-      {!collapsed && (
-        <ul className="quest-list">
-          {quests.map((q, idx) => {
-            const ok = done.includes(q.id);
-            return (
-              <li key={q.id} className={`quest-item${ok ? " done" : ""}`}>
-                <span className="quest-check" aria-hidden="true">
-                  {ok ? "✅" : `${idx + 1}`}
-                </span>
-                <div className="quest-body">
-                  <div className="quest-title">{q.title}</div>
-                  {!ok ? (
-                    <div className="quest-hint">{q.hint}</div>
-                  ) : (
-                    <div className="quest-done-label">สำเร็จแล้ว</div>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+      {!open && nextQuest && (
+        <div className="quest-peek">
+          <b>ถัดไป:</b> {nextQuest.title}
+        </div>
       )}
+
+      <ul className="quest-list">
+        <li className="quest-level-head current">
+          <span>
+            ▶ ด่านย่อย {levelIndex + 1}/{LEVELS[stage].length}: {level.title}
+          </span>
+          <span className="quest-level-diff">{level.difficulty}</span>
+        </li>
+        <LevelIntro level={level} />
+        {level.format === "table" && (
+          <TableBox stage={stage} level={level} done={done} snapshot={snapshot} />
+        )}
+        {quests.map((q, idx) => {
+          const ok = done.includes(q.id);
+          const isActive = activeQuest === QUESTS[stage].indexOf(q) + 1 && !ok;
+          return (
+            <li
+              key={q.id}
+              className={`quest-item${ok ? " done" : ""}${isActive ? " active" : ""}`}
+            >
+              <span className="quest-check" aria-hidden="true">
+                {ok ? "✅" : `${idx + 1}`}
+              </span>
+              <div className="quest-body">
+                <div className="quest-title">
+                  {q.title}
+                  {isActive && <span className="quest-now-badge">กำลังทำ</span>}
+                </div>
+                {q.constraint && !ok && (
+                  <div className="quest-constraint">⚠ เงื่อนไข: {q.constraint}</div>
+                )}
+                {!ok && level.calc?.[q.id] && (
+                  <CalcForm quest={q} spec={level.calc[q.id]} />
+                )}
+                {!ok ? (
+                  <div className="quest-hint">{q.hint}</div>
+                ) : (
+                  <div className="quest-done-label">สำเร็จแล้ว</div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </aside>
   );
 }
