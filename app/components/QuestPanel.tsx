@@ -11,6 +11,7 @@ import {
 import {
   LEVELS,
   QUESTS,
+  QUESTS_SYNCED_EVENT,
   QUESTS_UPDATED_EVENT,
   getDoneQuestIds,
 } from "@/app/lib/quests";
@@ -19,9 +20,11 @@ const EMPTY: string[] = [];
 
 function subscribe(cb: () => void) {
   window.addEventListener(QUESTS_UPDATED_EVENT, cb);
+  window.addEventListener(QUESTS_SYNCED_EVENT, cb);
   window.addEventListener("storage", cb);
   return () => {
     window.removeEventListener(QUESTS_UPDATED_EVENT, cb);
+    window.removeEventListener(QUESTS_SYNCED_EVENT, cb);
     window.removeEventListener("storage", cb);
   };
 }

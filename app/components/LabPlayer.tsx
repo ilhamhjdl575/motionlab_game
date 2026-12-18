@@ -74,6 +74,7 @@ import { LawModal } from "@/app/components/LawModal";
 import { QuestPanel, useDoneQuests } from "@/app/components/QuestPanel";
 import {
   LEVELS,
+  QUESTS_SYNCED_EVENT,
   QUESTS_UPDATED_EVENT,
   areLevelQuestsComplete,
   getDoneQuestIds,
@@ -83,22 +84,22 @@ import type { SnapshotFn } from "@/app/components/LevelBody";
 
 const SNAPSHOTS: Record<StageId, SnapshotFn> = {
   1: snapshotNetForce,
-  2: snapshotFriction,
-  3: snapshotBuoyancy,
+  2: snapshotMap,
+  3: snapshotFriction,
   4: snapshotMoments,
-  5: snapshotMap,
+  5: snapshotBuoyancy,
   6: snapshotWork,
 };
 
 /** ตั้งค่าห้องทดลองให้ตรงกับด่านย่อยแบบนำทาง (ตัวแปรที่ล็อกไว้) */
 function applyGuidedPreset(stage: StageId): void {
   if (stage === 1) setNetForceMass(10);
-  else if (stage === 2) {
+  else if (stage === 2) setExplorerSpeed(10);
+  else if (stage === 3) {
     setFrictionMass(10);
     setFrictionSurface("wood");
-  } else if (stage === 3) applyBuoyancyGuidedPreset();
-  else if (stage === 4) applyMomentsGuidedPreset();
-  else if (stage === 5) setExplorerSpeed(10);
+  } else if (stage === 4) applyMomentsGuidedPreset();
+  else if (stage === 5) applyBuoyancyGuidedPreset();
   else applyWorkGuidedPreset();
 }
 
@@ -107,10 +108,10 @@ const RESULT_VIEW_SECONDS = 15;
 
 const RENDERERS: Record<StageId, () => void> = {
   1: renderNetForceCanvas,
-  2: renderFrictionCanvas,
-  3: renderBuoyancyCanvas,
+  2: renderMapCanvas,
+  3: renderFrictionCanvas,
   4: renderMomentsCanvas,
-  5: renderMapCanvas,
+  5: renderBuoyancyCanvas,
   6: renderWorkCanvas,
 };
 
@@ -152,7 +153,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
     requestAnimationFrame(() => RENDERERS[stage]());
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (stage !== 5) return;
+      if (stage !== 2) return;
       if (e.key === "ArrowUp") {
         e.preventDefault();
         moveExplorer(0, -1);
@@ -185,16 +186,16 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
         stepNetForce(dt);
         renderNetForceCanvas();
       } else if (stage === 2) {
+        stepExplorerMap(dt);
+      } else if (stage === 3) {
         stepFriction(dt);
         renderFrictionCanvas();
-      } else if (stage === 3) {
-        stepBuoyancy(dt);
-        renderBuoyancyCanvas();
       } else if (stage === 4) {
         stepMoments(dt);
         renderMomentsCanvas();
       } else if (stage === 5) {
-        stepExplorerMap(dt);
+        stepBuoyancy(dt);
+        renderBuoyancyCanvas();
       } else {
         stepWork(dt);
         renderWorkCanvas();
@@ -224,13 +225,13 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
     deadlineRef.current = null;
     setResetIn(null);
     if (stage === 1) resetNetForceAll();
-    else if (stage === 2) resetFrictionAll();
-    else if (stage === 3) resetBuoyancyAll();
-    else if (stage === 4) resetMomentsAll();
-    else if (stage === 5) {
+    else if (stage === 2) {
       resetMapAll();
       syncMapMission(); // ขึ้นภารกิจถัดไปพร้อมกับรีเซ็ต
-    } else resetWorkAll();
+    } else if (stage === 3) resetFrictionAll();
+    else if (stage === 4) resetMomentsAll();
+    else if (stage === 5) resetBuoyancyAll();
+    else resetWorkAll();
     if (levelInfo.format === "guided") applyGuidedPreset(stage);
   }, [stage, levelInfo.format]);
 
@@ -255,10 +256,17 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
       else resetNow();
     }, 250);
 
+    // ซิงก์จากเซิร์ฟเวอร์เปลี่ยนจำนวนภารกิจที่ทำแล้ว: ปรับฐานนับใหม่ ไม่ถือว่าเพิ่งทำภารกิจสำเร็จ
+    const onQuestsSynced = () => {
+      doneCount = getDoneQuestIds().length;
+    };
+
     window.addEventListener(QUESTS_UPDATED_EVENT, onQuestsUpdated);
+    window.addEventListener(QUESTS_SYNCED_EVENT, onQuestsSynced);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener(QUESTS_UPDATED_EVENT, onQuestsUpdated);
+      window.removeEventListener(QUESTS_SYNCED_EVENT, onQuestsSynced);
     };
   }, [authorized, resetNow]);
 
@@ -297,10 +305,10 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
           <div className="lab-workspace-grid">
             <div className="lab-workspace-main" data-level-format={levelInfo.format}>
               <NetForceLab isActive={stage === 1} />
-              <FrictionLab isActive={stage === 2} />
-              <BuoyancyLab isActive={stage === 3} />
+              <ExplorerMapLab isActive={stage === 2} />
+              <FrictionLab isActive={stage === 3} />
               <MomentsLab isActive={stage === 4} />
-              <ExplorerMapLab isActive={stage === 5} />
+              <BuoyancyLab isActive={stage === 5} />
               <WorkLab isActive={stage === 6} />
 
               <div className="stage-clear-banner">
@@ -363,7 +371,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
               <QuestPanel
                 stage={stage}
                 levelIndex={level}
-                activeQuest={stage === 5 ? mission : undefined}
+                activeQuest={stage === 2 ? mission : undefined}
                 snapshot={SNAPSHOTS[stage]}
               />
             </div>

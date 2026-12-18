@@ -281,7 +281,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
       ],
     },
   ],
-  5: [
+  2: [
     {
       title: "ระยะทาง",
       difficulty: "ง่ายมาก",
@@ -454,7 +454,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
       ],
     },
   ],
-  2: [
+  3: [
     {
       title: "แรงเสียดทานสถิต",
       difficulty: "ง่ายมาก",
@@ -645,7 +645,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
       ],
     },
   ],
-  3: [
+  5: [
     {
       title: "ความดันในของเหลว",
       difficulty: "ง่ายมาก",
@@ -1172,6 +1172,8 @@ export function canCompleteQuest(
 
 const STORAGE_KEY = "motionlab_quests_v1";
 export const QUESTS_UPDATED_EVENT = "motionlab:quests-updated";
+/** แคชภารกิจถูกแทนที่ด้วยข้อมูลจากเซิร์ฟเวอร์ (ไม่ใช่การทำภารกิจสำเร็จใหม่ จึงแยกจาก QUESTS_UPDATED_EVENT) */
+export const QUESTS_SYNCED_EVENT = "motionlab:quests-synced";
 
 let cache: { raw: string | null; ids: string[] } | null = null;
 
@@ -1227,13 +1229,13 @@ export function resetQuests(): void {
   window.dispatchEvent(new CustomEvent(QUESTS_UPDATED_EVENT));
 }
 
-/** ผสาน quest ที่ทำแล้วจากเซิร์ฟเวอร์เข้ากับ localStorage */
-export function mergeDoneQuests(serverIds: string[]): void {
+/** แทนที่แคชภารกิจที่ทำแล้วด้วยข้อมูลจากเซิร์ฟเวอร์ แล้วแจ้ง UI ให้วาดใหม่ */
+export function replaceDoneQuests(serverIds: string[]): void {
   if (typeof window === "undefined") return;
-  const merged = Array.from(new Set([...getDoneQuestIds(), ...serverIds]));
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(new Set(serverIds))));
   } catch {
     // ignore
   }
+  window.dispatchEvent(new CustomEvent(QUESTS_SYNCED_EVENT));
 }

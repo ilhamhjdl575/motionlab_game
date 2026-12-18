@@ -4,8 +4,8 @@ import { LEVELS, resetQuests } from "@/app/lib/quests";
 import { resetLevelState } from "@/app/lib/levelStore";
 import { resetServerProgress, saveLevel, saveStage } from "@/app/lib/api";
 
-// v2: ลำดับหัวข้อเปลี่ยนตามหลักสูตร (เลขหัวข้อไม่ตรงกับ v1 จึงเริ่มเก็บใหม่)
-const STORAGE_KEY = "motionlab_progress_v2";
+// v3: สลับลำดับหัวข้อ 3 (โมเมนต์ของแรง) และหัวข้อ 4 (ความดันและแรงพยุง) ตามสารบัญหลักสูตร ว 2.2
+const STORAGE_KEY = "motionlab_progress_v3";
 export const PROGRESS_UPDATED_EVENT = "motionlab:progress-updated";
 
 interface StoredProgress {
@@ -47,7 +47,7 @@ export function markStageCompleted(stageId: StageId): StageId[] {
   return current;
 }
 
-const LEVEL_KEY = "motionlab_level_progress_v2";
+const LEVEL_KEY = "motionlab_level_progress_v3";
 
 /** รายการด่านย่อยที่ผ่านแล้ว รูปแบบ "หัวข้อ-ด่านย่อย" เช่น "3-2" (ด่านย่อยเริ่มที่ 0) */
 export function getCompletedLevelKeys(): string[] {
@@ -110,13 +110,12 @@ export function markLevelCompleted(stage: StageId, level: number): void {
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
 }
 
-/** ผสานด่านย่อยที่ผ่านจากเซิร์ฟเวอร์เข้ากับ localStorage (ไม่ยิง event) */
-export function mergeCompletedLevels(serverKeys: string[]): void {
+/** แทนที่แคชด่านย่อยที่ผ่านด้วยข้อมูลจากเซิร์ฟเวอร์ (ไม่ยิง event) */
+export function replaceCompletedLevels(serverKeys: string[]): void {
   if (typeof window === "undefined") return;
-  const valid = serverKeys.filter((k) => /^[1-9]-\d$/.test(k));
-  const merged = Array.from(new Set([...getCompletedLevelKeys(), ...valid]));
+  const next = Array.from(new Set(serverKeys.filter((k) => /^[1-9]-\d$/.test(k))));
   try {
-    window.localStorage.setItem(LEVEL_KEY, JSON.stringify(merged));
+    window.localStorage.setItem(LEVEL_KEY, JSON.stringify(next));
   } catch {
     // ignore
   }
@@ -178,14 +177,14 @@ export function resetProgress(): void {
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
 }
 
-/** ผสานด่านที่ผ่านจากเซิร์ฟเวอร์เข้ากับ localStorage (ไม่ยิง event) */
-export function mergeCompletedStages(serverStages: number[]): void {
+/** แทนที่แคชหัวข้อที่ผ่านด้วยข้อมูลจากเซิร์ฟเวอร์ (ไม่ยิง event) */
+export function replaceCompletedStages(serverStages: number[]): void {
   if (typeof window === "undefined") return;
-  const merged = Array.from(
-    new Set([...getCompletedStages(), ...serverStages])
-  ).filter((id): id is StageId => STAGE_IDS.includes(id as StageId)).sort();
+  const next = Array.from(new Set(serverStages))
+    .filter((id): id is StageId => STAGE_IDS.includes(id as StageId))
+    .sort();
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completedStages: merged }));
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completedStages: next }));
   } catch {
     // ignore
   }
