@@ -335,13 +335,13 @@ function checkMissionStatus(): void {
   }
 
   // ภารกิจที่ยังติด gate (ยังไม่ตอบโจทย์คำนวณ) ยังไม่นับว่าสำเร็จ
-  if (passed && questId && !canCompleteQuest(5, questId, getDoneQuestIds())) {
+  if (passed && questId && !canCompleteQuest(2, questId, getDoneQuestIds())) {
     passed = false;
   }
 
   mapState.missionPassed = passed;
   if (passed) {
-    if (questId && canCompleteQuest(5, questId, getDoneQuestIds())) {
+    if (questId && canCompleteQuest(2, questId, getDoneQuestIds())) {
       completeQuest(questId);
     }
     // ไม่ขึ้นภารกิจถัดไปเอง: LabPlayer รีเซ็ตแล้วเรียก syncMapMission() เมื่อผู้เล่นกด "ถัดไป" หรือครบเวลาดูผลลัพธ์

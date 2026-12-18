@@ -9,11 +9,6 @@ export default function HomePage() {
       <GameHeader
         title="MotionLab Basic"
         subtitle="เกมจำลองการทดลองฟิสิกส์: แรงและการเคลื่อนที่ (ม.ต้น)"
-        actions={
-          <Link href="/select" className="nav-link-btn">
-            🎯 เลือกหัวข้อ
-          </Link>
-        }
       />
 
       <main className="hero-main">

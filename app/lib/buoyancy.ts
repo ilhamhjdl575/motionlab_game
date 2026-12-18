@@ -168,7 +168,7 @@ export function snapshotBuoyancy(rows: LevelRow[], level = 4): SnapshotResult {
 }
 
 function award(id: string): void {
-  if (canCompleteQuest(3, id, getDoneQuestIds())) completeQuest(id);
+  if (canCompleteQuest(5, id, getDoneQuestIds())) completeQuest(id);
 }
 
 function trackQuests(dt: number): void {

@@ -87,7 +87,7 @@ export function snapshotFriction(rows: LevelRow[], level = 4): SnapshotResult {
 
 /** ให้คะแนนภารกิจ โดยนับเฉพาะด่านย่อยปัจจุบันหรือก่อนหน้า (ข้ามด่านย่อยไม่ได้) */
 function award(id: string): void {
-  if (canCompleteQuest(2, id, getDoneQuestIds())) completeQuest(id);
+  if (canCompleteQuest(3, id, getDoneQuestIds())) completeQuest(id);
 }
 
 function getNormal(): number {
