@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { STAGES } from "@/app/lib/stages";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
+import { GameGuideButton } from "@/app/components/GameGuideButton";
 
 export default function HomePage() {
   return (
@@ -30,7 +30,8 @@ export default function HomePage() {
 
         <p className="hero-subtitle">
           เรียนรู้แรงลัพธ์ แรงเสียดทาน และความต่างระหว่างสเกลาร์กับเวกเตอร์
-          ผ่านการทดลองจำลองแบบโต้ตอบ 6 หัวข้อตามหลักสูตร ว 2.2 แต่ละหัวข้อมี 5 ด่านย่อย เรียงลำดับจากง่ายไปยาก!
+          ผ่านการทดลองจำลองแบบโต้ตอบ 6 หัวข้อตามหลักสูตร ว 2.2
+          แต่ละหัวข้อมี 5 ด่านย่อย เรียงลำดับจากง่ายไปยาก!
         </p>
 
         <div className="hero-cta-group">
@@ -38,28 +39,7 @@ export default function HomePage() {
             <span>▶</span>
             <span>เริ่มเกม (Start Game)</span>
           </Link>
-        </div>
-
-        <div className="hero-features-grid">
-          {STAGES.map((stage) => (
-            <div key={stage.id} className="hero-feature-card">
-              <div style={{ fontSize: "1.4rem", marginBottom: "6px" }}>
-                {stage.icon}
-              </div>
-              <div
-                style={{
-                  fontWeight: 700,
-                  color: "#0f172a",
-                  marginBottom: "4px",
-                }}
-              >
-                {stage.shortLabel}
-              </div>
-              <div style={{ fontSize: "0.85rem", color: "#475569" }}>
-                {stage.summary}
-              </div>
-            </div>
-          ))}
+          <GameGuideButton />
         </div>
       </main>
 
