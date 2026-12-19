@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
@@ -9,17 +9,24 @@ import {
   isStageUnlocked,
   resetProgress,
   switchPlayerAccount,
+  useProfile,
   useProgress,
 } from "@/app/lib/progress";
 import { LEVELS } from "@/app/lib/quests";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
+import { AuthStartModal } from "@/app/components/AuthStartModal";
+
+const noopSubscribe = () => () => {};
 
 export default function SelectStagePage() {
   const progress = useProgress();
+  const profile = useProfile();
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const completedStages = progress.stages;
   const [syncOpen, setSyncOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [syncBanner, setSyncBanner] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
@@ -93,10 +100,26 @@ export default function SelectStagePage() {
             </p>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            {hydrated && profile.fullName && (
+              <span
+                className="stage-done-pill"
+                style={{ background: "#eff6ff", color: "#1e40af", borderColor: "#bfdbfe" }}
+              >
+                {profile.authType === "google" ? "🔵" : "👤"} {profile.fullName}
+              </span>
+            )}
             <span className="stage-done-pill">
               ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
             </span>
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className="btn btn-slate"
+              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+            >
+              🔄 เปลี่ยนบัญชี
+            </button>
             <button
               type="button"
               onClick={() => setSyncOpen(true)}
@@ -289,6 +312,16 @@ export default function SelectStagePage() {
       </main>
 
       {syncOpen && <DeviceSyncModal onClose={() => setSyncOpen(false)} />}
+      {(authOpen || (hydrated && !profile.fullName)) && (
+        <AuthStartModal
+          initialStep={
+            hydrated && !profile.fullName && profile.authType ? "name" : "choose"
+          }
+          initialAuthType={profile.authType ?? "guest"}
+          onClose={hydrated && profile.fullName ? () => setAuthOpen(false) : undefined}
+          onComplete={() => setAuthOpen(false)}
+        />
+      )}
       <GameFooter />
     </div>
   );

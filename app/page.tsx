@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { GameGuideButton } from "@/app/components/GameGuideButton";
+import { StartGameButton } from "@/app/components/StartGameButton";
 
 export default function HomePage() {
   return (
@@ -30,10 +30,7 @@ export default function HomePage() {
         </p>
 
         <div className="hero-cta-group">
-          <Link href="/select" className="btn-start-game">
-            <span>▶</span>
-            <span>เริ่มเกม (Start Game)</span>
-          </Link>
+          <StartGameButton />
           <GameGuideButton />
         </div>
       </main>
