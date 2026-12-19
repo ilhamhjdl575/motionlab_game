@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { StageId } from "@/app/lib/stages";
 import {
   CalcForm,
@@ -38,6 +39,8 @@ export function QuestPanel({
   levelIndex,
   activeQuest,
   snapshot,
+  resetIn,
+  onResetNow,
 }: {
   stage: StageId;
   /** ด่านย่อยที่กำลังเล่น (เริ่มที่ 0) */
@@ -46,6 +49,10 @@ export function QuestPanel({
   activeQuest?: number;
   /** ฟังก์ชันอ่านค่าจากห้องทดลองไปบันทึกลงตาราง (ด่านย่อยแบบเก็บข้อมูล) */
   snapshot?: SnapshotFn;
+  /** เวลานับถอยหลังก่อนรีเซ็ตห้องทดลองหลังทำภารกิจสำเร็จ (วินาที) */
+  resetIn?: number | null;
+  /** กดเพื่อรีเซ็ตและไปภารกิจถัดไปทันที */
+  onResetNow?: () => void;
 }) {
   const done = useDoneQuests();
   const level = LEVELS[stage][levelIndex];
@@ -96,6 +103,61 @@ export function QuestPanel({
           style={{ width: `${(count / quests.length) * 100}%` }}
         />
       </div>
+
+      {allDone ? (
+        <div
+          style={{
+            marginTop: "10px",
+            padding: "10px 12px",
+            borderRadius: "12px",
+            background: "#ecfdf5",
+            border: "1px solid #6ee7b7",
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+          }}
+        >
+          <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#065f46" }}>
+            🎉 ทำภารกิจครบทุกข้อแล้ว!
+          </div>
+          <Link
+            href={`/quiz/${stage}/${levelIndex + 1}`}
+            className="btn btn-green"
+            style={{ textDecoration: "none", width: "100%", justifyContent: "center" }}
+            onClick={onResetNow}
+          >
+            🧠 ไปทำแบบทดสอบ
+          </Link>
+        </div>
+      ) : (
+        resetIn !== null &&
+        resetIn !== undefined && (
+          <div
+            style={{
+              marginTop: "10px",
+              padding: "10px 12px",
+              borderRadius: "12px",
+              background: "#fffbeb",
+              border: "1px solid #fcd34d",
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+            }}
+          >
+            <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#b45309" }}>
+              ⏱ ภารกิจสำเร็จ! รีเซ็ตห้องทดลองใน {resetIn} วินาที
+            </div>
+            <button
+              type="button"
+              className="btn btn-amber"
+              style={{ width: "100%", justifyContent: "center" }}
+              onClick={onResetNow}
+            >
+              ⏭ ภารกิจถัดไป (รีเซ็ตเลย)
+            </button>
+          </div>
+        )
+      )}
 
       {!open && nextQuest && (
         <div className="quest-peek">

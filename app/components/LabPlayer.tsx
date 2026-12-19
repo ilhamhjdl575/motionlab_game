@@ -285,7 +285,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
               ← เลือกด่านย่อย
             </Link>
             <button className="btn-law-guide" onClick={openLawModal}>
-              <span>📖</span> <span>สรุปกฎฟิสิกส์ทั้งหมด</span>
+              <span>📖</span> <span>สิ่งที่ต้องรู้ในด่าน &amp; หัวข้อ</span>
             </button>
           </>
         }
@@ -320,11 +320,6 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
                       ? `🧠 ทำภารกิจครบแล้ว! ไปทำแบบทดสอบด่านย่อย ${level + 1}`
                       : "🎯 ทำภารกิจการทดลองให้ครบก่อน จึงจะทำแบบทดสอบได้"}
                   </div>
-                  {resetIn !== null && (
-                    <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "#b45309" }}>
-                      ⏱ ภารกิจสำเร็จ! ดูผลลัพธ์ได้เลย — ห้องทดลองจะรีเซ็ตเป็นค่าเริ่มต้นใน {resetIn} วินาที หรือกด &quot;ถัดไป&quot;
-                    </div>
-                  )}
                   <div style={{ fontSize: "0.84rem", color: "#047857" }}>
                     {levelDone
                       ? nextLevel !== null
@@ -335,11 +330,6 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
                 </div>
 
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  {resetIn !== null && (
-                    <button type="button" className="btn btn-amber" onClick={resetNow}>
-                      ⏭ ถัดไป (รีเซ็ตเลย)
-                    </button>
-                  )}
                   {questsDone || levelDone ? (
                     <Link
                       href={`/quiz/${stage}/${level + 1}`}
@@ -373,13 +363,15 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
                 levelIndex={level}
                 activeQuest={stage === 2 ? mission : undefined}
                 snapshot={SNAPSHOTS[stage]}
+                resetIn={resetIn}
+                onResetNow={resetNow}
               />
             </div>
           </div>
         </main>
       )}
 
-      <LawModal />
+      <LawModal stage={stage} level={level} />
       <GameFooter />
     </>
   );
