@@ -3,11 +3,12 @@ import { STAGE_IDS, StageId } from "@/app/lib/stages";
 import { LEVELS, replaceDoneQuests, resetQuests } from "@/app/lib/quests";
 import { resetLevelState } from "@/app/lib/levelStore";
 import { resetQuizState } from "@/app/lib/quizStore";
-import { bumpRound } from "@/app/lib/variant";
+import { bumpRound, setRound } from "@/app/lib/variant";
 import {
   clearOutbox,
   fetchPlayerProfile,
   fetchPlayerSnapshot,
+  fetchServerProgress,
   getApiUrl,
   getPlayerId,
   loginWithGoogleToken,
@@ -327,6 +328,7 @@ export async function switchPlayerAccount(
   replaceCompletedStages(snapshot.completedStages);
   replaceCompletedLevels(snapshot.completedLevels);
   replaceDoneQuests(snapshot.doneQuestIds);
+  setRound(snapshot.round);
   resetLevelState();
   setStoredProfile({
     fullName: profile?.fullName ?? null,
@@ -362,6 +364,10 @@ export async function completeGoogleLogin(
   replaceCompletedLevels(completedLevels ?? []);
   replaceDoneQuests(doneQuestIds ?? []);
   resetLevelState();
+  // รอบการสุ่มของบัญชีนี้ (ดึงจากเซิร์ฟเวอร์ ไม่ทิ้งไว้เป็นของบัญชีเดิม)
+  void fetchServerProgress().then((p) => {
+    if (p && typeof p.round === "number") setRound(p.round);
+  });
   setStoredProfile({
     fullName,
     authType: "google",

@@ -147,7 +147,7 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T 
 export function fetchServerProgress() {
   const id = getPlayerId();
   if (!id) return Promise.resolve(null);
-  return call<{ completedStages: number[] }>("GET", `/api/players/${id}/progress`);
+  return call<{ completedStages: number[]; round?: number }>("GET", `/api/players/${id}/progress`);
 }
 
 export function fetchServerLevels() {
@@ -166,11 +166,13 @@ export interface PlayerSnapshot {
   completedStages: number[];
   completedLevels: string[];
   doneQuestIds: string[];
+  /** รอบการสุ่มของผู้เล่นที่เซิร์ฟเวอร์เก็บไว้ */
+  round: number;
 }
 
 export async function fetchPlayerSnapshot(id: string): Promise<PlayerSnapshot | null> {
   const [progress, levels, quests] = await Promise.all([
-    call<{ completedStages: number[] }>("GET", `/api/players/${id}/progress`),
+    call<{ completedStages: number[]; round?: number }>("GET", `/api/players/${id}/progress`),
     call<{ completedLevels: string[] }>("GET", `/api/players/${id}/levels`),
     call<{ doneQuestIds: string[] }>("GET", `/api/players/${id}/quests`),
   ]);
@@ -179,6 +181,7 @@ export async function fetchPlayerSnapshot(id: string): Promise<PlayerSnapshot | 
     completedStages: progress.completedStages,
     completedLevels: levels.completedLevels,
     doneQuestIds: quests.doneQuestIds,
+    round: typeof progress.round === "number" ? progress.round : 0,
   };
 }
 

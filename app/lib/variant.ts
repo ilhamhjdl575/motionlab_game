@@ -62,6 +62,18 @@ export function getRound(): number {
   }
 }
 
+/** ตั้งรอบตามที่เซิร์ฟเวอร์เก็บไว้ (ใช้ตอนซิงก์/สลับบัญชี ให้ทุกเครื่องของผู้เล่นคนเดียวกันได้ชุดเดียวกัน) */
+export function setRound(n: number): void {
+  if (typeof window === "undefined" || !Number.isFinite(n) || n < 0) return;
+  if (getRound() === Math.floor(n)) return;
+  try {
+    window.localStorage.setItem(ROUND_KEY, String(Math.floor(n)));
+  } catch {
+    // ignore
+  }
+  window.dispatchEvent(new CustomEvent(VARIANT_CHANGED_EVENT));
+}
+
 export function bumpRound(): void {
   if (typeof window === "undefined") return;
   try {

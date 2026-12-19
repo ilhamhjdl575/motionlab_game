@@ -26,6 +26,7 @@ import {
 } from "@/app/lib/progress";
 import { getDoneQuestIds, replaceDoneQuests } from "@/app/lib/quests";
 import { remapRows, resetLevelState } from "@/app/lib/levelStore";
+import { setRound } from "@/app/lib/variant";
 
 // ฐานข้อมูลเป็นแหล่งความจริงหลัก (แนวทางใหม่) — ผู้เล่นที่มีความคืบหน้าในเครื่องมาก่อนหน้านี้
 // ต้องส่งขึ้นเซิร์ฟเวอร์ให้ครบหนึ่งครั้งก่อน ไม่เช่นนั้นจะถูกข้อมูลบนเซิร์ฟเวอร์ (ที่ยังว่าง) ทับ
@@ -108,6 +109,7 @@ export function ProgressSync() {
           getCompletedStages().length > 0 ||
           getCompletedLevelKeys().length > 0 ||
           getDoneQuestIds().length > 0;
+        if (typeof progress.round === "number") setRound(progress.round);
         replaceCompletedStages([...stageSet]);
         replaceCompletedLevels([...levelSet]);
         replaceDoneQuests([...questSet]);
