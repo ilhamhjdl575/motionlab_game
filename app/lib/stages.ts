@@ -69,7 +69,7 @@ export const STAGES: StageInfo[] = [
   {
     id: 4,
     shortLabel: "หัวข้อ 4",
-    levelLabel: "5 ด่านย่อย",
+    levelLabel: "7 ด่านย่อย",
     levelClass: "diff-pill diff-medium",
     icon: "🪵",
     title: "หัวข้อที่ 4: โมเมนต์ของแรง",
@@ -97,7 +97,7 @@ export const STAGES: StageInfo[] = [
   {
     id: 6,
     shortLabel: "หัวข้อ 6",
-    levelLabel: "5 ด่านย่อย",
+    levelLabel: "7 ด่านย่อย",
     levelClass: "diff-pill diff-hard",
     icon: "🏗️",
     title: "หัวข้อที่ 6: งาน (Work)",

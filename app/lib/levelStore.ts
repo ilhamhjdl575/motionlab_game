@@ -67,6 +67,20 @@ export function setRows(key: string, rows: LevelRow[]): void {
   write({ ...s, rows: { ...s.rows, [key]: rows } });
 }
 
+/** ย้ายตารางบันทึกผลของหัวข้อที่เพิ่มด่านย่อย (map: หัวข้อ → ลำดับเดิม → ลำดับใหม่) */
+export function remapRows(map: Record<number, number[]>): void {
+  if (typeof window === "undefined") return;
+  const s = getLevelState();
+  const rows: Record<string, LevelRow[]> = {};
+  for (const [k, v] of Object.entries(s.rows)) {
+    const [st, lv] = k.split("-").map(Number);
+    const to = map[st]?.[lv];
+    if (map[st] && to === undefined) continue;
+    rows[map[st] ? st + "-" + to : k] = v;
+  }
+  write({ ...s, rows });
+}
+
 export function resetLevelState(): void {
   if (typeof window === "undefined") return;
   try {

@@ -7,6 +7,7 @@ import {
   fetchServerProgress,
   fetchServerQuests,
   getApiStatus,
+  getPlayerId,
   getPendingOps,
   pumpOutbox,
   saveLevel,
@@ -17,12 +18,14 @@ import {
 import {
   PROGRESS_UPDATED_EVENT,
   getCompletedLevelKeys,
+  LAYOUT_V2_MAP,
   getCompletedStages,
+  migrateLevelKeysV2,
   replaceCompletedLevels,
   replaceCompletedStages,
 } from "@/app/lib/progress";
 import { getDoneQuestIds, replaceDoneQuests } from "@/app/lib/quests";
-import { resetLevelState } from "@/app/lib/levelStore";
+import { remapRows, resetLevelState } from "@/app/lib/levelStore";
 
 // ฐานข้อมูลเป็นแหล่งความจริงหลัก (แนวทางใหม่) — ผู้เล่นที่มีความคืบหน้าในเครื่องมาก่อนหน้านี้
 // ต้องส่งขึ้นเซิร์ฟเวอร์ให้ครบหนึ่งครั้งก่อน ไม่เช่นนั้นจะถูกข้อมูลบนเซิร์ฟเวอร์ (ที่ยังว่าง) ทับ
@@ -78,6 +81,29 @@ export function ProgressSync() {
           else if (op.t === "quest") questSet.add(op.quest);
         }
 
+        // หัวข้อ 4/6 เพิ่มเป็น 7 ด่านย่อย: ย้ายลำดับด่านที่ผ่านแล้วของผู้เล่นเดิมครั้งเดียวต่อผู้เล่น
+        const migKey = "motionlab_layout_v2_" + getPlayerId();
+        let migrated = false;
+        try {
+          migrated = !!window.localStorage.getItem(migKey);
+        } catch {
+          migrated = true;
+        }
+        if (!migrated) {
+          const moved = migrateLevelKeysV2([...levelSet]);
+          levelSet.clear();
+          moved.forEach((k) => {
+            levelSet.add(k);
+            const [s, l] = k.split("-").map(Number);
+            saveLevel(s, l);
+          });
+          remapRows(LAYOUT_V2_MAP);
+          try {
+            window.localStorage.setItem(migKey, "1");
+          } catch {
+            // ignore
+          }
+        }
         const hadLocal =
           getCompletedStages().length > 0 ||
           getCompletedLevelKeys().length > 0 ||

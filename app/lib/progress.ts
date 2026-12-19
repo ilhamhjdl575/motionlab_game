@@ -2,6 +2,8 @@ import { useMemo, useSyncExternalStore } from "react";
 import { STAGE_IDS, StageId } from "@/app/lib/stages";
 import { LEVELS, replaceDoneQuests, resetQuests } from "@/app/lib/quests";
 import { resetLevelState } from "@/app/lib/levelStore";
+import { resetQuizState } from "@/app/lib/quizStore";
+import { bumpRound } from "@/app/lib/variant";
 import {
   clearOutbox,
   fetchPlayerProfile,
@@ -124,6 +126,23 @@ export function markLevelCompleted(stage: StageId, level: number): void {
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
 }
 
+/**
+ * v2: หัวข้อ 4 (โมเมนต์) และ 6 (งาน) เพิ่มจาก 5 เป็น 7 ด่านย่อย
+ * ลำดับเดิม 0..4 → ลำดับใหม่ (ด่านที่เพิ่มใหม่ยังไม่ผ่าน)
+ */
+export const LAYOUT_V2_MAP: Record<number, number[]> = {
+  4: [0, 2, 4, 5, 6],
+  6: [0, 1, 3, 5, 6],
+};
+
+export function migrateLevelKeysV2(keys: string[]): string[] {
+  return keys.map((k) => {
+    const [s, l] = k.split("-").map(Number);
+    const to = LAYOUT_V2_MAP[s]?.[l];
+    return to === undefined ? k : s + "-" + to;
+  });
+}
+
 /** แทนที่แคชด่านย่อยที่ผ่านด้วยข้อมูลจากเซิร์ฟเวอร์ (ไม่ยิง event) */
 export function replaceCompletedLevels(serverKeys: string[]): void {
   if (typeof window === "undefined") return;
@@ -187,6 +206,8 @@ export function resetProgress(): void {
   }
   resetQuests();
   resetLevelState();
+  resetQuizState();
+  bumpRound();
   resetServerProgress();
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
 }
