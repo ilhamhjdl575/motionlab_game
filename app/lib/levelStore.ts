@@ -1,3 +1,4 @@
+import { getStore } from "@/app/lib/teacherMode";
 // =========================================================================
 // สถานะของด่านย่อยที่ไม่ใช่ "ติ๊กอัตโนมัติ": โจทย์คำนวณที่ตอบถูกแล้ว และแถวในตารางบันทึกผล
 // เก็บใน localStorage (ล้างพร้อมรีเซ็ตความคืบหน้า)
@@ -24,7 +25,7 @@ let cache: { raw: string | null; state: LevelState } | null = null;
 export function getLevelState(): LevelState {
   if (typeof window === "undefined") return EMPTY_STATE;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = getStore().getItem(STORAGE_KEY);
     if (cache && cache.raw === raw) return cache.state;
     const parsed = raw ? (JSON.parse(raw) as Partial<LevelState>) : {};
     const state: LevelState = {
@@ -42,7 +43,7 @@ export function getLevelState(): LevelState {
 
 function write(state: LevelState): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    getStore().setItem(STORAGE_KEY, JSON.stringify(state));
   } catch {
     // ignore storage errors
   }
@@ -84,7 +85,7 @@ export function remapRows(map: Record<number, number[]>): void {
 export function resetLevelState(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    getStore().removeItem(STORAGE_KEY);
   } catch {
     // ignore
   }

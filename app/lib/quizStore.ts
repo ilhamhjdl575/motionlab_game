@@ -1,3 +1,4 @@
+import { getStore } from "@/app/lib/teacherMode";
 // =========================================================================
 // สถานะแบบทดสอบท้ายด่านย่อยที่ทำค้างไว้ (รีเฟรชแล้วทำต่อได้) เก็บใน localStorage
 // "หัวข้อ-ด่านย่อย" → { attempt: ครั้งที่ทำ, answers: คำตอบที่ตอบแล้วตามลำดับข้อ }
@@ -21,7 +22,7 @@ type Store = Record<string, QuizProgress>;
 function read(): Store {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = getStore().getItem(STORAGE_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === "object" ? (parsed as Store) : {};
   } catch {
@@ -31,7 +32,7 @@ function read(): Store {
 
 function write(s: Store): void {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    getStore().setItem(STORAGE_KEY, JSON.stringify(s));
   } catch {
     // ignore
   }
@@ -54,7 +55,7 @@ export function saveQuizAnswers(stage: number, level: number, attempt: number, a
 export function resetQuizState(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    getStore().removeItem(STORAGE_KEY);
   } catch {
     // ignore
   }

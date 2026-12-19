@@ -5,6 +5,8 @@
 // เมื่อกลับมาเชื่อมต่อ รายการค้างจะถูกส่งทีละรายการตามลำดับ แล้วลบออกจาก outbox
 // =========================================================================
 
+import { isTeacherMode } from "@/app/lib/teacherMode";
+
 const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5011").replace(/\/$/, "");
 const PLAYER_KEY = "motionlab_player_id_v1";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -302,7 +304,7 @@ export function clearOutbox(): void {
 }
 
 function enqueue(op: OutboxOp): void {
-  if (typeof window === "undefined" || !getPlayerId()) return;
+  if (typeof window === "undefined" || isTeacherMode() || !getPlayerId()) return;
   // รีเซ็ตล้างทุกอย่างบนเซิร์ฟเวอร์ รายการเขียนก่อนหน้าที่ยังค้างจึงไม่มีความหมายอีกต่อไป
   const base = op.t === "reset" ? [] : readOutbox();
   writeOutbox([...base, { ...op, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }]);
@@ -398,4 +400,14 @@ export function saveQuizAttempt(
 
 export function resetServerProgress(): void {
   enqueue({ t: "reset" });
+}
+
+/** ตรวจรหัสครูกับ API (ไม่เก็บ PIN ไว้ในฝั่งหน้าเว็บ) */
+export async function verifyTeacherPin(
+  pin: string
+): Promise<"ok" | "wrong" | "disabled" | "offline"> {
+  const r = await request<{ ok: boolean }>("POST", "/api/teacher/verify", { pin });
+  if (r.kind === "ok") return "ok";
+  if (r.kind === "rejected") return r.status === 401 ? "wrong" : "disabled";
+  return r.reason === "HTTP 503" ? "disabled" : "offline";
 }

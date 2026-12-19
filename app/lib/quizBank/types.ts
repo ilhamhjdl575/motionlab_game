@@ -48,3 +48,19 @@ export function num(params: number[][], build: (p: number[]) => NumBuilt): NumIt
 export function f(n: number): string {
   return String(Math.round(n * 10000) / 10000);
 }
+
+// ---------------------------------------------------------------------
+// คำอธิบายแบบละเอียด (แสดงหลังตอบ) แยกไฟล์ต่างหากจากโจทย์ ใน quizBank/detail/
+// q = ข้อความส่วนหนึ่งของโจทย์ (ใช้ตรวจว่าเรียงตรงกับโจทย์: scripts/check-quiz-detail)
+// x = คำอธิบาย (ข้อพิมพ์ตัวเลขเป็นฟังก์ชันของชุดตัวเลข เรียงพารามิเตอร์เหมือน build)
+// ---------------------------------------------------------------------
+export type DetailText = string | ((p: number[]) => string);
+export interface DetailEntry {
+  q: string;
+  x: DetailText;
+}
+export type LevelDetail = DetailEntry[];
+
+export function dt(q: string, x: DetailText): DetailEntry {
+  return { q, x };
+}

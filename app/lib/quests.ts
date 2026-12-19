@@ -6,6 +6,7 @@
 // แต่ id ของภารกิจคงเดิม — lab อ่านตัวเลขของผู้เล่นด้วย getQuestParams(id)
 // หน้าจอแสดงข้อความด้วย resolveLevel(stage, level) ซึ่งเติมตัวเลขของผู้เล่นให้แล้ว
 // =========================================================================
+import { getStore } from "@/app/lib/teacherMode";
 import { BarChart3, Calculator, Compass, Microscope, Puzzle, type LucideIcon } from "lucide-react";
 import { StageId } from "@/app/lib/stages";
 import { saveQuest } from "@/app/lib/api";
@@ -1711,7 +1712,7 @@ let cache: { raw: string | null; ids: string[] } | null = null;
 export function getDoneQuestIds(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = getStore().getItem(STORAGE_KEY);
     if (cache && cache.raw === raw) return cache.ids;
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     const ids = Array.isArray(parsed)
@@ -1729,7 +1730,7 @@ export function completeQuest(id: string): void {
   const done = getDoneQuestIds();
   if (done.includes(id)) return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([...done, id]));
+    getStore().setItem(STORAGE_KEY, JSON.stringify([...done, id]));
   } catch {
     // ignore storage errors
   }
@@ -1753,7 +1754,7 @@ export function firstUnfinishedQuest(
 export function resetQuests(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    getStore().removeItem(STORAGE_KEY);
   } catch {
     // ignore
   }
@@ -1764,7 +1765,7 @@ export function resetQuests(): void {
 export function replaceDoneQuests(serverIds: string[]): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(new Set(serverIds))));
+    getStore().setItem(STORAGE_KEY, JSON.stringify(Array.from(new Set(serverIds))));
   } catch {
     // ignore
   }

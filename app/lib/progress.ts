@@ -1,3 +1,4 @@
+import { getStore, isTeacherMode } from "@/app/lib/teacherMode";
 import { useMemo, useSyncExternalStore } from "react";
 import { STAGE_IDS, StageId } from "@/app/lib/stages";
 import { LEVELS, replaceDoneQuests, resetQuests } from "@/app/lib/quests";
@@ -32,7 +33,7 @@ interface StoredProgress {
 export function getCompletedStages(): StageId[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = getStore().getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Partial<StoredProgress>;
     if (!Array.isArray(parsed.completedStages)) return [];
@@ -50,7 +51,7 @@ export function markStageCompleted(stageId: StageId): StageId[] {
   if (!current.includes(stageId)) {
     const updated = [...current, stageId].sort((a, b) => a - b) as StageId[];
     try {
-      window.localStorage.setItem(
+      getStore().setItem(
         STORAGE_KEY,
         JSON.stringify({ completedStages: updated })
       );
@@ -70,7 +71,7 @@ const LEVEL_KEY = "motionlab_level_progress_v3";
 export function getCompletedLevelKeys(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(LEVEL_KEY);
+    const raw = getStore().getItem(LEVEL_KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed)
       ? parsed.filter((x): x is string => typeof x === "string")
@@ -103,6 +104,7 @@ export function isLevelUnlocked(
   levelKeys: string[],
   completedStages: StageId[]
 ): boolean {
+  if (isTeacherMode()) return true;
   if (!isStageUnlocked(stage, completedStages)) return false;
   if (level === 0) return true;
   return isLevelCompleted(stage, level - 1, levelKeys, completedStages);
@@ -117,7 +119,7 @@ export function markLevelCompleted(stage: StageId, level: number): void {
   if (updated !== keys) {
     saveLevel(stage, level);
     try {
-      window.localStorage.setItem(LEVEL_KEY, JSON.stringify(updated));
+      getStore().setItem(LEVEL_KEY, JSON.stringify(updated));
     } catch {
       // ignore storage errors
     }
@@ -149,7 +151,7 @@ export function replaceCompletedLevels(serverKeys: string[]): void {
   if (typeof window === "undefined") return;
   const next = Array.from(new Set(serverKeys.filter((k) => /^[1-9]-\d$/.test(k))));
   try {
-    window.localStorage.setItem(LEVEL_KEY, JSON.stringify(next));
+    getStore().setItem(LEVEL_KEY, JSON.stringify(next));
   } catch {
     // ignore
   }
@@ -189,19 +191,19 @@ export function isStageUnlocked(
   stageId: StageId,
   completedStages: StageId[]
 ): boolean {
-  if (stageId === 1) return true;
+  if (isTeacherMode() || stageId === 1) return true;
   return completedStages.includes((stageId - 1) as StageId);
 }
 
 export function resetProgress(): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.removeItem(STORAGE_KEY);
+    getStore().removeItem(STORAGE_KEY);
   } catch {
     // ignore
   }
   try {
-    window.localStorage.removeItem(LEVEL_KEY);
+    getStore().removeItem(LEVEL_KEY);
   } catch {
     // ignore
   }
@@ -220,7 +222,7 @@ export function replaceCompletedStages(serverStages: number[]): void {
     .filter((id): id is StageId => STAGE_IDS.includes(id as StageId))
     .sort();
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ completedStages: next }));
+    getStore().setItem(STORAGE_KEY, JSON.stringify({ completedStages: next }));
   } catch {
     // ignore
   }

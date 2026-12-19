@@ -6,6 +6,7 @@
 import { StageId } from "@/app/lib/stages";
 import { LevelFormat } from "@/app/lib/quests";
 import { QUIZ_BANK } from "@/app/lib/quizBank";
+import { QUIZ_DETAIL } from "@/app/lib/quizBank/detail";
 import { mulberry32, hashSeed, getVariantKey, sample, shuffle } from "@/app/lib/variant";
 
 /** จำนวนข้อตามรูปแบบด่าน */
@@ -67,10 +68,11 @@ export function buildQuiz(
 
   let questions: QuizQuestion[] = indices.map((bi) => {
     const item = bank[bi];
+    const detail = QUIZ_DETAIL[stage][level]?.[bi]?.x;
     const id = stage + "-" + level + "-" + bi;
     const qr = mulberry32(hashSeed(base, "item", bi));
     if (item.kind === "mcq") {
-      return { id, kind: "mcq" as const, text: item.text, correct: 0, explain: item.explain, options: [item.correct, ...item.distractors] };
+      return { id, kind: "mcq" as const, text: item.text, correct: 0, explain: typeof detail === "string" ? detail : item.explain, options: [item.correct, ...item.distractors] };
     }
     const p = item.params[Math.floor(qr() * item.params.length)];
     const b = item.build(p);
@@ -81,7 +83,7 @@ export function buildQuiz(
       unit: b.unit,
       answer: b.answer,
       tol: b.tol ?? Math.max(0.01, Math.abs(b.answer) * 0.005),
-      explain: b.explain,
+      explain: typeof detail === "function" ? detail(p) : b.explain,
     };
   });
 

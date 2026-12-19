@@ -19,6 +19,7 @@ import { GameFooter } from "@/app/components/GameFooter";
 import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
 import { AuthStartModal } from "@/app/components/AuthStartModal";
 import { EditNameModal } from "@/app/components/EditNameModal";
+import { useTeacherMode } from "@/app/lib/useTeacherMode";
 import { confirmDialog, notify } from "@/app/lib/notify";
 
 const noopSubscribe = () => () => {};
@@ -26,6 +27,7 @@ const noopSubscribe = () => () => {};
 export default function SelectStagePage() {
   const progress = useProgress();
   const profile = useProfile();
+  const teacher = useTeacherMode();
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const completedStages = progress.stages;
   const [syncOpen, setSyncOpen] = useState(false);
@@ -119,7 +121,7 @@ export default function SelectStagePage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-            {hydrated && profile.fullName && (
+            {hydrated && !teacher && profile.fullName && (
               <button
                 type="button"
                 onClick={() => setEditNameOpen(true)}
@@ -135,23 +137,23 @@ export default function SelectStagePage() {
             <span className="stage-done-pill">
               ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
             </span>
-            <button
+            {!teacher && <button
               type="button"
               onClick={() => setAuthOpen(true)}
               className="btn btn-slate"
               style={{ padding: "6px 12px", fontSize: "0.78rem" }}
             >
               <RefreshCw className="ic" /> เปลี่ยนบัญชี
-            </button>
-            <button
+            </button>}
+            {!teacher && <button
               type="button"
               onClick={() => setSyncOpen(true)}
               className="btn btn-slate"
               style={{ padding: "6px 12px", fontSize: "0.78rem" }}
             >
               <Smartphone className="ic" /> สลับอุปกรณ์
-            </button>
-            {anyProgress && (
+            </button>}
+            {anyProgress && !teacher && (
               <button
                 type="button"
                 onClick={handleResetProgress}
@@ -308,7 +310,7 @@ export default function SelectStagePage() {
           onClose={() => setEditNameOpen(false)}
         />
       )}
-      {(authOpen || (hydrated && !profile.fullName)) && (
+      {(!teacher && (authOpen || (hydrated && !profile.fullName))) && (
         <AuthStartModal
           initialStep={
             hydrated && !profile.fullName && profile.authType ? "name" : "choose"

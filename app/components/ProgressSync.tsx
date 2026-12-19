@@ -27,12 +27,14 @@ import {
 import { getDoneQuestIds, replaceDoneQuests } from "@/app/lib/quests";
 import { remapRows, resetLevelState } from "@/app/lib/levelStore";
 import { setRound } from "@/app/lib/variant";
+import { isTeacherMode } from "@/app/lib/teacherMode";
 
 // ฐานข้อมูลเป็นแหล่งความจริงหลัก (แนวทางใหม่) — ผู้เล่นที่มีความคืบหน้าในเครื่องมาก่อนหน้านี้
 // ต้องส่งขึ้นเซิร์ฟเวอร์ให้ครบหนึ่งครั้งก่อน ไม่เช่นนั้นจะถูกข้อมูลบนเซิร์ฟเวอร์ (ที่ยังว่าง) ทับ
 const MIGRATED_KEY = "motionlab_db_primary_v1";
 
 function queueLocalProgressOnce(): void {
+  if (isTeacherMode()) return;
   try {
     if (window.localStorage.getItem(MIGRATED_KEY)) return;
     getCompletedStages().forEach(saveStage);
@@ -58,7 +60,7 @@ export function ProgressSync() {
     let running = false;
 
     const sync = async () => {
-      if (running) return;
+      if (running || isTeacherMode()) return;
       running = true;
       try {
         if (!(await pumpOutbox())) return;

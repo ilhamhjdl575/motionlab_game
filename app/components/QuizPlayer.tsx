@@ -24,6 +24,9 @@ import {
   markLevelCompleted,
   useProgress,
 } from "@/app/lib/progress";
+import { isTeacherMode } from "@/app/lib/teacherMode";
+import { useTeacherMode } from "@/app/lib/useTeacherMode";
+import { TeacherAnswerKey } from "@/app/components/TeacherAnswerKey";
 import { LEVELS, areLevelQuestsComplete, getDoneQuestIds } from "@/app/lib/quests";
 import { useVariantKey } from "@/app/lib/useVariantKey";
 import { renderVectorText } from "@/app/components/VectorText";
@@ -62,6 +65,7 @@ export function QuizPlayer({ stage, level }: QuizPlayerProps) {
 function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey: string }) {
   const router = useRouter();
   const progress = useProgress();
+  const teacher = useTeacherMode();
   const stageInfo = STAGES.find((s) => s.id === stage)!;
   const levelInfo = LEVELS[stage][level];
   const nextLevel = level + 1 < LEVELS[stage].length ? level + 1 : null;
@@ -84,6 +88,7 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
     if (!isLevelUnlocked(stage, level, keys, stages)) {
       router.replace(`/topic/${stage}`);
     } else if (
+      !isTeacherMode() &&
       !isLevelCompleted(stage, level, keys, stages) &&
       !areLevelQuestsComplete(stage, level, getDoneQuestIds())
     ) {
@@ -225,6 +230,7 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                   ข้อ {view + 1}/{total} • ถูกแล้ว {score} ข้อ
                 </div>
                 <div className="quiz-question">{renderVectorText(q.text)}</div>
+                {teacher && <TeacherAnswerKey questions={quiz.questions} current={view} />}
 
                 {q.kind === "mcq" ? (
                   <div className="quiz-options-grid">
@@ -281,7 +287,7 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                       {q.kind === "num" && !answered.correct && (
                         <b>คำตอบที่ถูกคือ {fmtAnswer(q.answer)} {q.unit}. </b>
                       )}
-                      {renderVectorText(q.explain)}
+                      <div style={{ whiteSpace: "pre-line", marginTop: 4 }}>{renderVectorText(q.explain)}</div>
                     </div>
                     <div className="level-actions" style={{ marginTop: 10 }}>
                       <button type="button" className="btn btn-green" onClick={next}>
@@ -292,6 +298,8 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                 )}
               </>
             )}
+
+            {finished && teacher && <TeacherAnswerKey questions={quiz.questions} current={null} />}
 
             {finished && (
               <div className={`quiz-summary ${passed ? "pass" : "fail"}`}>
