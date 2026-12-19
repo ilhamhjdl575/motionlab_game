@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, Globe, Library, Lock, RefreshCw, Smartphone, Target, UserRound } from "lucide-react";
+import { CheckCircle2, Globe, Library, Lock, Pencil, RefreshCw, Smartphone, Target, UserRound } from "lucide-react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
@@ -18,6 +18,7 @@ import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
 import { AuthStartModal } from "@/app/components/AuthStartModal";
+import { EditNameModal } from "@/app/components/EditNameModal";
 import { confirmDialog, notify } from "@/app/lib/notify";
 
 const noopSubscribe = () => () => {};
@@ -29,6 +30,7 @@ export default function SelectStagePage() {
   const completedStages = progress.stages;
   const [syncOpen, setSyncOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [editNameOpen, setEditNameOpen] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -118,12 +120,17 @@ export default function SelectStagePage() {
 
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             {hydrated && profile.fullName && (
-              <span
-                className="stage-done-pill"
-                style={{ background: "#eff6ff", color: "#1e40af", borderColor: "#bfdbfe" }}
+              <button
+                type="button"
+                onClick={() => setEditNameOpen(true)}
+                className="stage-done-pill profile-name-btn"
+                title="คลิกเพื่อแก้ไขชื่อ–นามสกุล"
+                aria-label="แก้ไขชื่อ–นามสกุล"
               >
-                {profile.authType === "google" ? <Globe className="ic" /> : <UserRound className="ic" />} {profile.fullName}
-              </span>
+                {profile.authType === "google" ? <Globe className="ic" /> : <UserRound className="ic" />}
+                <span>{profile.fullName}</span>
+                <Pencil className="ic" style={{ opacity: 0.7 }} />
+              </button>
             )}
             <span className="stage-done-pill">
               ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
@@ -293,6 +300,14 @@ export default function SelectStagePage() {
       </main>
 
       {syncOpen && <DeviceSyncModal onClose={() => setSyncOpen(false)} />}
+      {editNameOpen && hydrated && profile.fullName && (
+        <EditNameModal
+          currentName={profile.fullName}
+          authType={profile.authType ?? "guest"}
+          email={profile.email}
+          onClose={() => setEditNameOpen(false)}
+        />
+      )}
       {(authOpen || (hydrated && !profile.fullName)) && (
         <AuthStartModal
           initialStep={
