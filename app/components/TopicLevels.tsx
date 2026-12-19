@@ -42,9 +42,18 @@ export function TopicLevels({ stage }: { stage: StageId }) {
         title={`MotionLab — ${info.title}`}
         subtitle="เลือกด่านย่อย เรียงจากง่ายไปยาก ผ่านแบบทดสอบท้ายด่านเพื่อปลดล็อกด่านถัดไป"
         actions={
-          <Link href="/select" className="nav-link-btn">
-            ← เลือกหัวข้อ
-          </Link>
+          <>
+            <Link
+              href={`/guide#stage-${stage}`}
+              className="btn-law-guide"
+              style={{ textDecoration: "none" }}
+            >
+              <span>📚</span> <span>คู่มือหัวข้อนี้</span>
+            </Link>
+            <Link href="/select" className="nav-link-btn">
+              ← เลือกหัวข้อ
+            </Link>
+          </>
         }
       />
 

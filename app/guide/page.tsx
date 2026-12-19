@@ -1,0 +1,529 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { STAGES } from "@/app/lib/stages";
+import { FORMAT_INFO, LEVELS } from "@/app/lib/quests";
+import { STAGE_GUIDES } from "@/app/lib/stageGuides";
+import { GameHeader } from "@/app/components/GameHeader";
+import { GameFooter } from "@/app/components/GameFooter";
+import { renderVectorText } from "@/app/components/VectorText";
+
+export default function GuidelineBookPage() {
+  return (
+    <div className="game-shell">
+      <GameHeader
+        title="MotionLab — Guideline Book"
+        subtitle="คู่มือการเรียนรู้ฉบับสมบูรณ์: สรุปเนื้อหา สูตร ตัวอย่างโจทย์ และแนวทางทำแลปครบทุกด่าน"
+        actions={
+          <>
+            <Link href="/select" className="nav-link-btn">
+              ← เลือกหัวข้อ
+            </Link>
+            <button
+              type="button"
+              className="btn-law-guide no-print"
+              onClick={() => window.print()}
+            >
+              <span>🖨️</span> <span>พิมพ์ / บันทึก PDF</span>
+            </button>
+          </>
+        }
+      />
+
+      <main className="select-main" style={{ maxWidth: "980px" }}>
+        {/* ปก/บทนำ Guideline Book */}
+        <section className="card" style={{ marginBottom: "18px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              flexWrap: "wrap",
+              gap: "12px",
+            }}
+          >
+            <div>
+              <h1
+                style={{
+                  fontSize: "1.55rem",
+                  fontWeight: 800,
+                  color: "#0f172a",
+                  margin: 0,
+                }}
+              >
+                📚 MotionLab Basic — Guideline Book
+              </h1>
+              <p
+                style={{
+                  fontSize: "0.9rem",
+                  color: "#475569",
+                  marginTop: "6px",
+                  marginBottom: 0,
+                }}
+              >
+                คู่มือสำหรับนักเรียนใช้ทบทวนหลักการฟิสิกส์ สูตรสำคัญ
+                ตัวอย่างการคำนวณ และแนวทางการทดลองในห้องแลปครบทั้ง 6 หัวข้อ (42
+                ด่านย่อย)
+              </p>
+            </div>
+          </div>
+
+          {/* วิธีเล่นและรูปแบบด่านทั้ง 5 แบบ */}
+          <div style={{ marginTop: "16px" }}>
+            <h2
+              style={{
+                fontSize: "1rem",
+                fontWeight: 700,
+                color: "#1e40af",
+                marginBottom: "8px",
+              }}
+            >
+              🎮 รูปแบบด่านในห้องทดลองทั้ง 5 แบบ
+            </h2>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: "8px",
+              }}
+            >
+              {(
+                Object.entries(FORMAT_INFO) as [
+                  keyof typeof FORMAT_INFO,
+                  (typeof FORMAT_INFO)[keyof typeof FORMAT_INFO],
+                ][]
+              ).map(([key, info]) => (
+                <div
+                  key={key}
+                  style={{
+                    background: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: "10px",
+                    padding: "10px 12px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: "0.85rem",
+                      color: "#0f172a",
+                    }}
+                  >
+                    {info.icon} {info.label}
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "0.78rem",
+                      color: "#475569",
+                      marginTop: "3px",
+                    }}
+                  >
+                    {info.intro}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* สารบัญ */}
+          <div style={{ marginTop: "16px" }}>
+            <h2
+              style={{
+                fontSize: "1rem",
+                fontWeight: 700,
+                color: "#1e40af",
+                marginBottom: "8px",
+              }}
+            >
+              📑 สารบัญหัวข้อการเรียนรู้
+            </h2>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+                gap: "8px",
+              }}
+            >
+              {STAGES.map((st) => (
+                <a
+                  key={st.id}
+                  href={`#stage-${st.id}`}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                    padding: "9px 12px",
+                    borderRadius: "10px",
+                    background: "#eff6ff",
+                    border: "1px solid #bfdbfe",
+                    color: "#1e3a8a",
+                    textDecoration: "none",
+                    fontSize: "0.84rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  <span>
+                    {st.icon} {st.title}
+                  </span>
+                  <span style={{ fontSize: "0.74rem", color: "#2563eb" }}>
+                    {LEVELS[st.id].length} ด่าน ↓
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* เนื้อหาละเอียดแต่ละหัวข้อ */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+          {STAGES.map((st) => {
+            const guide = STAGE_GUIDES[st.id];
+            const levels = LEVELS[st.id];
+
+            return (
+              <section
+                key={st.id}
+                id={`stage-${st.id}`}
+                className="card"
+                style={{ scrollMarginTop: "80px" }}
+              >
+                {/* หัวข้อ */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    flexWrap: "wrap",
+                    gap: "10px",
+                    borderBottom: "2px solid #e2e8f0",
+                    paddingBottom: "12px",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <div>
+                    <h2
+                      style={{
+                        fontSize: "1.25rem",
+                        fontWeight: 800,
+                        color: "#0f172a",
+                        margin: 0,
+                      }}
+                    >
+                      {st.icon} {st.title}
+                    </h2>
+                    <div
+                      style={{
+                        fontSize: "0.82rem",
+                        color: "#64748b",
+                        marginTop: "3px",
+                      }}
+                    >
+                      {st.subtitle}
+                    </div>
+                  </div>
+                  <Link
+                    href={st.href}
+                    className="btn btn-blue no-print"
+                    style={{ textDecoration: "none", fontSize: "0.82rem" }}
+                  >
+                    🧪 ไปหน้าด่านย่อย ({levels.length} ด่าน)
+                  </Link>
+                </div>
+
+                {/* ภาพรวม + จุดประสงค์ */}
+                <p
+                  style={{
+                    fontSize: "0.88rem",
+                    color: "#334155",
+                    lineHeight: 1.6,
+                    marginTop: 0,
+                  }}
+                >
+                  {guide.overview}
+                </p>
+
+                <div
+                  style={{
+                    background: "#f8fafc",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: "12px",
+                    padding: "12px 14px",
+                    marginBottom: "14px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: "0.88rem",
+                      color: "#0f172a",
+                      marginBottom: "6px",
+                    }}
+                  >
+                    🎯 จุดประสงค์การเรียนรู้
+                  </div>
+                  <ul
+                    style={{
+                      margin: 0,
+                      paddingLeft: "20px",
+                      fontSize: "0.83rem",
+                      color: "#334155",
+                      lineHeight: 1.6,
+                    }}
+                  >
+                    {guide.objectives.map((obj) => (
+                      <li key={obj}>{obj}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* หลักการและสูตรสำคัญ */}
+                <h3
+                  style={{
+                    fontSize: "0.98rem",
+                    fontWeight: 700,
+                    color: "#1e40af",
+                    margin: "0 0 8px",
+                  }}
+                >
+                  📘 หลักการและสูตรสำคัญ
+                </h3>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "8px",
+                    marginBottom: "14px",
+                  }}
+                >
+                  {guide.keyConcepts.map((item) => (
+                    <div
+                      key={item.title}
+                      style={{
+                        background: item.bg,
+                        border: `1px solid ${item.border}`,
+                        borderRadius: "12px",
+                        padding: "11px 13px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                          gap: "8px",
+                          fontWeight: 700,
+                          color: item.titleColor,
+                          fontSize: "0.88rem",
+                        }}
+                      >
+                        <span>{item.title}</span>
+                        <span
+                          style={{
+                            background: item.badgeBg,
+                            color: "#fff",
+                            padding: "3px 8px 2px",
+                            borderRadius: "6px",
+                            fontSize: "0.8rem",
+                          }}
+                        >
+                          {renderVectorText(item.formula)}
+                        </span>
+                      </div>
+                      <p
+                        style={{
+                          fontSize: "0.83rem",
+                          color: item.textColor,
+                          margin: "6px 0 0",
+                          lineHeight: 1.55,
+                        }}
+                      >
+                        {renderVectorText(item.detail)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* ตัวอย่างโจทย์ */}
+                <div
+                  style={{
+                    background: "#fefce8",
+                    border: "1px solid #fde047",
+                    borderRadius: "12px",
+                    padding: "12px 14px",
+                    marginBottom: "16px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontWeight: 700,
+                      fontSize: "0.88rem",
+                      color: "#854d0e",
+                      marginBottom: "4px",
+                    }}
+                  >
+                    ✏️ {guide.workedExample.title}
+                  </div>
+                  <p
+                    style={{
+                      fontSize: "0.83rem",
+                      color: "#713f12",
+                      margin: "0 0 8px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    โจทย์: {guide.workedExample.problem}
+                  </p>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "4px",
+                      fontSize: "0.82rem",
+                      color: "#422006",
+                    }}
+                  >
+                    {guide.workedExample.steps.map((step) => (
+                      <div key={step}>{renderVectorText(step)}</div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* แนวทางแต่ละด่านย่อย */}
+                <h3
+                  style={{
+                    fontSize: "0.98rem",
+                    fontWeight: 700,
+                    color: "#3730a3",
+                    margin: "0 0 10px",
+                  }}
+                >
+                  🗺️ แนวทางการเล่นและสิ่งที่ต้องรู้ในแต่ละด่านย่อย ({levels.length}{" "}
+                  ด่าน)
+                </h3>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                  }}
+                >
+                  {levels.map((lv, idx) => {
+                    const lvGuide = guide.levelGuides[idx];
+                    const fmt = FORMAT_INFO[lv.format];
+
+                    return (
+                      <div
+                        key={`${st.id}-${idx}`}
+                        style={{
+                          background: "#ffffff",
+                          border: "1px solid #cbd5e1",
+                          borderRadius: "12px",
+                          padding: "12px 14px",
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "center",
+                            flexWrap: "wrap",
+                            gap: "8px",
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontWeight: 700,
+                              fontSize: "0.9rem",
+                              color: "#0f172a",
+                            }}
+                          >
+                            ด่านย่อย {idx + 1}: {lv.title}
+                          </div>
+                          <span
+                            style={{
+                              fontSize: "0.74rem",
+                              color: "#475569",
+                              background: "#f1f5f9",
+                              padding: "2px 8px",
+                              borderRadius: "999px",
+                            }}
+                          >
+                            {fmt.icon} {fmt.label} • {lv.difficulty}
+                          </span>
+                        </div>
+
+                        {lvGuide && (
+                          <div
+                            style={{
+                              marginTop: "8px",
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "6px",
+                              fontSize: "0.83rem",
+                              color: "#334155",
+                              lineHeight: 1.55,
+                            }}
+                          >
+                            <div>
+                              <strong style={{ color: "#1e40af" }}>
+                                💡 สิ่งที่ต้องรู้:
+                              </strong>{" "}
+                              {renderVectorText(lvGuide.summary)}
+                            </div>
+                            <div>
+                              <strong style={{ color: "#0f766e" }}>
+                                🧪 แนวทางในห้องแลป:
+                              </strong>{" "}
+                              {lvGuide.labTip}
+                            </div>
+                            {lvGuide.formula && (
+                              <div>
+                                <span
+                                  style={{
+                                    display: "inline-block",
+                                    fontSize: "0.76rem",
+                                    fontWeight: 700,
+                                    color: "#0f766e",
+                                    background: "#f0fdfa",
+                                    border: "1px solid #99f6e4",
+                                    padding: "3px 8px 2px",
+                                    borderRadius: "6px",
+                                  }}
+                                >
+                                  หลักสำคัญ: {renderVectorText(lvGuide.formula)}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        <div
+                          style={{
+                            marginTop: "8px",
+                            paddingTop: "8px",
+                            borderTop: "1px dashed #e2e8f0",
+                            fontSize: "0.78rem",
+                            color: "#475569",
+                          }}
+                        >
+                          <strong>🎯 ภารกิจในด่าน:</strong>{" "}
+                          {lv.quests.map((q) => q.title).join(" • ")}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </main>
+
+      <GameFooter />
+    </div>
+  );
+}

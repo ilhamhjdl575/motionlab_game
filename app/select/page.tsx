@@ -71,9 +71,14 @@ export default function SelectStagePage() {
         title="MotionLab Basic — เลือกหัวข้อ"
         subtitle="แต่ละหัวข้อมี 5–8 ด่านย่อย เรียงจากง่ายไปยาก (ผ่านแบบทดสอบท้ายด่านย่อยเพื่อปลดล็อกด่านถัดไป)"
         actions={
-          <Link href="/" className="nav-link-btn">
-            ← กลับหน้าแรก
-          </Link>
+          <>
+            <Link href="/guide" className="btn-law-guide" style={{ textDecoration: "none" }}>
+              <span>📚</span> <span>Guideline Book</span>
+            </Link>
+            <Link href="/" className="nav-link-btn">
+              ← กลับหน้าแรก
+            </Link>
+          </>
         }
       />
 

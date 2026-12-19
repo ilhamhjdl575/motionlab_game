@@ -1999,3 +1999,22 @@ canvas {
 .api-status-badge.offline { color: #b45309; border-color: #fde68a; background: #fffbeb; }
 .api-status-badge.online .api-status-text { display: none; }
 .api-status-badge.online:hover .api-status-text { display: inline; }
+
+@media print {
+  .no-print,
+  .app-header .header-actions,
+  .app-footer,
+  .api-status-badge {
+    display: none !important;
+  }
+
+  .app-header {
+    position: static;
+    box-shadow: none;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid-page;
+  }
+}
