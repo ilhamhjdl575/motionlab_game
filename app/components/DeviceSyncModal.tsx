@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { createTransferCode, parseTransferInput, pumpOutbox } from "@/app/lib/api";
 import { switchPlayerAccount } from "@/app/lib/progress";
+import { notify } from "@/app/lib/notify";
 
 interface DeviceSyncModalProps {
   onClose: () => void;
@@ -57,7 +58,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
       setCopied(kind);
       window.setTimeout(() => setCopied(null), 2500);
     } catch {
-      setStatus({ type: "err", text: "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกรหัสด้วยตนเอง" });
+      notify.warn("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกรหัสด้วยตนเอง");
     }
   };
 
@@ -82,6 +83,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
     }
 
     setInputCode("");
+    notify.success("นำเข้าความคืบหน้าเรียบร้อยแล้ว");
     setStatus({
       type: "ok",
       text: "✅ นำเข้าความคืบหน้าเรียบร้อยแล้ว! ข้อมูลบนเครื่องนี้ถูกอัปเดตตามรหัสที่ระบุ",

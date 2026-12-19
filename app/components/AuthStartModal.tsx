@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { signInWithGooglePopup } from "@/app/lib/firebase";
 import { parseTransferInput } from "@/app/lib/api";
+import { notify } from "@/app/lib/notify";
 import {
   completeGoogleLogin,
   saveFullName,
@@ -48,6 +49,7 @@ export function AuthStartModal({
         setError(res.message);
         return;
       }
+      notify.success("เข้าสู่ระบบด้วย Google แล้ว");
       if (res.needsName) {
         setAuthType("google");
         setStep("name");
@@ -83,6 +85,7 @@ export function AuthStartModal({
       setError(res.message);
       return;
     }
+    notify.success("กู้คืนบัญชีเรียบร้อยแล้ว");
     if (res.needsName) {
       setAuthType("guest");
       setStep("name");
