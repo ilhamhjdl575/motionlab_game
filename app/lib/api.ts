@@ -86,10 +86,10 @@ export function subscribeApiStatus(cb: () => void): () => void {
   return () => statusListeners.delete(cb);
 }
 
-/** เช็กว่า API และฐานข้อมูลพร้อมใช้งาน (หมดเวลา 3 วินาที) แล้วอัปเดตสถานะ */
+/** เช็กว่า API และฐานข้อมูลพร้อมใช้งาน (หมดเวลา 8 วินาที) แล้วอัปเดตสถานะ */
 export async function checkApi(): Promise<boolean> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 3000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetch(`${API_URL}/api/health/db`, { signal: ctrl.signal });
     setApiStatus(res.ok ? "online" : "offline");
@@ -105,30 +105,31 @@ export async function checkApi(): Promise<boolean> {
 type RequestResult<T> =
   | { kind: "ok"; data: T }
   /** เซิร์ฟเวอร์ตอบ 4xx: คำขอไม่ถูกต้อง ส่งซ้ำก็ไม่สำเร็จ */
-  | { kind: "rejected" }
+  | { kind: "rejected"; status?: number; message?: string }
   /** ต่อไม่ได้/หมดเวลา/เซิร์ฟเวอร์ตอบ 5xx: ลองใหม่ภายหลังได้ */
-  | { kind: "failed" };
+  | { kind: "failed"; reason?: string };
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<RequestResult<T>> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
+  const timer = setTimeout(() => ctrl.abort(), 15000);
   try {
     const res = await fetch(`${API_URL}${path}`, {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
+      headers: body ? { "Content-Type": "text/plain;charset=UTF-8" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
       signal: ctrl.signal,
     });
     if (res.status >= 500) {
       setApiStatus("offline");
-      return { kind: "failed" };
+      return { kind: "failed", reason: `HTTP ${res.status}` };
     }
     setApiStatus("online");
-    if (!res.ok) return { kind: "rejected" };
+    if (!res.ok) return { kind: "rejected", status: res.status };
     return { kind: "ok", data: (await res.json()) as T };
-  } catch {
+  } catch (err) {
     setApiStatus("offline");
-    return { kind: "failed" };
+    const msg = err instanceof Error ? err.message : "Network error";
+    return { kind: "failed", reason: msg };
   } finally {
     clearTimeout(timer);
   }
@@ -192,6 +193,54 @@ export async function resolveTransferCode(
   if (r.kind === "ok") return { kind: "ok", playerId: r.data.playerId };
   if (r.kind === "rejected") return { kind: "not_found" };
   return { kind: "failed" };
+}
+
+export interface PlayerProfile {
+  playerId: string;
+  fullName: string | null;
+  authType: "guest" | "google";
+  email: string | null;
+}
+
+export function fetchPlayerProfile(id: string): Promise<PlayerProfile | null> {
+  return call<PlayerProfile>("GET", `/api/players/${id}/profile`);
+}
+
+export function savePlayerProfile(
+  fullName: string,
+  authType: "guest" | "google"
+): Promise<{ playerId: string; fullName: string } | null> {
+  const id = getPlayerId();
+  if (!id) return Promise.resolve(null);
+  return call<{ playerId: string; fullName: string }>("PUT", `/api/players/${id}/profile`, {
+    fullName,
+    authType,
+  });
+}
+
+export interface GoogleAuthResponse {
+  playerId: string;
+  isNew: boolean;
+  fullName: string | null;
+  authType: "google";
+  email: string | null;
+  completedStages: number[];
+  completedLevels: string[];
+  doneQuestIds: string[];
+}
+
+export function getApiUrl(): string {
+  return API_URL;
+}
+
+export async function loginWithGoogleToken(
+  idToken: string
+): Promise<
+  | { kind: "ok"; data: GoogleAuthResponse }
+  | { kind: "rejected"; status?: number }
+  | { kind: "failed"; reason?: string }
+> {
+  return request<GoogleAuthResponse>("POST", "/api/auth/google", { idToken });
 }
 
 // ---- outbox: รายการเขียนที่ยังไม่ถึงเซิร์ฟเวอร์ (เก็บใน localStorage ส่งตามลำดับ) ----
