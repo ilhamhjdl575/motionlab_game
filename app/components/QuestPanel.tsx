@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { StageId } from "@/app/lib/stages";
 import {
@@ -18,6 +18,7 @@ import {
   getDoneQuestIds,
 } from "@/app/lib/quests";
 import { useVariantKey } from "@/app/lib/useVariantKey";
+import { notify } from "@/app/lib/notify";
 
 const EMPTY: string[] = [];
 
@@ -67,6 +68,28 @@ export function QuestPanel({
   // มือถือ/แท็บเล็ต: แผงถูกตรึงไว้ล่างจอ ค่าเริ่มต้นย่อไว้ ไม่บังแล็บ
   const [open, setOpen] = useState(false);
   const nextQuest = quests.find((q) => !done.includes(q.id));
+  // แจ้งเฉพาะตอนผู้เล่นทำภารกิจสำเร็จเอง (completeQuest ยิง UPDATED; การซิงก์จากเซิร์ฟเวอร์ยิง SYNCED)
+  const ids = quests.map((q) => q.id).join("|");
+  const lastCount = useRef<number | null>(null);
+  useEffect(() => {
+    const idList = ids ? ids.split("|") : [];
+    const countNow = () => {
+      const d = getDoneQuestIds();
+      return idList.filter((id) => d.includes(id)).length;
+    };
+    lastCount.current = countNow();
+    const onUpdated = () => {
+      const c = countNow();
+      const before = lastCount.current ?? c;
+      lastCount.current = c;
+      if (c > before && idList.length > 0) {
+        if (c === idList.length) notify.success("🎉 ทำภารกิจครบทุกข้อแล้ว ไปทำแบบทดสอบได้เลย");
+        else notify.success(`ภารกิจสำเร็จ (${c}/${idList.length})`);
+      }
+    };
+    window.addEventListener(QUESTS_UPDATED_EVENT, onUpdated);
+    return () => window.removeEventListener(QUESTS_UPDATED_EVENT, onUpdated);
+  }, [ids]);
   if (!variantKey) return null;
 
   return (

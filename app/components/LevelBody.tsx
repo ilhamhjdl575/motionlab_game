@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
+import { notify } from "@/app/lib/notify";
 import { StageId } from "@/app/lib/stages";
 import {
   FORMAT_INFO,
@@ -87,6 +88,7 @@ export function TableBox({
     }
     if (rows.some((r) => r.key === res.key)) {
       setMsg("⚠ บันทึกเงื่อนไขนี้ไปแล้ว ลองเปลี่ยนเงื่อนไขก่อนบันทึกใหม่");
+      notify.warn("บันทึกเงื่อนไขนี้ไปแล้ว");
       return;
     }
     const next = [...rows, { cells: res.cells, key: res.key }];
@@ -202,6 +204,7 @@ export function CalcForm({ quest, spec }: { quest: ResolvedQuest; spec: Resolved
     const n = Number(value.trim());
     if (value.trim() === "" || Number.isNaN(n)) {
       setMsg("⚠ กรอกเป็นตัวเลข");
+      notify.warn("กรอกคำตอบเป็นตัวเลข");
       return;
     }
     if (Math.abs(n - spec.answer) <= spec.tolerance) {

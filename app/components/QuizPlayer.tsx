@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { alertDialog, notify } from "@/app/lib/notify";
 import { useRouter } from "next/navigation";
 import { saveQuizAttempt } from "@/app/lib/api";
 import { STAGES, StageId } from "@/app/lib/stages";
@@ -106,7 +107,26 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
       const s = next.filter((a) => a.correct).length;
       const ok = s >= quiz.pass;
       saveQuizAttempt(stage, level, s, quiz.total, ok, attempt + 1);
-      if (ok) markLevelCompleted(stage, level);
+      if (ok) {
+        markLevelCompleted(stage, level);
+        if (!passedBefore) {
+          const stageDone = LEVELS[stage].every(
+            (_, i) => i === level || isLevelCompleted(stage, i, getCompletedLevelKeys(), getCompletedStages())
+          );
+          const stageNext = STAGES.find((st) => (st.id as number) === stage + 1);
+          if (stageDone) {
+            void alertDialog({
+              title: `ผ่านหัวข้อ "${stageInfo.title}" แล้ว! 🏆`,
+              text: stageNext ? `ปลดล็อกหัวข้อถัดไปแล้ว: ${stageNext.title}` : "คุณผ่านครบทุกหัวข้อแล้ว",
+            });
+          } else {
+            void alertDialog({
+              title: "ผ่านแบบทดสอบ! 🎉",
+              text: `ได้ ${s}/${quiz.total} ข้อ ปลดล็อกด่านถัดไปแล้ว`,
+            });
+          }
+        }
+      }
     }
   };
 
@@ -119,10 +139,12 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
     if (answers.length > view) return;
     if (typed.trim() === "") {
       setMsg("⚠ พิมพ์คำตอบเป็นตัวเลขก่อน");
+      notify.warn("พิมพ์คำตอบเป็นตัวเลขก่อน");
       return;
     }
     if (parseNumeric(typed) === null) {
       setMsg("⚠ กรอกเป็นตัวเลข เช่น 12 หรือ 1.5");
+      notify.warn("กรอกเป็นตัวเลข เช่น 12 หรือ 1.5");
       return;
     }
     const ok = checkNumeric(typed, q);
