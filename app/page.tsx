@@ -2,6 +2,7 @@ import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { GameGuideButton } from "@/app/components/GameGuideButton";
 import { StartGameButton } from "@/app/components/StartGameButton";
+import { MotionLabLogo } from "@/app/components/MotionLabLogo";
 
 export default function HomePage() {
   return (
@@ -17,7 +18,9 @@ export default function HomePage() {
           <span>Interactive Physics Lab Game • มัธยมศึกษาตอนต้น</span>
         </div>
 
-        <div className="hero-logo-box">⚡</div>
+        <div className="hero-logo-box" style={{ background: "transparent", boxShadow: "0 12px 28px rgba(37, 99, 235, 0.28)" }}>
+          <MotionLabLogo size={84} />
+        </div>
 
         <h1 className="hero-title">
           MotionLab: ห้องทดลองแรงและการเคลื่อนที่

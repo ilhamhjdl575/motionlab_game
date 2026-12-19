@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { MotionLabLogo } from "@/app/components/MotionLabLogo";
 
 interface GameHeaderProps {
   title?: string;
@@ -19,10 +20,10 @@ export function GameHeader({
           <Link
             href="/"
             className="brand-icon"
-            style={{ textDecoration: "none" }}
+            style={{ textDecoration: "none", padding: "4px" }}
             title="กลับหน้าแรก"
           >
-            ⚡
+            <MotionLabLogo size={32} />
           </Link>
           <div>
             <div className="brand-title">{title}</div>
