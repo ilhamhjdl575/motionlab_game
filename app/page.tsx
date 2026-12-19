@@ -9,7 +9,7 @@ export default function HomePage() {
     <div className="game-shell">
       <GameHeader
         title="MotionLab Basic"
-        subtitle="เกมจำลองการทดลองฟิสิกส์: แรงและการเคลื่อนที่ (ม.ต้น)"
+        subtitle="เกมจำลองการทดลองฟิสิกส์: แรงในชีวิตประจำวัน (ม.ต้น)"
       />
 
       <main className="hero-main">
@@ -23,7 +23,7 @@ export default function HomePage() {
         </div>
 
         <h1 className="hero-title">
-          MotionLab: ห้องทดลองแรงและการเคลื่อนที่
+          MotionLab: ห้องทดลองแรงในชีวิตประจำวัน
         </h1>
 
         <p className="hero-subtitle">

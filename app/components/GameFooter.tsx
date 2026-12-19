@@ -10,7 +10,7 @@ export function GameFooter() {
       <MotionLabLogo size={18} />
       <span>
         MotionLab Basic • สื่อการเรียนรู้เชิงโต้ตอบรายวิชาวิทยาศาสตร์ (ฟิสิกส์
-        ม.ต้น) เรื่อง แรงและการเคลื่อนที่เบื้องต้น
+        ม.ต้น) เรื่อง แรงในชีวิตประจำวัน
       </span>
     </footer>
   );

@@ -4,7 +4,7 @@ import { ProgressSync } from "@/app/components/ProgressSync";
 import { ApiStatusBadge } from "@/app/components/ApiStatusBadge";
 
 export const metadata: Metadata = {
-  title: "MotionLab Basic — ห้องทดลองแรงและการเคลื่อนที่ (ม.ต้น)",
+  title: "MotionLab Basic — ห้องทดลองแรงในชีวิตประจำวัน (ม.ต้น)",
   description:
     "สื่อการเรียนรู้เชิงโต้ตอบ แรง แรงเสียดทาน ความดัน โมเมนต์ การเคลื่อนที่ และงาน",
 };
