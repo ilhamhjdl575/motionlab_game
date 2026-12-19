@@ -3,10 +3,10 @@
 import React, { useState, useSyncExternalStore } from "react";
 import { StageId } from "@/app/lib/stages";
 import {
-  CalcSpec,
   FORMAT_INFO,
-  Quest,
-  QuestLevel,
+  ResolvedCalc,
+  ResolvedLevel,
+  ResolvedQuest,
   canCompleteQuest,
   completeQuest,
   getDoneQuestIds,
@@ -33,7 +33,7 @@ export type SnapshotResult =
 export type SnapshotFn = (rows: LevelRow[], level: number) => SnapshotResult;
 
 /** หัวบอกรูปแบบของด่านย่อย + ขั้นตอน (ด่านแบบนำทาง) */
-export function LevelIntro({ level }: { level: QuestLevel }) {
+export function LevelIntro({ level }: { level: ResolvedLevel }) {
   const info = FORMAT_INFO[level.format];
   return (
     <li className="level-body">
@@ -63,7 +63,7 @@ export function TableBox({
   snapshot,
 }: {
   stage: StageId;
-  level: QuestLevel;
+  level: ResolvedLevel;
   levelIndex: number;
   done: string[];
   snapshot?: SnapshotFn;
@@ -184,7 +184,7 @@ export function TableBox({
 }
 
 /** ช่องตอบโจทย์คำนวณ แสดงใต้ภารกิจที่มี gate "calc" */
-export function CalcForm({ quest, spec }: { quest: Quest; spec: CalcSpec }) {
+export function CalcForm({ quest, spec }: { quest: ResolvedQuest; spec: ResolvedCalc }) {
   const state = useLevelState();
   const [value, setValue] = useState("");
   const [msg, setMsg] = useState("");

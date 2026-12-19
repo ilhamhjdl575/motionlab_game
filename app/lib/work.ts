@@ -7,14 +7,16 @@ import {
   canCompleteQuest,
   completeQuest,
   getDoneQuestIds,
+  getQuestParams,
 } from "@/app/lib/quests";
 import { setupCanvas, fillRoundRect, drawVectorArrow } from "./canvas";
 
-export type WorkMode = "push" | "lift" | "carry";
+export type WorkMode = "push" | "lift" | "carry" | "wall";
 export const MODES: Record<WorkMode, { label: string; icon: string }> = {
   push: { label: "ผลักไปตามพื้น", icon: "➡" },
   lift: { label: "ยกขึ้นตรง ๆ", icon: "⬆" },
   carry: { label: "ถือแล้วเดิน", icon: "🚶" },
+  wall: { label: "ดันกำแพง", icon: "🧱" },
 };
 export const MASSES = [2, 5, 10] as const;
 export const TARGETS = [1, 2, 4, 5] as const;
@@ -40,18 +42,21 @@ const wState = {
   sinceReset: 0,
 };
 
+let wallTime = 0;
+
 function effectiveForce(): number {
   return wState.mode === "lift" ? wState.mass * G : wState.force;
 }
 
 function currentWork(): number {
-  return wState.mode === "carry" ? 0 : effectiveForce() * wState.s;
+  return wState.mode === "carry" || wState.mode === "wall" ? 0 : effectiveForce() * wState.s;
 }
 
 function clearRun(): void {
   wState.running = false;
   wState.s = 0;
   wState.finished = false;
+  wallTime = 0;
 }
 
 function setActive(prefix: string, keys: string[], active: string): void {
@@ -112,8 +117,18 @@ export type SnapshotResult =
   | { ok: false; message: string };
 
 /** บันทึกผลลงตาราง (ผลักจนถึงเป้าหมายแล้ว): แรง, ระยะทาง, งาน */
-export function snapshotWork(rows: LevelRow[]): SnapshotResult {
+export function snapshotWork(rows: LevelRow[], level = 3): SnapshotResult {
   const run = wState.lastRun;
+  // ด่านย่อย 5 (index 4): ความสูงกับงาน — ยก มวลเท่ากันทุกแถว เปลี่ยนความสูง
+  if (level === 4) {
+    if (!run || run.mode !== "lift" || !wState.finished) {
+      return { ok: false, message: "ยกกล่องจนถึงเป้าหมาย (กดเริ่ม) ก่อน แล้วจึงบันทึกผล" };
+    }
+    if (rows.length > 0 && Number(rows[0].cells[0]) !== run.mass) {
+      return { ok: false, message: "ใช้มวลเท่ากับแถวแรก (" + rows[0].cells[0] + " kg)" };
+    }
+    return { ok: true, cells: [String(run.mass), String(run.s), String(run.work)], key: String(run.s) };
+  }
   if (!run || run.mode !== "push" || !wState.finished) {
     return { ok: false, message: "ผลักกล่องจนถึงเป้าหมาย (กดเริ่ม) ก่อน แล้วจึงบันทึกผล" };
   }
@@ -128,25 +143,34 @@ function award(id: string): void {
 }
 
 function onFinish(run: Run): void {
-  const fast = wState.sinceReset <= 30; // ด่านย่อย 5 จับเวลา
+  const fast = wState.sinceReset <= 30; // ด่านย่อยท้าทายจับเวลา
 
   // ด่านย่อย 1: นำทาง
   if (run.mode === "push") award("wk-run");
   if (run.mode === "push" && run.work >= 100) award("wk-w100");
 
-  // ด่านย่อย 2: สำรวจอิสระ
-  if (run.mode === "carry" && run.s >= 2) award("wk-carry");
+  // ด่านย่อย 2: งานจากการยก
   if (run.mode === "lift" && run.s >= 1) award("wk-lift");
+  const lh = getQuestParams("wk-lift-h");
+  if (run.mode === "lift" && run.mass === lh.m && run.s === lh.h) award("wk-lift-h");
 
-  // ด่านย่อย 4: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
-  if (run.mode === "push" && run.force === 30 && run.s === 4) award("wk-c1");
-  if (run.mode === "lift" && run.mass === 5 && run.s === 2) award("wk-c2");
+  // ด่านย่อย 3: แรงที่ไม่ทำงาน
+  if (run.mode === "carry" && run.s >= 2) award("wk-carry");
+  if (run.mode === "wall" && run.force === getQuestParams("wk-wall").F) award("wk-wall");
 
-  // ด่านย่อย 5: ปริศนา ภายใน 30 วินาทีหลังกดรีเซ็ต
+  // ด่านย่อย 6: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
+  const c1 = getQuestParams("wk-c1");
+  if (run.mode === "push" && run.force === c1.F && run.s === c1.s) award("wk-c1");
+  const c2 = getQuestParams("wk-c2");
+  if (run.mode === "lift" && run.mass === c2.m && run.s === c2.h) award("wk-c2");
+
+  // ด่านย่อย 7: ปริศนา ภายใน 30 วินาทีหลังกดรีเซ็ต
   if (fast) {
-    if (run.mode === "push" && run.force <= 40 && run.work === 200) award("wk-p1");
-    if (run.mode === "carry" && run.force === 100 && run.s === 5) award("wk-p2");
-    if (run.mode === "lift" && run.mass === 10 && run.work === 200) award("wk-p3");
+    const p1 = getQuestParams("wk-p1");
+    if (run.mode === "push" && run.force <= p1.max && run.work === p1.W) award("wk-p1");
+    const p2 = getQuestParams("wk-p2");
+    if (run.mode === "carry" && run.force === p2.F && run.s === p2.s) award("wk-p2");
+    if (run.mode === "lift" && run.work === getQuestParams("wk-p3").W) award("wk-p3");
   }
 }
 
@@ -158,7 +182,17 @@ function setHtml(id: string, html: string): void {
 export function stepWork(dt: number): void {
   wState.sinceReset += dt;
 
-  if (wState.running) {
+  if (wState.running && wState.mode === "wall") {
+    // ดันกำแพง: ออกแรงแต่กล่องไม่ขยับ (s = 0) ครบ 2 วินาทีถือว่าเสร็จ
+    wallTime += dt;
+    if (wallTime >= 2) {
+      wState.running = false;
+      wState.finished = true;
+      const run: Run = { mode: "wall", force: wState.force, mass: wState.mass, s: 0, work: 0 };
+      wState.lastRun = run;
+      onFinish(run);
+    }
+  } else if (wState.running) {
     const speed = wState.mode === "lift" ? 1 : 2;
     wState.s = Math.min(wState.target, wState.s + speed * dt);
     if (wState.s >= wState.target) {
@@ -184,7 +218,14 @@ export function stepWork(dt: number): void {
   const st = document.getElementById("wk-status-text");
   const info = document.getElementById("wk-info-text");
   if (st) {
-    if (wState.mode === "carry") {
+    if (wState.mode === "wall") {
+      st.textContent = wState.finished
+        ? "🧱 ออกแรง " + wState.force + " N แต่กำแพงไม่ขยับ (s = 0) → W = F × 0 = 0 J"
+        : wState.running
+        ? "▶ กำลังดันกำแพง... กำแพงไม่เคลื่อนที่"
+        : "⏸ ตั้งแรงแล้วกด \"เริ่ม\" เพื่อดันกำแพง";
+      st.style.color = "#b45309";
+    } else if (wState.mode === "carry") {
       st.textContent = "🚶 แรงยกพุ่งขึ้น แต่กล่องเคลื่อนที่ไปด้านข้าง (ตั้งฉากกัน) → งานเป็น 0";
       st.style.color = "#6d28d9";
     } else if (wState.finished) {
@@ -204,6 +245,8 @@ export function stepWork(dt: number): void {
         ? "ยกกล่อง " + wState.mass + " kg ต้องออกแรง F = mg = " + f + " N ไปตามแนวที่กล่องเคลื่อนที่ (ขึ้น)"
         : wState.mode === "push"
         ? "ผลักด้วยแรง " + f + " N ในแนวเดียวกับการเคลื่อนที่ (ไปข้างหน้า)"
+        : wState.mode === "wall"
+        ? "ดันกำแพงด้วยแรง " + f + " N แต่กำแพงไม่ขยับ จึงไม่มีการกระจัดในทิศของแรง"
         : "ถือกล่องด้วยแรง " + f + " N ในแนวดิ่ง ขณะเดินในแนวราบ";
   }
   const timer = document.getElementById("wk-timer");
@@ -289,6 +332,17 @@ export function renderWorkCanvas(): void {
   ctx.fillStyle = "#16a34a";
   ctx.fillText("เป้าหมาย " + wState.target + " m", tx + size, groundY - 96);
 
+  if (wState.mode === "wall") {
+    const wx = width - 90;
+    ctx.fillStyle = "#9a3412";
+    ctx.fillRect(wx, groundY - 150, 40, 150);
+    ctx.fillStyle = "#fed7aa";
+    ctx.fillText("🧱 กำแพง", wx + 20, groundY - 158);
+    const bx = wx - size - 8;
+    drawBox(bx, groundY - size, "คน");
+    drawVectorArrow(ctx, bx - arrow - 6, groundY - size / 2, bx - 6, groundY - size / 2, "#2563eb", 4, "F = " + f + " N", -26);
+    return;
+  }
   if (wState.mode === "push") {
     drawBox(x, groundY - size, "กล่อง");
     drawVectorArrow(ctx, x - arrow - 6, groundY - size / 2, x - 6, groundY - size / 2, "#2563eb", 4, "F = " + f + " N", -26);

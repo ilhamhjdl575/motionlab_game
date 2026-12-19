@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useSyncExternalStore } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { StageId } from "@/app/lib/stages";
 import {
@@ -12,10 +12,12 @@ import {
 import {
   LEVELS,
   QUESTS,
+  resolveLevel,
   QUESTS_SYNCED_EVENT,
   QUESTS_UPDATED_EVENT,
   getDoneQuestIds,
 } from "@/app/lib/quests";
+import { useVariantKey } from "@/app/lib/useVariantKey";
 
 const EMPTY: string[] = [];
 
@@ -55,13 +57,17 @@ export function QuestPanel({
   onResetNow?: () => void;
 }) {
   const done = useDoneQuests();
-  const level = LEVELS[stage][levelIndex];
+  const variantKey = useVariantKey();
+  // ตัวเลขของภารกิจสุ่มต่อผู้เล่น: แสดงหลังรู้ตัวผู้เล่นแล้ว (กัน hydration ไม่ตรงกัน)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const level = useMemo(() => resolveLevel(stage, levelIndex), [stage, levelIndex, variantKey]);
   const quests = level.quests;
   const count = quests.filter((q) => done.includes(q.id)).length;
   const allDone = quests.length > 0 && count === quests.length;
   // มือถือ/แท็บเล็ต: แผงถูกตรึงไว้ล่างจอ ค่าเริ่มต้นย่อไว้ ไม่บังแล็บ
   const [open, setOpen] = useState(false);
   const nextQuest = quests.find((q) => !done.includes(q.id));
+  if (!variantKey) return null;
 
   return (
     <aside
@@ -178,7 +184,7 @@ export function QuestPanel({
         )}
         {quests.map((q, idx) => {
           const ok = done.includes(q.id);
-          const isActive = activeQuest === QUESTS[stage].indexOf(q) + 1 && !ok;
+          const isActive = activeQuest === QUESTS[stage].findIndex((x) => x.id === q.id) + 1 && !ok;
           return (
             <li
               key={q.id}

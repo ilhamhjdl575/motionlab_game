@@ -7,6 +7,7 @@ import {
   canCompleteQuest,
   completeQuest,
   getDoneQuestIds,
+  getQuestParams,
 } from "@/app/lib/quests";
 import { setupCanvas, fillRoundRect } from "./canvas";
 
@@ -69,6 +70,7 @@ export function resetMomentsAll(): void {
   mState.angle = 0;
   mState.sinceReset = 0;
   mState.tiltTime = mState.balanceTime = mState.armTime = mState.lightTime = mState.calcTime = 0;
+  cwTime = ccwTime = 0;
   syncControls();
 }
 
@@ -97,6 +99,9 @@ export function snapshotMoments(rows: LevelRow[]): SnapshotResult {
   };
 }
 
+let cwTime = 0;
+let ccwTime = 0;
+
 function award(id: string): void {
   if (canCompleteQuest(4, id, getDoneQuestIds())) completeQuest(id);
 }
@@ -117,22 +122,39 @@ function trackQuests(dt: number): void {
   mState.balanceTime = hold(mState.balanceTime, balanced, dt);
   if (mState.balanceTime >= 1.5) award("mo-balance");
 
-  // ด่านย่อย 2: สำรวจอิสระ
+  // ด่านย่อย 2: ทิศการหมุน (ฝั่งขวาต่ำลง = ตามเข็ม, ฝั่งซ้ายต่ำลง = ทวนเข็ม)
+  const cwc = getQuestParams("mo-cw").c;
+  cwTime = hold(cwTime, mr > ml && (cwc === 0 ? fr < fl : dr < dl), dt);
+  if (cwTime >= 1) award("mo-cw");
+  const ccwc = getQuestParams("mo-ccw").c;
+  ccwTime = hold(ccwTime, ml > mr && (ccwc === 0 ? fl < fr : dl < dr), dt);
+  if (ccwTime >= 1) award("mo-ccw");
+
+  // ด่านย่อย 3: สำรวจอิสระ
   mState.armTime = hold(mState.armTime, fl === fr && dl > dr, dt);
   if (mState.armTime >= 1) award("mo-arm");
   mState.lightTime = hold(mState.lightTime, balanced && fl < fr, dt);
   if (mState.lightTime >= 1) award("mo-light");
 
-  // ด่านย่อย 4: คำนวณ (ต้องตอบโจทย์ถูกก่อน) และ ด่านย่อย 5: ปริศนา ใช้การทรงตัวต่อเนื่อง 1.5 วินาที
-  const calc1 = balanced && fl === 40 && dl === 30 && fr === 30 && dr === 40;
-  const calc2 = balanced && fl === 20 && dl === 50 && fr === 40 && dr === 25;
+  // ด่านย่อย 4: การผ่อนแรงด้วยคาน
+  const ll = getQuestParams("mo-lever-light");
+  if (mState.balanceTime >= 1 && fr === ll.fr && dr === ll.dr && fl <= ll.max) award("mo-lever-light");
+  const ln = getQuestParams("mo-lever-near");
+  if (mState.balanceTime >= 1 && dl === ln.dl && fr === ln.fr && dr === ln.dr) award("mo-lever-near");
+
+  // ด่านย่อย 6: คำนวณ (ต้องตอบโจทย์ถูกก่อน) และ ด่านย่อย 7: ปริศนา ใช้การทรงตัวต่อเนื่อง 1.5 วินาที
+  const c1 = getQuestParams("mo-calc1");
+  const calc1 = balanced && fl === c1.fl && fr === c1.fr && dr === c1.dr;
+  const c2 = getQuestParams("mo-calc2");
+  const calc2 = balanced && fl === c2.fl && dl === c2.dl && dr === c2.dr;
   if (calc1 && mState.balanceTime >= 1.5) award("mo-calc1");
   if (calc2 && mState.balanceTime >= 1.5) award("mo-calc2");
 
   if (balanced && mState.balanceTime >= 1 && mState.sinceReset <= 30) {
-    if (fl + fr === 90) award("mo-p90");
-    if (fl + fr === 60 && dl !== dr && (dl === 50 || dr === 50)) award("mo-p60");
-    if (ml === 1500) award("mo-m15");
+    if (fl + fr === getQuestParams("mo-p90").S) award("mo-p90");
+    const p60 = getQuestParams("mo-p60");
+    if (fl + fr === p60.S && dl !== dr && (dl === p60.D || dr === p60.D)) award("mo-p60");
+    if (ml === getQuestParams("mo-m15").M) award("mo-m15");
   }
 }
 

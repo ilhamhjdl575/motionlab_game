@@ -6,6 +6,9 @@ import {
   canCompleteQuest,
   completeQuest,
   getDoneQuestIds,
+  getQuestParams,
+  minStartForce,
+  SURFACE_KEYS,
 } from "@/app/lib/quests";
 import type { LevelRow } from "@/app/lib/levelStore";
 import { setupCanvas, fillRoundRect, drawVectorArrow } from "./canvas";
@@ -183,20 +186,29 @@ function trackQuests(dt: number, moving: boolean, started: boolean): void {
     constTime += dt;
     if (constTime >= 2) {
       award("fr-const-any");
-      if (mass === 10 && surface === "wood") award("fr-const-wood");
-      if (mass === 20 && surface === "sand") award("fr-const-sand");
+      const cw = getQuestParams("fr-const-wood");
+      if (mass === cw.m && surface === SURFACE_KEYS[cw.s]) award("fr-const-wood");
+      const cs = getQuestParams("fr-const-sand");
+      if (mass === cs.m && surface === SURFACE_KEYS[cs.s]) award("fr-const-sand");
     }
   } else {
     constTime = 0;
   }
 
   // ด่านย่อย 8: ปริศนาจับเวลา (นับจากกดรีเซ็ต)
-  if (started && mass === 20 && sinceReset <= 25) {
-    if (surface === "sand" && force === 165) award("fr-min-sand");
-    if (surface === "ice" && force === 25) award("fr-min-ice");
+  if (started && sinceReset <= 25) {
+    const ms = getQuestParams("fr-min-sand");
+    if (mass === ms.m && surface === SURFACE_KEYS[ms.s] && force === minStartForce(ms.m, ms.s)) {
+      award("fr-min-sand");
+    }
+    const mi = getQuestParams("fr-min-ice");
+    if (mass === mi.m && surface === SURFACE_KEYS[mi.s] && force === minStartForce(mi.m, mi.s)) {
+      award("fr-min-ice");
+    }
   }
-  if (moving && vel >= 0.3 && mass === 10 && surface === "wood" &&
-      force === 60 && Math.abs(acc - 2) < 0.01 && sinceReset <= 30) {
+  const a2 = getQuestParams("fr-acc2");
+  if (moving && vel >= 0.3 && mass === a2.m && surface === SURFACE_KEYS[a2.s] &&
+      Math.abs(acc - a2.a) < 0.01 && sinceReset <= 30) {
     award("fr-acc2");
   }
 }

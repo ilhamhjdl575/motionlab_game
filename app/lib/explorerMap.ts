@@ -10,17 +10,17 @@ import {
   firstUnfinishedInLevel,
   getActiveLevel,
   getDoneQuestIds,
+  getQuestParams,
 } from "@/app/lib/quests";
+import { getMapLayout, MAP_COLS, MAP_ROWS } from "@/app/lib/mapLayouts";
+import { getVariantKey } from "@/app/lib/variant";
 import {
   setupCanvas,
   fillRoundRect,
   drawVectorArrow,
 } from "./canvas";
 
-interface GridPoint {
-  x: number;
-  y: number;
-}
+import type { GridPoint } from "@/app/lib/mapLayouts";
 
 interface StepAnim {
   from: GridPoint;
@@ -34,14 +34,11 @@ interface MoveDelta {
 }
 
 const mapState = {
-  cols: 8,
-  rows: 6,
-  start: { x: 1, y: 4 },
-  goal: { x: 6, y: 1 },
-  obstacles: [
-    { x: 3, y: 3, icon: "🌲" },
-    { x: 4, y: 2, icon: "🌊" },
-  ],
+  cols: MAP_COLS,
+  rows: MAP_ROWS,
+  start: { x: 1, y: 4 } as GridPoint,
+  goal: { x: 6, y: 1 } as GridPoint,
+  obstacles: [] as (GridPoint & { icon: string })[],
   path: [{ x: 1, y: 4 }] as GridPoint[],
   mission: 1,
   elapsedTime: 0,
@@ -158,7 +155,19 @@ export function undoExplorerStep(): void {
   renderMapCanvas();
 }
 
+/** ใช้แผนที่ของผู้เล่นปัจจุบัน (สุ่มจาก 4 แบบตาม seed) */
+let layoutKey = "";
+
+function applyLayout(): void {
+  layoutKey = getVariantKey();
+  const l = getMapLayout();
+  mapState.start = { ...l.start };
+  mapState.goal = { ...l.goal };
+  mapState.obstacles = l.obstacles.map((o) => ({ ...o }));
+}
+
 export function resetExplorer(): void {
+  applyLayout();
   lastGoalPathLen = -1;
   mapState.path = [{ x: mapState.start.x, y: mapState.start.y }];
   mapState.elapsedTime = 0;
@@ -193,10 +202,10 @@ function setMission(mission: number): void {
 /** ภารกิจปัจจุบัน = ข้อแรกที่ยังไม่เสร็จในด่านย่อยที่กำลังเล่น (ถ้าครบแล้วกลับไปข้อแรกของด่านย่อย) */
 function syncMissionWithProgress(): void {
   const lv = getActiveLevel();
-  if (!lv || lv.stage !== 5) return;
+  if (!lv || lv.stage !== 2) return;
   const next =
-    firstUnfinishedInLevel(5, lv.index, getDoneQuestIds()) ??
-    firstQuestOfLevel(5, lv.index);
+    firstUnfinishedInLevel(2, lv.index, getDoneQuestIds()) ??
+    firstQuestOfLevel(2, lv.index);
   setMission(next);
 }
 
@@ -214,6 +223,13 @@ export function syncMapMission(): void {
 
 export function stepExplorerMap(dt: number): void {
   let needsRender = false;
+
+  // ผู้เล่น/รอบเปลี่ยนหลังเปิดหน้า (เช่นเพิ่งรู้ playerId) → ใช้แผนที่ของผู้เล่นนั้นและเริ่มใหม่
+  const key = getVariantKey();
+  if (key && key !== layoutKey) {
+    resetExplorer();
+    syncMissionWithProgress();
+  }
 
   if (mapState.isTimerRunning) {
     mapState.elapsedTime += dt;
@@ -281,7 +297,7 @@ function checkMissionStatus(): void {
   const dispMag = Math.hypot(dx, dy);
 
   const atGoal = curr.x === mapState.goal.x && curr.y === mapState.goal.y;
-  const questId = QUESTS[5][mapState.mission - 1]?.id;
+  const questId = QUESTS[2][mapState.mission - 1]?.id;
   // บันทึกความเร็วเดินครั้งเดียวต่อการเดินไปถึงโรงเรียนหนึ่งรอบ (ไม่ใช่ตอนยืนอยู่เฉย ๆ)
   if (atGoal && lastGoalPathLen !== mapState.path.length) {
     lastGoalPathLen = mapState.path.length;
@@ -297,13 +313,13 @@ function checkMissionStatus(): void {
       passed = distance === 40 && dispMag === 40;
       break;
     case "map-m2":
-      passed = distance >= 80 && dispMag === 0;
+      passed = distance >= getQuestParams("map-m2").D && dispMag === 0;
       break;
     case "map-east30":
-      passed = dx === 30 && dy === 0;
+      passed = dx === getQuestParams("map-east30").n * 10 && dy === 0;
       break;
     case "map-north20":
-      passed = dx === 0 && dy === -20;
+      passed = dx === 0 && dy === -getQuestParams("map-north20").n * 10;
       break;
     case "map-fast":
       passed = atGoal && mapState.walkSpeed >= 20;
@@ -311,26 +327,36 @@ function checkMissionStatus(): void {
     case "map-slow":
       passed = atGoal && mapState.walkSpeed <= 5;
       break;
-    case "map-v-east":
-      passed = dx === 50 && dy === 0;
+    case "map-v-east": {
+      const p = getQuestParams("map-v-east");
+      passed = p.dir === 0 ? dx === p.n * 10 && dy === 0 : dx === 0 && dy === -p.n * 10;
       break;
+    }
     case "map-v-zero":
-      passed = distance >= 40 && dispMag === 0;
+      passed = distance >= getQuestParams("map-v-zero").D && dispMag === 0;
       break;
-    case "map-d60":
-      passed = distance === 60 && dispMag === 20;
+    case "map-d60": {
+      const p = getQuestParams("map-d60");
+      passed = distance === p.s * 10 && dispMag === p.d * 10;
       break;
-    case "map-far":
-      passed = atGoal && distance >= 100;
+    }
+    case "map-far": {
+      const p = getQuestParams("map-far");
+      passed = atGoal && distance === p.short + p.e * 10 && mapState.walkSpeed === p.v;
       break;
-    case "map-spd":
-      passed = atGoal && speedsAtGoal.size >= 2;
+    }
+    case "map-spd": {
+      const p = getQuestParams("map-spd");
+      passed = atGoal && speedsAtGoal.has(p.v1) && speedsAtGoal.has(p.v2);
       break;
-    case "map-loop100":
-      passed = distance >= 100 && distance <= 120 && dispMag === 0;
+    }
+    case "map-loop100": {
+      const R = getQuestParams("map-loop100").R;
+      passed = distance >= R && distance <= R + 20 && dispMag === 0;
       break;
+    }
     case "map-short":
-      passed = atGoal && distance === 80;
+      passed = atGoal && distance === getMapLayout().shortest;
       break;
   }
 
@@ -416,6 +442,8 @@ export function updateMapUI(): void {
 
   const curr = mapState.path[mapState.path.length - 1];
   setText("map-curr-coord", "(" + curr.x + ", " + curr.y + ")");
+  setText("map-home-coord", "(" + mapState.start.x + ", " + mapState.start.y + ")");
+  setText("map-school-coord", "(" + mapState.goal.x + ", " + mapState.goal.y + ")");
 
   setText(
     "map-speed-formula",
@@ -642,6 +670,10 @@ export function renderMapCanvas(): void {
 export function initExplorerMap(): () => void {
   const canvas = document.getElementById("mapCanvas");
   if (!canvas) return () => {};
+  applyLayout();
+  if (mapState.path.length <= 1 && !mapState.anim) {
+    mapState.path = [{ x: mapState.start.x, y: mapState.start.y }];
+  }
   syncMissionWithProgress();
 
   const handleClick = (e: MouseEvent) => {

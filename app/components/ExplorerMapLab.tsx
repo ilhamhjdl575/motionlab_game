@@ -399,7 +399,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
             }}
           >
             <span>
-              🏠 บ้าน: <strong>(1, 4)</strong>
+              🏠 บ้าน: <strong id="map-home-coord">(1, 4)</strong>
             </span>
             <span>
               🚶 ปัจจุบัน:{" "}
@@ -409,7 +409,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
             </span>
             <span>
               🏫 โรงเรียน:{" "}
-              <strong style={{ color: "#6ee7b7" }}>(6, 1)</strong>
+              <strong id="map-school-coord" style={{ color: "#6ee7b7" }}>(6, 1)</strong>
             </span>
           </div>
         </div>

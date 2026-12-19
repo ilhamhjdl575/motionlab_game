@@ -7,6 +7,10 @@ import {
   canCompleteQuest,
   completeQuest,
   getDoneQuestIds,
+  getQuestParams,
+  LIQUID_KEYS,
+  LIQ_RHO,
+  MATERIAL_KEYS,
 } from "@/app/lib/quests";
 import { setupCanvas, drawVectorArrow } from "./canvas";
 
@@ -190,28 +194,37 @@ function trackQuests(dt: number): void {
   if (probeCm >= 30 && bState.probeTime >= 1.5) award("bu-deep");
 
   // ด่านย่อย 2: แรงพยุง (จมทั้งก้อน อ่านค่า B)
-  if (sunk && liquid === "water" && volume === 300) award("bu-b-vol");
-  if (sunk && liquid === "oil" && volume === 300) award("bu-b-oil");
+  const bv = getQuestParams("bu-b-vol");
+  if (sunk && liquid === LIQUID_KEYS[bv.l] && volume === bv.v) award("bu-b-vol");
+  const bo = getQuestParams("bu-b-oil");
+  if (sunk && liquid === "oil" && volume === bo.v) award("bu-b-oil");
 
   // ด่านย่อย 3: การลอย
   if (floating) award("bu-float");
-  if (floating && material === "ice" && liquid === "water") award("bu-float-ice");
+  const fi = getQuestParams("bu-float-ice");
+  if (floating && material === MATERIAL_KEYS[fi.m] && liquid === LIQUID_KEYS[fi.l]) award("bu-float-ice");
 
   // ด่านย่อย 4: การจม
   if (sunk) award("bu-sink");
-  if (sunk && material === "ice" && liquid === "oil") award("bu-ice-oil");
+  const io = getQuestParams("bu-ice-oil");
+  if (sunk && material === MATERIAL_KEYS[io.m] && liquid === LIQUID_KEYS[io.l]) award("bu-ice-oil");
 
   // ด่านย่อย 7: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
-  if (liquid === "water" && probeCm === 20 && bState.probeTime >= 1.5) award("bu-p20");
-  if (sunk && material === "alu" && liquid === "water" && volume === 200) award("bu-b2");
+  const p20 = getQuestParams("bu-p20");
+  if (liquid === LIQUID_KEYS[p20.l] && probeCm === p20.h && bState.probeTime >= 1.5) award("bu-p20");
+  const b2 = getQuestParams("bu-b2");
+  if (sunk && material === "alu" && liquid === LIQUID_KEYS[b2.l] && volume === b2.v) award("bu-b2");
 
   // ด่านย่อย 8: ปริศนา ภายใน 40 วินาทีหลังกดรีเซ็ต
   if (bState.sinceReset <= 40) {
     if (suspended && material === "plastic" && liquid === "salt") award("bu-neutral");
-    if (floating && material === "wood" && liquid === "oil" && Math.abs(f.frac - 0.75) < 0.02) {
+    if (floating && Math.abs(f.frac - getQuestParams("bu-wood-oil").f / 100) < 0.02) {
       award("bu-wood-oil");
     }
-    if (sunk && material === "alu" && liquid === "salt" && volume === 200) award("bu-b24");
+    const b24 = getQuestParams("bu-b24");
+    const liqIdx = LIQUID_KEYS.indexOf(liquid as (typeof LIQUID_KEYS)[number]);
+    if (sunk && material === "alu" && liqIdx >= 0 &&
+        Math.abs(LIQ_RHO[liqIdx] * volume * 0.01 - b24.B) < 1e-6) award("bu-b24");
   }
 }
 

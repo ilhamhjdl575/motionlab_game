@@ -4,6 +4,7 @@
 import {
   canCompleteQuest,
   completeQuest,
+  getQuestParams,
   getDoneQuestIds,
 } from "@/app/lib/quests";
 import type { LevelRow } from "@/app/lib/levelStore";
@@ -355,11 +356,12 @@ function trackQuests(netF: number, acc: number, dt: number): void {
   // ด่านย่อย 2: แรงทิศเดียวกัน (อีกฝั่งไม่มีแรง)
   if (L === 0 && chips("right") >= 2 && R >= 40 && vel >= 0.3) award("nf-same-dir");
   if (R === 0 && chips("left") >= 2 && L >= 40 && vel <= -0.3) award("nf-same-dir");
-  if (L === 0 && R >= 70 && vel >= 0.5) award("nf-same-big");
-  if (R === 0 && L >= 70 && vel <= -0.5) award("nf-same-big");
+  const T = getQuestParams("nf-same-big").T ?? 70;
+  if (L === 0 && R >= T && vel >= 0.5) award("nf-same-big");
+  if (R === 0 && L >= T && vel <= -0.5) award("nf-same-big");
 
   // ด่านย่อย 3: แรงทิศตรงข้าม
-  if (L > 0 && R > 0 && Math.abs(netF) === 10 && netF * vel > 0 && Math.abs(vel) >= 0.3) {
+  if (L > 0 && R > 0 && Math.abs(netF) === (getQuestParams("nf-sub").D ?? 10) && netF * vel > 0 && Math.abs(vel) >= 0.3) {
     award("nf-sub");
   }
   if (netF > 0 && vel >= 0.3) award("nf-right");
@@ -374,15 +376,19 @@ function trackQuests(netF: number, acc: number, dt: number): void {
   }
 
   // ด่านย่อย 7: คำนวณ a = ΣF / m (ต้องตอบโจทย์คำนวณถูกก่อน — ตรวจใน canCompleteQuest)
-  if (mass === 10 && Math.abs(acc - 2) < 1e-9) award("nf-acc2");
-  if (mass === 20 && Math.abs(acc - 1.5) < 1e-9) award("nf-acc15");
+  const a2 = getQuestParams("nf-acc2");
+  if (mass === a2.m && Math.abs(acc - a2.a) < 1e-9) award("nf-acc2");
+  const a15 = getQuestParams("nf-acc15");
+  if (mass === a15.m && Math.abs(netF - a15.F) < 1e-9) award("nf-acc15");
 
   // ด่านย่อย 8: ปริศนาจำกัดเงื่อนไข
   if (netF === 0 && totalChips() === 5 && !sameComposition()) award("nf-multi");
-  if (mass === 20 && Math.abs(acc + 2) < 1e-9 && totalChips() <= 3) {
+  const la = getQuestParams("nf-left-acc2");
+  if (mass === la.m && Math.abs(acc + la.a) < 1e-9 && totalChips() <= 3) {
     award("nf-left-acc2");
   }
-  if (mass === 5 && Math.abs(acc - 6) < 1e-9 && totalChips() <= 3) {
+  const ra = getQuestParams("nf-acc6");
+  if (mass === ra.m && Math.abs(acc - ra.a) < 1e-9 && totalChips() <= 3) {
     award("nf-acc6");
   }
 }
