@@ -2064,3 +2064,13 @@ canvas {
 .quiz-summary.pass { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
 .quiz-summary.fail { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
 .quiz-score { font-size: 2.2rem; font-weight: 800; }
+
+/* แจ้งเตือน (react-toastify / sweetalert2) ใช้ฟอนต์เดียวกับแอป */
+.Toastify__toast,
+.swal2-popup {
+  font-family: inherit;
+}
+.Toastify__toast {
+  font-size: 0.88rem;
+  font-weight: 600;
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ProgressSync } from "@/app/components/ProgressSync";
+import { Notifier } from "@/app/components/Notifier";
 import { ApiStatusBadge } from "@/app/components/ApiStatusBadge";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ export default function RootLayout({
         <ProgressSync />
         {children}
         <ApiStatusBadge />
+        <Notifier />
       </body>
     </html>
   );
