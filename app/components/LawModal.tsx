@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { BookOpen, Library, X } from "lucide-react";
 import Link from "next/link";
 import { closeLawModal, closeModalOnBackdrop } from "@/app/lib/modal";
 import { STAGES, type StageId } from "@/app/lib/stages";
@@ -35,7 +36,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
         <div className="modal-header">
           <div>
             <h2 style={{ fontSize: "1.15rem", fontWeight: 700 }}>
-              📖 สิ่งที่ต้องรู้ในแต่ละหัวข้อและด่านย่อย
+              <BookOpen className="ic" /> สิ่งที่ต้องรู้ในแต่ละหัวข้อและด่านย่อย
             </h2>
             <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
               สรุปหลักการ สูตรสำคัญ และแนวคิดของแต่ละด่าน (ม.ต้น)
@@ -46,7 +47,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
             onClick={closeLawModal}
             aria-label="ปิด"
           >
-            ✕
+            <X className="ic" />
           </button>
         </div>
 
@@ -273,7 +274,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                         whiteSpace: "nowrap",
                       }}
                     >
-                      {fmt.icon} {fmt.label} • {lv.difficulty}
+                      <fmt.icon className="ic" /> {fmt.label} • {lv.difficulty}
                     </span>
                   </div>
 
@@ -328,7 +329,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
               style={{ textDecoration: "none", fontSize: "0.84rem" }}
               onClick={closeLawModal}
             >
-              📚 เปิด Guideline Book ฉบับเต็ม
+              <Library className="ic" /> เปิด Guideline Book ฉบับเต็ม
             </Link>
             <button className="btn btn-slate" onClick={closeLawModal}>
               เข้าใจแล้ว กลับสู่ห้องทดลอง

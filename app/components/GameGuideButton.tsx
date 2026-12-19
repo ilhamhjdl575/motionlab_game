@@ -1,20 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
+import { BookOpen, Brain, FlaskConical, Target, X } from "lucide-react";
 
 const GUIDE_STEPS = [
   {
-    icon: "🎯",
+    icon: Target,
     title: "1. เลือกหัวข้อและด่านตามลำดับ",
     desc: "กดปุ่ม \"เริ่มเกม\" เพื่อเข้าสู่หน้าเลือกหัวข้อบทเรียน โดยระบบจะเปิดให้เล่นทีละด่านจากง่ายไปยาก",
   },
   {
-    icon: "🧪",
+    icon: FlaskConical,
     title: "2. ทดลองและทำภารกิจ (Quest)",
     desc: "ปรับค่าตัวแปรในห้องทดลองจำลอง (แรง มวล ทิศทาง หรือการเคลื่อนที่) เพื่อพิชิตภารกิจในกระดาน Quest ให้ครบ",
   },
   {
-    icon: "🧠",
+    icon: Brain,
     title: "3. ตอบคำถาม Quick-Check เพื่อปลดล็อก",
     desc: "เมื่อทำภารกิจครบแล้ว กดไปทำแบบทดสอบท้ายด่านและตอบให้ถูกต้องเพื่อปลดล็อกด่านถัดไป",
   },
@@ -30,7 +31,7 @@ export function GameGuideButton() {
         className="btn-guide-game"
         onClick={() => setOpen(true)}
       >
-        <span>📖</span>
+        <span><BookOpen className="ic" /></span>
         <span>แนะนำเกม</span>
       </button>
 
@@ -45,7 +46,7 @@ export function GameGuideButton() {
             <div className="modal-header">
               <div>
                 <h2 style={{ fontSize: "1.15rem", fontWeight: 700 }}>
-                  📖 แนะนำเกม MotionLab Basic
+                  <BookOpen className="ic" /> แนะนำเกม MotionLab Basic
                 </h2>
                 <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
                   วิธีเล่นและกติกาการผ่านด่านในห้องทดลองฟิสิกส์
@@ -57,7 +58,7 @@ export function GameGuideButton() {
                 onClick={() => setOpen(false)}
                 aria-label="ปิด"
               >
-                ✕
+                <X className="ic" />
               </button>
             </div>
 
@@ -76,7 +77,7 @@ export function GameGuideButton() {
                   }}
                 >
                   <span style={{ fontSize: "1.5rem", lineHeight: 1.2 }}>
-                    {step.icon}
+                    <step.icon className="ic" />
                   </span>
                   <div>
                     <div

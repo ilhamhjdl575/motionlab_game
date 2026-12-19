@@ -223,19 +223,19 @@ export function stepWork(dt: number): void {
         ? "🧱 ออกแรง " + wState.force + " N แต่กำแพงไม่ขยับ (s = 0) → W = F × 0 = 0 J"
         : wState.running
         ? "▶ กำลังดันกำแพง... กำแพงไม่เคลื่อนที่"
-        : "⏸ ตั้งแรงแล้วกด \"เริ่ม\" เพื่อดันกำแพง";
+        : "ตั้งแรงแล้วกด \"เริ่ม\" เพื่อดันกำแพง";
       st.style.color = "#b45309";
     } else if (wState.mode === "carry") {
       st.textContent = "🚶 แรงยกพุ่งขึ้น แต่กล่องเคลื่อนที่ไปด้านข้าง (ตั้งฉากกัน) → งานเป็น 0";
       st.style.color = "#6d28d9";
     } else if (wState.finished) {
-      st.textContent = "✅ ถึงเป้าหมายแล้ว: W = F × s = " + f + " × " + wState.s.toFixed(1) + " = " + currentWork().toFixed(0) + " J";
+      st.textContent = "ถึงเป้าหมายแล้ว: W = F × s = " + f + " × " + wState.s.toFixed(1) + " = " + currentWork().toFixed(0) + " J";
       st.style.color = "#047857";
     } else if (wState.running) {
       st.textContent = "▶ กำลังเคลื่อนที่... งานเพิ่มตามระยะทาง";
       st.style.color = "#0369a1";
     } else {
-      st.textContent = "⏸ ตั้งค่าแล้วกด \"เริ่ม\" เพื่อดูงานที่เกิดขึ้น";
+      st.textContent = "ตั้งค่าแล้วกด \"เริ่ม\" เพื่อดูงานที่เกิดขึ้น";
       st.style.color = "#475569";
     }
   }
@@ -250,7 +250,7 @@ export function stepWork(dt: number): void {
         : "ถือกล่องด้วยแรง " + f + " N ในแนวดิ่ง ขณะเดินในแนวราบ";
   }
   const timer = document.getElementById("wk-timer");
-  if (timer) timer.textContent = "⏱ " + wState.sinceReset.toFixed(1) + " s";
+  if (timer) timer.textContent = wState.sinceReset.toFixed(1) + " s";
 }
 
 export function renderWorkCanvas(): void {

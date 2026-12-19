@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { RotateCcw, Timer } from "lucide-react";
 import {
   FORCES,
   MAX_DIST_CM,
@@ -47,14 +48,13 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
         <div className="control-bar">
           <div className="sim-controls-left" style={{ flexWrap: "wrap", gap: "10px" }}>
             <button type="button" className="sim-toggle-btn" onClick={resetMomentsAll}>
-              ⏹ รีเซ็ต
+              <RotateCcw className="ic" /> รีเซ็ต
             </button>
             <span
-              id="mo-timer"
               className="puzzle-only"
               style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
             >
-              ⏱ 0.0 s
+              <Timer className="ic" /> <span id="mo-timer">0.0 s</span>
             </span>
           </div>
           <span id="mo-status-text" style={{ fontSize: "0.83rem", fontWeight: 600, color: "#475569" }}>

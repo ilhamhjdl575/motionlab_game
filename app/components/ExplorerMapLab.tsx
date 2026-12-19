@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Hourglass, Ruler, Target, Timer } from "lucide-react";
 import {
   moveExplorer,
   undoExplorerStep,
@@ -14,9 +15,9 @@ interface ExplorerMapLabProps {
 }
 
 const SPEED_OPTIONS = [
-  { speed: 5, label: "🚶 ช้า" },
-  { speed: 10, label: "🏃 ปกติ" },
-  { speed: 20, label: "⚡ เร็ว" },
+  { speed: 5, label: "ช้า" },
+  { speed: 10, label: "ปกติ" },
+  { speed: 20, label: "เร็ว" },
 ];
 
 export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
@@ -28,7 +29,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
       <div className="card" style={{ borderColor: "#c7d2fe" }}>
         <div className="quest-card-header">
           <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#4338ca" }}>
-            🎯 ทำภารกิจที่กำลังทำอยู่ตามแผงด้านข้าง (ขึ้นข้อถัดไปให้อัตโนมัติ)
+            <Target className="ic" /> ทำภารกิจที่กำลังทำอยู่ตามแผงด้านข้าง (ขึ้นข้อถัดไปให้อัตโนมัติ)
           </span>
           <div
             id="map-mission-badge"
@@ -41,7 +42,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               color: "#475569",
             }}
           >
-            ⏳ กำลังปฏิบัติภารกิจ...
+            <Hourglass className="ic" /> กำลังปฏิบัติภารกิจ...
           </div>
         </div>
 
@@ -102,7 +103,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               onClick={toggleMapTriangle}
               title="แสดงเส้นช่วยสามเหลี่ยมมุมฉาก Δx, Δy เพื่อดูที่มาของการกระจัดแนวเฉียง"
             >
-              📐 เส้นช่วยมุมฉาก (Δx, Δy)
+              <Ruler className="ic" /> เส้นช่วยมุมฉาก (Δx, Δy)
             </button>
           </div>
 
@@ -271,7 +272,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
           >
             <div>
               <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>
-                ⏱️ เวลาในการเดินทาง (t)
+                <Timer className="ic" /> เวลาในการเดินทาง (t)
               </div>
               <div style={{ fontSize: "0.72rem", color: "#64748b" }}>
                 เริ่มจับเวลาอัตโนมัติเมื่อก้าวแรก

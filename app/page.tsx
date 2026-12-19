@@ -1,4 +1,5 @@
 import { GameHeader } from "@/app/components/GameHeader";
+import { Gamepad2 } from "lucide-react";
 import { GameFooter } from "@/app/components/GameFooter";
 import { GameGuideButton } from "@/app/components/GameGuideButton";
 import { StartGameButton } from "@/app/components/StartGameButton";
@@ -14,7 +15,7 @@ export default function HomePage() {
 
       <main className="hero-main">
         <div className="hero-badge">
-          <span>🎮</span>
+          <span><Gamepad2 className="ic" /></span>
           <span>Interactive Physics Lab Game • มัธยมศึกษาตอนต้น</span>
         </div>
 

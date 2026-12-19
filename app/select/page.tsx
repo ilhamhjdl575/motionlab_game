@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
+import { CheckCircle2, Globe, Library, Lock, RefreshCw, Smartphone, Target, UserRound } from "lucide-react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
@@ -83,7 +84,7 @@ export default function SelectStagePage() {
         actions={
           <>
             <Link href="/guide" className="btn-law-guide" style={{ textDecoration: "none" }}>
-              <span>📚</span> <span>Guideline Book</span>
+              <span><Library className="ic" /></span> <span>Guideline Book</span>
             </Link>
             <Link href="/" className="nav-link-btn">
               ← กลับหน้าแรก
@@ -102,7 +103,7 @@ export default function SelectStagePage() {
                 color: "#0f172a",
               }}
             >
-              🎯 เลือกหัวข้อที่ต้องการเรียน
+              <Target className="ic" /> เลือกหัวข้อที่ต้องการเรียน
             </h1>
             <p
               style={{
@@ -121,7 +122,7 @@ export default function SelectStagePage() {
                 className="stage-done-pill"
                 style={{ background: "#eff6ff", color: "#1e40af", borderColor: "#bfdbfe" }}
               >
-                {profile.authType === "google" ? "🔵" : "👤"} {profile.fullName}
+                {profile.authType === "google" ? <Globe className="ic" /> : <UserRound className="ic" />} {profile.fullName}
               </span>
             )}
             <span className="stage-done-pill">
@@ -133,7 +134,7 @@ export default function SelectStagePage() {
               className="btn btn-slate"
               style={{ padding: "6px 12px", fontSize: "0.78rem" }}
             >
-              🔄 เปลี่ยนบัญชี
+              <RefreshCw className="ic" /> เปลี่ยนบัญชี
             </button>
             <button
               type="button"
@@ -141,7 +142,7 @@ export default function SelectStagePage() {
               className="btn btn-slate"
               style={{ padding: "6px 12px", fontSize: "0.78rem" }}
             >
-              📱 สลับอุปกรณ์
+              <Smartphone className="ic" /> สลับอุปกรณ์
             </button>
             {anyProgress && (
               <button
@@ -193,7 +194,7 @@ export default function SelectStagePage() {
                     }}
                   >
                     <span style={{ fontSize: "2rem" }}>
-                      {unlocked ? stage.icon : "🔒"}
+                      {unlocked ? stage.icon : <Lock className="ic" />}
                     </span>
                     <div
                       style={{
@@ -205,7 +206,7 @@ export default function SelectStagePage() {
                       }}
                     >
                       {completed && (
-                        <span className="stage-done-pill">✅ ผ่านแล้ว</span>
+                        <span className="stage-done-pill"><CheckCircle2 className="ic" /> ผ่านแล้ว</span>
                       )}
                       <span className="quest-level-diff">
                         {done}/{LEVELS[stage.id].length} ด่านย่อย
@@ -281,7 +282,7 @@ export default function SelectStagePage() {
                     disabled
                     className="stage-play-btn locked"
                   >
-                    <span>🔒</span>
+                    <span><Lock className="ic" /></span>
                     <span>ต้องผ่านหัวข้อที่ {stage.id - 1} ก่อน</span>
                   </button>
                 )}

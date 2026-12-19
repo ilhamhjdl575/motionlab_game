@@ -2074,3 +2074,20 @@ canvas {
   font-size: 0.88rem;
   font-weight: 600;
 }
+
+/* icon (lucide) ขนาดเท่าตัวอักษร ใช้แทน Emoji ตกแต่ง */
+.ic {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  flex: none;
+  display: inline-block;
+}
+.ic-spin {
+  animation: ic-spin 1s linear infinite;
+}
+@keyframes ic-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

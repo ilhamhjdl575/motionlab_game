@@ -467,12 +467,12 @@ export function updateMapUI(): void {
       badge.style.background = "#dcfce7";
       badge.style.color = "#14532d";
       badge.style.border = "1px solid #16a34a";
-      badge.textContent = "🎉 ภารกิจสำเร็จ! ยอดเยี่ยมมาก";
+      badge.textContent = "ภารกิจสำเร็จ! ยอดเยี่ยมมาก";
     } else {
       badge.style.background = "#f1f5f9";
       badge.style.color = "#475569";
       badge.style.border = "none";
-      badge.textContent = "⏳ กำลังปฏิบัติภารกิจ...";
+      badge.textContent = "กำลังปฏิบัติภารกิจ...";
     }
   }
 }

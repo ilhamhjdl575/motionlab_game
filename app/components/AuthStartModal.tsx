@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { CheckCircle2, Download, Gamepad2, Hourglass, KeyRound, Pencil, X } from "lucide-react";
 import { signInWithGooglePopup } from "@/app/lib/firebase";
 import { parseTransferInput } from "@/app/lib/api";
 import { notify } from "@/app/lib/notify";
@@ -123,8 +124,8 @@ export function AuthStartModal({
           <div>
             <h2 id="auth-start-title" style={{ fontSize: "1.15rem", fontWeight: 700 }}>
               {step === "choose"
-                ? "🎮 เลือกวิธีเชื่อมข้อมูลผู้เล่น"
-                : "✏️ กรอกชื่อ–นามสกุล (เข้าใช้งานครั้งแรก)"}
+                ? <><Gamepad2 className="ic" /> เลือกวิธีเชื่อมข้อมูลผู้เล่น</>
+                : <><Pencil className="ic" /> กรอกชื่อ–นามสกุล (เข้าใช้งานครั้งแรก)</>}
             </h2>
             <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
               {step === "choose"
@@ -140,7 +141,7 @@ export function AuthStartModal({
               disabled={busy}
               aria-label="ปิด"
             >
-              ✕
+              <X className="ic" />
             </button>
           )}
         </div>
@@ -224,7 +225,7 @@ export function AuthStartModal({
                     fontSize: "0.84rem",
                   }}
                 >
-                  🔑 มีบัญชี Guest เดิมแล้ว (ใส่รหัสย้ายเครื่อง 8 หลัก)
+                  <KeyRound className="ic" /> มีบัญชี Guest เดิมแล้ว (ใส่รหัสย้ายเครื่อง 8 หลัก)
                 </button>
               </div>
 
@@ -257,7 +258,7 @@ export function AuthStartModal({
                     disabled={busy || !guestCode.trim()}
                     style={{ padding: "8px 14px", fontSize: "0.84rem", alignSelf: "flex-end" }}
                   >
-                    {busy ? "⏳ กำลังตรวจสอบ..." : "📥 เชื่อมข้อมูล Guest เดิม"}
+                    {busy ? <><Hourglass className="ic" /> กำลังตรวจสอบ...</> : <><Download className="ic" /> เชื่อมข้อมูล Guest เดิม</>}
                   </button>
                 </form>
               )}
@@ -322,7 +323,7 @@ export function AuthStartModal({
                 disabled={busy || !fullName.trim()}
                 style={{ padding: "10px 18px" }}
               >
-                {busy ? "⏳ กำลังบันทึก..." : "✅ บันทึกและเข้าสู่เกม"}
+                {busy ? <><Hourglass className="ic" /> กำลังบันทึก...</> : <><CheckCircle2 className="ic" /> บันทึกและเข้าสู่เกม</>}
               </button>
             </div>
           </form>

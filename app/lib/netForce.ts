@@ -240,7 +240,7 @@ export function toggleNetForceRun(): void {
       nfState.dotTimer = 0;
     }
     btn.className = "btn btn-amber";
-    icon.textContent = "⏸";
+    icon.textContent = "❚❚";
     label.textContent = "หยุดชั่วคราว (Pause)";
   } else {
     btn.className = "btn btn-green";
@@ -519,7 +519,7 @@ export function renderNetForceCanvas(): void {
 
   if (nfState.slowMo) {
     ctx.save();
-    const slowText = "🐢 สโลว์ 0.5×";
+    const slowText = "สโลว์ 0.5×";
     ctx.font = 'bold 11px "Prompt", sans-serif';
     const tw = ctx.measureText(slowText).width;
     const rx = w - tw - 24;

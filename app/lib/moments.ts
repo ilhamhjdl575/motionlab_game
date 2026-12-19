@@ -195,7 +195,7 @@ export function stepMoments(dt: number): void {
       " N·m | ขวา: " + mState.fr + " × " + (mState.dr / 100).toFixed(2) + " = " + (mr / 100).toFixed(2) + " N·m";
   }
   const timer = document.getElementById("mo-timer");
-  if (timer) timer.textContent = "⏱ " + mState.sinceReset.toFixed(1) + " s";
+  if (timer) timer.textContent = mState.sinceReset.toFixed(1) + " s";
 }
 
 export function renderMomentsCanvas(): void {

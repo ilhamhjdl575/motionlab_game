@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Dumbbell, Pause, RotateCcw, Timer } from "lucide-react";
 import {
   MASSES,
   MAX_WORK_FORCE,
@@ -51,10 +52,10 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
               ▶ เริ่ม
             </button>
             <button type="button" className="sim-toggle-btn" onClick={resetWorkAll}>
-              ⏹ รีเซ็ต
+              <RotateCcw className="ic" /> รีเซ็ต
             </button>
             <label style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "0.85rem" }}>
-              💪 แรง:
+              <Dumbbell className="ic" /> แรง:
               <input
                 id="wk-force-input"
                 type="range"
@@ -70,15 +71,14 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
               </span>
             </label>
             <span
-              id="wk-timer"
               className="puzzle-only"
               style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
             >
-              ⏱ 0.0 s
+              <Timer className="ic" /> <span id="wk-timer">0.0 s</span>
             </span>
           </div>
           <span id="wk-status-text" style={{ fontSize: "0.83rem", fontWeight: 600, color: "#475569" }}>
-            ⏸ ตั้งค่าแล้วกด &quot;เริ่ม&quot; เพื่อดูงานที่เกิดขึ้น
+            <Pause className="ic" /> ตั้งค่าแล้วกด &quot;เริ่ม&quot; เพื่อดูงานที่เกิดขึ้น
           </span>
         </div>
       </div>

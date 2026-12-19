@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { BookOpen, Brain, CheckCircle2, Lock, Play, Target, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { STAGES, StageId } from "@/app/lib/stages";
@@ -285,7 +286,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
               ← เลือกด่านย่อย
             </Link>
             <button className="btn-law-guide" onClick={openLawModal}>
-              <span>📖</span> <span>สิ่งที่ต้องรู้ในด่าน &amp; หัวข้อ</span>
+              <span><BookOpen className="ic" /></span> <span>สิ่งที่ต้องรู้ในด่าน &amp; หัวข้อ</span>
             </button>
           </>
         }
@@ -294,7 +295,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
       {!authorized ? (
         <main className="main-container">
           <div className="card" style={{ textAlign: "center", padding: "40px" }}>
-            <div style={{ fontSize: "2rem", marginBottom: "8px" }}>🔒</div>
+            <div style={{ fontSize: "2rem", marginBottom: "8px" }}><Lock className="ic" /></div>
             <div style={{ fontWeight: 700, fontSize: "1.1rem" }}>
               ด่านย่อยนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกด่านย่อย...
             </div>
@@ -315,16 +316,16 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
                 <div>
                   <div style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}>
                     {levelDone
-                      ? `✅ ผ่านด่านย่อย ${level + 1} แล้ว`
+                      ? <><CheckCircle2 className="ic" /> ผ่านด่านย่อย {level + 1} แล้ว</>
                       : questsDone
-                      ? `🧠 ทำภารกิจครบแล้ว! ไปทำแบบทดสอบด่านย่อย ${level + 1}`
-                      : "🎯 ทำภารกิจการทดลองให้ครบก่อน จึงจะทำแบบทดสอบได้"}
+                      ? <><Brain className="ic" /> ทำภารกิจครบแล้ว! ไปทำแบบทดสอบด่านย่อย {level + 1}</>
+                      : <><Target className="ic" /> ทำภารกิจการทดลองให้ครบก่อน จึงจะทำแบบทดสอบได้</>}
                   </div>
                   <div style={{ fontSize: "0.84rem", color: "#047857" }}>
                     {levelDone
                       ? nextLevel !== null
                         ? `ปลดล็อกด่านย่อย ${nextLevel + 1} เรียบร้อยแล้ว`
-                        : "🏆 คุณผ่านครบทุกด่านย่อยของหัวข้อนี้แล้ว"
+                        : <><Trophy className="ic" /> คุณผ่านครบทุกด่านย่อยของหัวข้อนี้แล้ว</>
                       : "ภารกิจครบแล้วจึงจะปลดล็อกแบบทดสอบ และตอบถูกเพื่อไปด่านย่อยถัดไป"}
                   </div>
                 </div>
@@ -337,11 +338,11 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
                       style={{ textDecoration: "none" }}
                       onClick={resetNow}
                     >
-                      🧠 {levelDone ? "ทำแบบทดสอบซ้ำ" : "ไปทำแบบทดสอบ"}
+                      <Brain className="ic" /> {levelDone ? "ทำแบบทดสอบซ้ำ" : "ไปทำแบบทดสอบ"}
                     </Link>
                   ) : (
                     <button type="button" className="btn btn-slate" disabled>
-                      🔒 ทำภารกิจให้ครบก่อน
+                      <Lock className="ic" /> ทำภารกิจให้ครบก่อน
                     </button>
                   )}
                   {levelDone && (
@@ -350,7 +351,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
                       className="btn btn-green"
                       style={{ textDecoration: "none" }}
                     >
-                      {nextLevel !== null ? `▶ ไปด่านย่อย ${nextLevel + 1}` : "🏆 กลับไปเลือกด่านย่อย"}
+                      {nextLevel !== null ? <><Play className="ic" /> ไปด่านย่อย {nextLevel + 1}</> : <><Trophy className="ic" /> กลับไปเลือกด่านย่อย</>}
                     </Link>
                   )}
                 </div>

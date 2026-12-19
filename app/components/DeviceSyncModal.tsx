@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { CheckCircle2, Clipboard, Download, Hourglass, Link2, RefreshCw, Smartphone, X } from "lucide-react";
 import { createTransferCode, parseTransferInput, pumpOutbox } from "@/app/lib/api";
 import { switchPlayerAccount } from "@/app/lib/progress";
 import { notify } from "@/app/lib/notify";
@@ -86,7 +87,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
     notify.success("นำเข้าความคืบหน้าเรียบร้อยแล้ว");
     setStatus({
       type: "ok",
-      text: "✅ นำเข้าความคืบหน้าเรียบร้อยแล้ว! ข้อมูลบนเครื่องนี้ถูกอัปเดตตามรหัสที่ระบุ",
+      text: "นำเข้าความคืบหน้าเรียบร้อยแล้ว! ข้อมูลบนเครื่องนี้ถูกอัปเดตตามรหัสที่ระบุ",
     });
     void generateCode();
   };
@@ -105,7 +106,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
         <div className="modal-header">
           <div>
             <h2 id="device-sync-title" style={{ fontSize: "1.12rem", fontWeight: 700 }}>
-              📱 ย้ายข้อมูล / สลับอุปกรณ์
+              <Smartphone className="ic" /> ย้ายข้อมูล / สลับอุปกรณ์
             </h2>
             <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
               เล่นต่อบนมือถือ แท็บเล็ต หรือคอมพิวเตอร์อีกเครื่องด้วยรหัส 8 หลัก
@@ -118,7 +119,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
             disabled={busy}
             aria-label="ปิด"
           >
-            ✕
+            <X className="ic" />
           </button>
         </div>
 
@@ -163,7 +164,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                 onClick={() => void copyText("code")}
                 disabled={!shortCode || generating}
               >
-                {copied === "code" ? "✅ คัดลอกรหัสแล้ว" : "📋 คัดลอกรหัส"}
+                {copied === "code" ? <><CheckCircle2 className="ic" /> คัดลอกรหัสแล้ว</> : <><Clipboard className="ic" /> คัดลอกรหัส</>}
               </button>
               <button
                 type="button"
@@ -172,7 +173,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                 onClick={() => void copyText("link")}
                 disabled={!shortCode || generating}
               >
-                {copied === "link" ? "✅ คัดลอกลิงก์แล้ว" : "🔗 คัดลอกลิงก์"}
+                {copied === "link" ? <><CheckCircle2 className="ic" /> คัดลอกลิงก์แล้ว</> : <><Link2 className="ic" /> คัดลอกลิงก์</>}
               </button>
               <button
                 type="button"
@@ -181,7 +182,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                 onClick={() => void generateCode()}
                 disabled={generating}
               >
-                🔄 สร้างรหัสใหม่
+                <RefreshCw className="ic" /> สร้างรหัสใหม่
               </button>
             </div>
           </section>
@@ -226,7 +227,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                   disabled={busy || !inputCode.trim()}
                   style={{ padding: "8px 14px", fontSize: "0.84rem" }}
                 >
-                  {busy ? "⏳ กำลังดึงข้อมูล..." : "📥 นำเข้าความคืบหน้า"}
+                  {busy ? <><Hourglass className="ic" /> กำลังดึงข้อมูล...</> : <><Download className="ic" /> นำเข้าความคืบหน้า</>}
                 </button>
               </div>
             </form>

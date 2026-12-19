@@ -255,7 +255,7 @@ export function stepFriction(dt: number): void {
   sinceReset += dt;
   trackQuests(dt, moving, started);
   const timer = document.getElementById("fr-timer");
-  if (timer) timer.textContent = "⏱ " + sinceReset.toFixed(1) + " s";
+  if (timer) timer.textContent = sinceReset.toFixed(1) + " s";
   updateFrictionUI(moving, fsMax, fk);
 }
 
@@ -325,7 +325,7 @@ function updateFrictionUI(moving: boolean, fsMax: number, fk: number): void {
     banner.textContent =
       frState.force > 0
         ? "🔵 แรงเสียดทานสถิตต้านไว้: กล่องยังไม่ขยับ (ΣF = 0)"
-        : "🛑 กล่องหยุดนิ่ง — เลื่อนแถบแรงผลักเพื่อออกแรงดันกล่อง";
+        : "กล่องหยุดนิ่ง — เลื่อนแถบแรงผลักเพื่อออกแรงดันกล่อง";
   }
 }
 

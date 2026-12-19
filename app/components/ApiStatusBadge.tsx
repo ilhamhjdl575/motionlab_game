@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { Loader2 } from "lucide-react";
 import { notify } from "@/app/lib/notify";
 import { getApiStatus, subscribeApiStatus } from "@/app/lib/api";
 
@@ -24,7 +25,7 @@ export function ApiStatusBadge() {
   }, [status]);
 
   const info = {
-    checking: { dot: "🔄", text: "กำลังตรวจสอบเซิร์ฟเวอร์...", cls: "checking" },
+    checking: { dot: <Loader2 className="ic ic-spin" />, text: "กำลังตรวจสอบเซิร์ฟเวอร์...", cls: "checking" },
     online: { dot: "🟢", text: "เชื่อมต่อเซิร์ฟเวอร์แล้ว", cls: "online" },
     offline: {
       dot: "🟡",

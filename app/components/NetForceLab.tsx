@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Package, Turtle } from "lucide-react";
 import {
   updateForce,
   setNetForceMass,
@@ -122,7 +123,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
               role="group"
               aria-label="เลือกมวลกล่อง"
             >
-              <span className="sim-pill-label">📦 มวล:</span>
+              <span className="sim-pill-label"><Package className="ic" /> มวล:</span>
               {MASS_OPTIONS.map((m) => (
                 <button
                   key={m}
@@ -148,7 +149,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
               onClick={toggleNetForceSlowMo}
               title="ชะลอความเร็วภาพ 0.5 เท่าเพื่อสังเกตง่ายขึ้น"
             >
-              🐢 สโลว์ 0.5×
+              <Turtle className="ic" /> สโลว์ 0.5×
             </button>
           </div>
           <div style={{ display: "flex", gap: "8px" }}>

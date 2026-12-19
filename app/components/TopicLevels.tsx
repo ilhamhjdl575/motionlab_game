@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { CheckCircle2, Library, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { STAGES, StageId } from "@/app/lib/stages";
@@ -48,7 +49,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
               className="btn-law-guide"
               style={{ textDecoration: "none" }}
             >
-              <span>📚</span> <span>คู่มือหัวข้อนี้</span>
+              <span><Library className="ic" /></span> <span>คู่มือหัวข้อนี้</span>
             </Link>
             <Link href="/select" className="nav-link-btn">
               ← เลือกหัวข้อ
@@ -87,7 +88,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
 
         {!topicUnlocked ? (
           <div className="card" style={{ textAlign: "center", padding: "40px" }}>
-            🔒 หัวข้อนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกหัวข้อ...
+            <Lock className="ic" /> หัวข้อนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกหัวข้อ...
           </div>
         ) : (
           <div className="stage-grid">
@@ -111,10 +112,10 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                       }}
                     >
                       <span style={{ fontSize: "1.6rem", fontWeight: 800 }}>
-                        {unlocked ? `ด่านย่อย ${i + 1}` : "🔒"}
+                        {unlocked ? `ด่านย่อย ${i + 1}` : <Lock className="ic" />}
                       </span>
                       <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "flex-end" }}>
-                        {completed && <span className="stage-done-pill">✅ ผ่านแล้ว</span>}
+                        {completed && <span className="stage-done-pill"><CheckCircle2 className="ic" /> ผ่านแล้ว</span>}
                         <span className="quest-level-diff">{level.difficulty}</span>
                       </div>
                     </div>
@@ -130,7 +131,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                         marginBottom: "10px",
                       }}
                     >
-                      {fmt.icon} {fmt.label}
+                      <fmt.icon className="ic" /> {fmt.label}
                     </div>
                     <p style={{ fontSize: "0.84rem", color: "#475569", lineHeight: 1.55, marginBottom: "14px" }}>
                       {fmt.intro}
@@ -161,7 +162,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                     </Link>
                   ) : (
                     <button type="button" disabled className="stage-play-btn locked">
-                      <span>🔒</span>
+                      <span><Lock className="ic" /></span>
                       <span>ต้องผ่านด่านย่อย {i} ก่อน</span>
                     </button>
                   )}

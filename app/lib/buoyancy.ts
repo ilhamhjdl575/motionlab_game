@@ -254,11 +254,11 @@ export function stepBuoyancy(dt: number): void {
 
   const f = getForces();
   const atBottom = bState.y + sideLength() / 2 >= TANK_DEPTH - 1e-4;
-  let state = "⏸ ยังไม่ปล่อยวัตถุ";
+  let state = "ยังไม่ปล่อยวัตถุ";
   let color = "#475569";
   if (bState.released) {
     if (bState.restTime < 0.5) {
-      state = "⏳ วัตถุกำลังเคลื่อนที่...";
+      state = "วัตถุกำลังเคลื่อนที่...";
       color = "#0369a1";
     } else if (f.frac < 0.999 && f.frac > 0.001) {
       state = "🟢 ลอย (จมใต้ผิว " + (f.frac * 100).toFixed(0) + "% ของปริมาตร): B = W";
@@ -288,7 +288,7 @@ export function stepBuoyancy(dt: number): void {
       probePressure().toFixed(0) + " Pa";
   }
   const timer = document.getElementById("bu-timer");
-  if (timer) timer.textContent = "⏱ " + bState.sinceReset.toFixed(1) + " s";
+  if (timer) timer.textContent = bState.sinceReset.toFixed(1) + " s";
 }
 
 export function renderBuoyancyCanvas(): void {

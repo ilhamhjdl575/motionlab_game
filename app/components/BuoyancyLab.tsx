@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { ArrowDownToLine, Pause, RotateCcw, Ruler, Timer } from "lucide-react";
 import {
   LIQUIDS,
   LiquidKey,
@@ -56,13 +57,13 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
         <div className="control-bar">
           <div className="sim-controls-left" style={{ flexWrap: "wrap", gap: "10px" }}>
             <button type="button" className="btn btn-green" onClick={() => dropObject(true)}>
-              ⬇ ปล่อยวัตถุ
+              <ArrowDownToLine className="ic" /> ปล่อยวัตถุ
             </button>
             <button type="button" className="sim-toggle-btn" onClick={resetBuoyancyAll}>
-              ⏹ รีเซ็ต
+              <RotateCcw className="ic" /> รีเซ็ต
             </button>
             <label style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "0.85rem" }}>
-              📏 ความลึกหัววัด:
+              <Ruler className="ic" /> ความลึกหัววัด:
               <input
                 id="bu-probe-input"
                 type="range"
@@ -78,15 +79,14 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
               </span>
             </label>
             <span
-              id="bu-timer"
               className="puzzle-only"
               style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
             >
-              ⏱ 0.0 s
+              <Timer className="ic" /> <span id="bu-timer">0.0 s</span>
             </span>
           </div>
           <span id="bu-status-text" style={{ fontSize: "0.83rem", fontWeight: 600, color: "#475569" }}>
-            ⏸ ยังไม่ปล่อยวัตถุ
+            <Pause className="ic" /> ยังไม่ปล่อยวัตถุ
           </span>
         </div>
       </div>

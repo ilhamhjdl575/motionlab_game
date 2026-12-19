@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { AlertTriangle, Brain, CheckCircle2, PartyPopper, SkipForward, Target, Timer } from "lucide-react";
 import Link from "next/link";
 import { StageId } from "@/app/lib/stages";
 import {
@@ -83,7 +84,7 @@ export function QuestPanel({
       const before = lastCount.current ?? c;
       lastCount.current = c;
       if (c > before && idList.length > 0) {
-        if (c === idList.length) notify.success("🎉 ทำภารกิจครบทุกข้อแล้ว ไปทำแบบทดสอบได้เลย");
+        if (c === idList.length) notify.success("ทำภารกิจครบทุกข้อแล้ว ไปทำแบบทดสอบได้เลย");
         else notify.success(`ภารกิจสำเร็จ (${c}/${idList.length})`);
       }
     };
@@ -99,7 +100,7 @@ export function QuestPanel({
     >
       <div className="quest-head" onClick={() => setOpen((prev) => !prev)}>
         <div className="quest-head-title">
-          <span>🎯 ภารกิจการทดลอง</span>
+          <span><Target className="ic" /> ภารกิจการทดลอง</span>
           {allDone && <span className="quest-complete-badge">ครบแล้ว!</span>}
         </div>
         <div className="quest-head-actions">
@@ -147,7 +148,7 @@ export function QuestPanel({
           }}
         >
           <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#065f46" }}>
-            🎉 ทำภารกิจครบทุกข้อแล้ว!
+            <PartyPopper className="ic" /> ทำภารกิจครบทุกข้อแล้ว!
           </div>
           <Link
             href={`/quiz/${stage}/${levelIndex + 1}`}
@@ -155,7 +156,7 @@ export function QuestPanel({
             style={{ textDecoration: "none", width: "100%", justifyContent: "center" }}
             onClick={onResetNow}
           >
-            🧠 ไปทำแบบทดสอบ
+            <Brain className="ic" /> ไปทำแบบทดสอบ
           </Link>
         </div>
       ) : (
@@ -174,7 +175,7 @@ export function QuestPanel({
             }}
           >
             <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#b45309" }}>
-              ⏱ ภารกิจสำเร็จ! รีเซ็ตห้องทดลองใน {resetIn} วินาที
+              <Timer className="ic" /> ภารกิจสำเร็จ! รีเซ็ตห้องทดลองใน {resetIn} วินาที
             </div>
             <button
               type="button"
@@ -182,7 +183,7 @@ export function QuestPanel({
               style={{ width: "100%", justifyContent: "center" }}
               onClick={onResetNow}
             >
-              ⏭ ภารกิจถัดไป (รีเซ็ตเลย)
+              <SkipForward className="ic" /> ภารกิจถัดไป (รีเซ็ตเลย)
             </button>
           </div>
         )
@@ -214,7 +215,7 @@ export function QuestPanel({
               className={`quest-item${ok ? " done" : ""}${isActive ? " active" : ""}`}
             >
               <span className="quest-check" aria-hidden="true">
-                {ok ? "✅" : `${idx + 1}`}
+                {ok ? <CheckCircle2 className="ic" /> : `${idx + 1}`}
               </span>
               <div className="quest-body">
                 <div className="quest-title">
@@ -222,7 +223,7 @@ export function QuestPanel({
                   {isActive && <span className="quest-now-badge">กำลังทำ</span>}
                 </div>
                 {q.constraint && !ok && (
-                  <div className="quest-constraint">⚠ เงื่อนไข: {q.constraint}</div>
+                  <div className="quest-constraint"><AlertTriangle className="ic" /> เงื่อนไข: {q.constraint}</div>
                 )}
                 {!ok && level.calc?.[q.id] && (
                   <CalcForm quest={q} spec={level.calc[q.id]} />

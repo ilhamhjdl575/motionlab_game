@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Book, FlaskConical, Gamepad2, Library, Lightbulb, ListOrdered, Pencil, Printer, Target } from "lucide-react";
 import Link from "next/link";
 import { STAGES } from "@/app/lib/stages";
 import { FORMAT_INFO, LEVELS } from "@/app/lib/quests";
@@ -25,7 +26,7 @@ export default function GuidelineBookPage() {
               className="btn-law-guide no-print"
               onClick={() => window.print()}
             >
-              <span>🖨️</span> <span>พิมพ์ / บันทึก PDF</span>
+              <span><Printer className="ic" /></span> <span>พิมพ์ / บันทึก PDF</span>
             </button>
           </>
         }
@@ -52,7 +53,7 @@ export default function GuidelineBookPage() {
                   margin: 0,
                 }}
               >
-                📚 MotionLab Basic — Guideline Book
+                <Library className="ic" /> MotionLab Basic — Guideline Book
               </h1>
               <p
                 style={{
@@ -79,7 +80,7 @@ export default function GuidelineBookPage() {
                 marginBottom: "8px",
               }}
             >
-              🎮 รูปแบบด่านในห้องทดลองทั้ง 5 แบบ
+              <Gamepad2 className="ic" /> รูปแบบด่านในห้องทดลองทั้ง 5 แบบ
             </h2>
             <div
               style={{
@@ -110,7 +111,7 @@ export default function GuidelineBookPage() {
                       color: "#0f172a",
                     }}
                   >
-                    {info.icon} {info.label}
+                    <info.icon className="ic" /> {info.label}
                   </div>
                   <div
                     style={{
@@ -136,7 +137,7 @@ export default function GuidelineBookPage() {
                 marginBottom: "8px",
               }}
             >
-              📑 สารบัญหัวข้อการเรียนรู้
+              <ListOrdered className="ic" /> สารบัญหัวข้อการเรียนรู้
             </h2>
             <div
               style={{
@@ -228,7 +229,7 @@ export default function GuidelineBookPage() {
                     className="btn btn-blue no-print"
                     style={{ textDecoration: "none", fontSize: "0.82rem" }}
                   >
-                    🧪 ไปหน้าด่านย่อย ({levels.length} ด่าน)
+                    <FlaskConical className="ic" /> ไปหน้าด่านย่อย ({levels.length} ด่าน)
                   </Link>
                 </div>
 
@@ -261,7 +262,7 @@ export default function GuidelineBookPage() {
                       marginBottom: "6px",
                     }}
                   >
-                    🎯 จุดประสงค์การเรียนรู้
+                    <Target className="ic" /> จุดประสงค์การเรียนรู้
                   </div>
                   <ul
                     style={{
@@ -287,7 +288,7 @@ export default function GuidelineBookPage() {
                     margin: "0 0 8px",
                   }}
                 >
-                  📘 หลักการและสูตรสำคัญ
+                  <Book className="ic" /> หลักการและสูตรสำคัญ
                 </h3>
                 <div
                   style={{
@@ -364,7 +365,7 @@ export default function GuidelineBookPage() {
                       marginBottom: "4px",
                     }}
                   >
-                    ✏️ {guide.workedExample.title}
+                    <Pencil className="ic" /> {guide.workedExample.title}
                   </div>
                   <p
                     style={{
@@ -452,7 +453,7 @@ export default function GuidelineBookPage() {
                               borderRadius: "999px",
                             }}
                           >
-                            {fmt.icon} {fmt.label} • {lv.difficulty}
+                            <fmt.icon className="ic" /> {fmt.label} • {lv.difficulty}
                           </span>
                         </div>
 
@@ -470,13 +471,13 @@ export default function GuidelineBookPage() {
                           >
                             <div>
                               <strong style={{ color: "#1e40af" }}>
-                                💡 สิ่งที่ต้องรู้:
+                                <Lightbulb className="ic" /> สิ่งที่ต้องรู้:
                               </strong>{" "}
                               {renderVectorText(lvGuide.summary)}
                             </div>
                             <div>
                               <strong style={{ color: "#0f766e" }}>
-                                🧪 แนวทางในห้องแลป:
+                                <FlaskConical className="ic" /> แนวทางในห้องแลป:
                               </strong>{" "}
                               {lvGuide.labTip}
                             </div>
@@ -510,7 +511,7 @@ export default function GuidelineBookPage() {
                             color: "#475569",
                           }}
                         >
-                          <strong>🎯 ภารกิจในด่าน:</strong>{" "}
+                          <strong><Target className="ic" /> ภารกิจในด่าน:</strong>{" "}
                           {lv.quests.map((q) => q.title).join(" • ")}
                         </div>
                       </div>

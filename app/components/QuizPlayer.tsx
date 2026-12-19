@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { Msg } from "@/app/components/Msg";
+import { Brain, CheckCircle2, Lock, Microscope, PartyPopper, Play, Repeat, Trophy, XCircle } from "lucide-react";
 import Link from "next/link";
 import { alertDialog, notify } from "@/app/lib/notify";
 import { useRouter } from "next/navigation";
@@ -116,12 +118,12 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
           const stageNext = STAGES.find((st) => (st.id as number) === stage + 1);
           if (stageDone) {
             void alertDialog({
-              title: `ผ่านหัวข้อ "${stageInfo.title}" แล้ว! 🏆`,
+              title: `ผ่านหัวข้อ "${stageInfo.title}" แล้ว!`,
               text: stageNext ? `ปลดล็อกหัวข้อถัดไปแล้ว: ${stageNext.title}` : "คุณผ่านครบทุกหัวข้อแล้ว",
             });
           } else {
             void alertDialog({
-              title: "ผ่านแบบทดสอบ! 🎉",
+              title: "ผ่านแบบทดสอบ!",
               text: `ได้ ${s}/${quiz.total} ข้อ ปลดล็อกด่านถัดไปแล้ว`,
             });
           }
@@ -138,12 +140,12 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
   const submitNum = (q: NumQuestion) => {
     if (answers.length > view) return;
     if (typed.trim() === "") {
-      setMsg("⚠ พิมพ์คำตอบเป็นตัวเลขก่อน");
+      setMsg("warn:พิมพ์คำตอบเป็นตัวเลขก่อน");
       notify.warn("พิมพ์คำตอบเป็นตัวเลขก่อน");
       return;
     }
     if (parseNumeric(typed) === null) {
-      setMsg("⚠ กรอกเป็นตัวเลข เช่น 12 หรือ 1.5");
+      setMsg("warn:กรอกเป็นตัวเลข เช่น 12 หรือ 1.5");
       notify.warn("กรอกเป็นตัวเลข เช่น 12 หรือ 1.5");
       return;
     }
@@ -191,13 +193,13 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
       <main className="main-container">
         {!authorized ? (
           <div className="card" style={{ textAlign: "center", padding: "40px" }}>
-            🔒 ด่านย่อยนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกด่านย่อย...
+            <Lock className="ic" /> ด่านย่อยนี้ยังไม่ปลดล็อก กำลังพากลับไปหน้าเลือกด่านย่อย...
           </div>
         ) : (
           <div className="quiz-box">
             <div className="quiz-header-row">
               <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#4338ca" }}>
-                🧠 ทดสอบความเข้าใจ • ด่านย่อย {level + 1}/{LEVELS[stage].length} • {levelInfo.difficulty}
+                <Brain className="ic" /> ทดสอบความเข้าใจ • ด่านย่อย {level + 1}/{LEVELS[stage].length} • {levelInfo.difficulty}
               </div>
               <div style={{ fontSize: "0.76rem", color: "#475569" }}>
                 ผ่านเมื่อตอบถูก {quiz.pass}/{quiz.total} ข้อ{attempt > 0 ? ` • ครั้งที่ ${attempt + 1}` : ""}
@@ -270,12 +272,12 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                     )}
                   </div>
                 )}
-                {msg && !answered && <div className="level-msg">{msg}</div>}
+                {msg && !answered && <div className="level-msg"><Msg text={msg} /></div>}
 
                 {answered && (
                   <>
                     <div className={`quiz-feedback ${answered.correct ? "ok" : "bad"}`}>
-                      {answered.correct ? "✅ ถูกต้อง! " : "❌ ยังไม่ถูก "}
+                      {answered.correct ? <><CheckCircle2 className="ic" /> ถูกต้อง! </> : <><XCircle className="ic" /> ยังไม่ถูก </>}
                       {q.kind === "num" && !answered.correct && (
                         <b>คำตอบที่ถูกคือ {fmtAnswer(q.answer)} {q.unit}. </b>
                       )}
@@ -297,7 +299,7 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                   {score}/{total}
                 </div>
                 <div style={{ fontWeight: 800 }}>
-                  {passed ? "🎉 ผ่านแบบทดสอบ!" : "ยังไม่ผ่าน ลองอีกครั้งนะ"}
+                  {passed ? <><PartyPopper className="ic" /> ผ่านแบบทดสอบ!</> : "ยังไม่ผ่าน ลองอีกครั้งนะ"}
                 </div>
                 <div style={{ fontSize: "0.85rem" }}>
                   ต้องตอบถูกอย่างน้อย {quiz.pass} ข้อ จาก {total} ข้อ
@@ -305,14 +307,14 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                 {!passed && (
                   <div className="level-actions" style={{ justifyContent: "center", marginTop: 10 }}>
                     <button type="button" className="btn btn-green" onClick={retry}>
-                      🔁 ทำใหม่ (ข้อเดิม สลับลำดับ)
+                      <Repeat className="ic" /> ทำใหม่ (ข้อเดิม สลับลำดับ)
                     </button>
                     <Link
                       href={`/lab/${stage}/${level + 1}`}
                       className="btn btn-slate"
                       style={{ textDecoration: "none" }}
                     >
-                      🔬 กลับไปทดลองก่อน
+                      <Microscope className="ic" /> กลับไปทดลองก่อน
                     </Link>
                   </div>
                 )}
@@ -323,12 +325,12 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
               <div className="stage-clear-banner">
                 <div>
                   <div style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}>
-                    🎉 ผ่านด่านย่อย {level + 1} แล้ว!
+                    <PartyPopper className="ic" /> ผ่านด่านย่อย {level + 1} แล้ว!
                   </div>
                   <div style={{ fontSize: "0.84rem", color: "#047857" }}>
                     {nextLevel !== null
                       ? `ปลดล็อกด่านย่อย ${nextLevel + 1} เรียบร้อยแล้ว`
-                      : "🏆 ยินดีด้วย! คุณผ่านครบทุกด่านย่อยของหัวข้อนี้แล้ว"}
+                      : <><Trophy className="ic" /> ยินดีด้วย! คุณผ่านครบทุกด่านย่อยของหัวข้อนี้แล้ว</>}
                   </div>
                 </div>
                 <Link
@@ -336,7 +338,7 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                   className="btn btn-green"
                   style={{ textDecoration: "none" }}
                 >
-                  {nextLevel !== null ? `▶ ไปด่านย่อย ${nextLevel + 1} ต่อเลย` : "🏆 กลับไปเลือกด่านย่อย"}
+                  {nextLevel !== null ? <><Play className="ic" /> ไปด่านย่อย {nextLevel + 1} ต่อเลย</> : <><Trophy className="ic" /> กลับไปเลือกด่านย่อย</>}
                 </Link>
               </div>
             )}

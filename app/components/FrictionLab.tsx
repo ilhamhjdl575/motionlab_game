@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { MoveRight, RotateCcw, Timer } from "lucide-react";
 import {
   MAX_FORCE,
   SURFACES,
@@ -63,7 +64,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
             <label
               style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 700, fontSize: "0.85rem" }}
             >
-              👉 แรงผลัก:
+              <MoveRight className="ic" /> แรงผลัก:
               <input
                 id="fr-force-input"
                 type="range"
@@ -79,21 +80,20 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
               </span>
             </label>
             <button type="button" className="sim-toggle-btn" onClick={resetFriction}>
-              ⏹ รีเซ็ต
+              <RotateCcw className="ic" /> รีเซ็ต
             </button>
             <span
-              id="fr-timer"
               className="puzzle-only"
               style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
             >
-              ⏱ 0.0 s
+              <Timer className="ic" /> <span id="fr-timer">0.0 s</span>
             </span>
           </div>
           <span
             id="fr-status-text"
             style={{ fontSize: "0.83rem", fontWeight: 600, color: "#0369a1" }}
           >
-            🛑 กล่องหยุดนิ่ง — เลื่อนแถบแรงผลักเพื่อออกแรงดันกล่อง
+            กล่องหยุดนิ่ง — เลื่อนแถบแรงผลักเพื่อออกแรงดันกล่อง
           </span>
         </div>
       </div>

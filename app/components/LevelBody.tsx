@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
+import { Msg } from "@/app/components/Msg";
+import { Calculator, CheckCircle2, FilePenLine, HelpCircle, Lock, Trash2 } from "lucide-react";
 import { notify } from "@/app/lib/notify";
 import { StageId } from "@/app/lib/stages";
 import {
@@ -40,7 +42,7 @@ export function LevelIntro({ level }: { level: ResolvedLevel }) {
     <li className="level-body">
       <div className={`level-format-badge fmt-${level.format}`}>
         <b>
-          {info.icon} {info.label}
+          <info.icon className="ic" /> {info.label}
         </b>
         <span>{info.intro}</span>
       </div>
@@ -83,17 +85,17 @@ export function TableBox({
     if (!snapshot) return;
     const res = snapshot(rows, levelIndex);
     if (!res.ok) {
-      setMsg("⚠ " + res.message);
+      setMsg("warn:" + res.message);
       return;
     }
     if (rows.some((r) => r.key === res.key)) {
-      setMsg("⚠ บันทึกเงื่อนไขนี้ไปแล้ว ลองเปลี่ยนเงื่อนไขก่อนบันทึกใหม่");
+      setMsg("warn:บันทึกเงื่อนไขนี้ไปแล้ว ลองเปลี่ยนเงื่อนไขก่อนบันทึกใหม่");
       notify.warn("บันทึกเงื่อนไขนี้ไปแล้ว");
       return;
     }
     const next = [...rows, { cells: res.cells, key: res.key }];
     setRows(rowsKey, next);
-    setMsg("✅ บันทึกแล้ว");
+    setMsg("ok:บันทึกแล้ว");
     if (
       new Set(next.map((r) => r.key)).size >= spec.distinct &&
       canCompleteQuest(stage, spec.tableQuestId, getDoneQuestIds())
@@ -104,12 +106,12 @@ export function TableBox({
 
   const answer = (idx: number) => {
     if (idx === spec.question.correct) {
-      setMsg("✅ ถูกต้อง! " + spec.question.explain);
+      setMsg("ok:ถูกต้อง! " + spec.question.explain);
       if (canCompleteQuest(stage, spec.mcqQuestId, getDoneQuestIds())) {
         completeQuest(spec.mcqQuestId);
       }
     } else {
-      setMsg("❌ ยังไม่ถูก ลองดูตัวเลขในตารางอีกครั้ง");
+      setMsg("err:ยังไม่ถูก ลองดูตัวเลขในตารางอีกครั้ง");
     }
   };
 
@@ -146,7 +148,7 @@ export function TableBox({
       {!tableDone && (
         <div className="level-actions">
           <button type="button" className="btn btn-green" onClick={record}>
-            📝 บันทึกผล
+            <FilePenLine className="ic" /> บันทึกผล
           </button>
           <button
             type="button"
@@ -156,7 +158,7 @@ export function TableBox({
               setMsg("");
             }}
           >
-            🗑 ล้างตาราง
+            <Trash2 className="ic" /> ล้างตาราง
           </button>
           <span className="level-progress">
             {new Set(rows.map((r) => r.key)).size}/{spec.distinct} แบบ
@@ -166,7 +168,7 @@ export function TableBox({
 
       {tableDone && !mcqDone && (
         <div className="level-mcq">
-          <div className="level-mcq-q">❓ {spec.question.text}</div>
+          <div className="level-mcq-q"><HelpCircle className="ic" /> {spec.question.text}</div>
           {spec.question.options.map((opt, i) => (
             <button
               key={opt}
@@ -180,7 +182,7 @@ export function TableBox({
         </div>
       )}
 
-      {msg && <div className="level-msg">{msg}</div>}
+      {msg && <div className="level-msg"><Msg text={msg} /></div>}
     </li>
   );
 }
@@ -195,7 +197,7 @@ export function CalcForm({ quest, spec }: { quest: ResolvedQuest; spec: Resolved
   if (solved) {
     return (
       <div className="level-calc solved">
-        ✅ คำนวณถูกแล้ว — ไปทดลองยืนยันในห้องทดลองได้เลย
+        <CheckCircle2 className="ic" /> คำนวณถูกแล้ว — ไปทดลองยืนยันในห้องทดลองได้เลย
       </div>
     );
   }
@@ -203,20 +205,20 @@ export function CalcForm({ quest, spec }: { quest: ResolvedQuest; spec: Resolved
   const check = () => {
     const n = Number(value.trim());
     if (value.trim() === "" || Number.isNaN(n)) {
-      setMsg("⚠ กรอกเป็นตัวเลข");
+      setMsg("warn:กรอกเป็นตัวเลข");
       notify.warn("กรอกคำตอบเป็นตัวเลข");
       return;
     }
     if (Math.abs(n - spec.answer) <= spec.tolerance) {
       markCalcSolved(quest.id);
     } else {
-      setMsg("❌ ยังไม่ถูก ทบทวนสูตรแล้วลองใหม่");
+      setMsg("err:ยังไม่ถูก ทบทวนสูตรแล้วลองใหม่");
     }
   };
 
   return (
     <div className="level-calc">
-      <div className="level-calc-q">🧮 {spec.text}</div>
+      <div className="level-calc-q"><Calculator className="ic" /> {spec.text}</div>
       <div className="level-calc-row">
         <input
           type="text"
@@ -232,8 +234,8 @@ export function CalcForm({ quest, spec }: { quest: ResolvedQuest; spec: Resolved
           ตรวจคำตอบ
         </button>
       </div>
-      <div className="level-calc-lock">🔒 ตอบถูกก่อน จึงจะนับผลการทดลองยืนยัน</div>
-      {msg && <div className="level-msg">{msg}</div>}
+      <div className="level-calc-lock"><Lock className="ic" /> ตอบถูกก่อน จึงจะนับผลการทดลองยืนยัน</div>
+      {msg && <div className="level-msg"><Msg text={msg} /></div>}
     </div>
   );
 }
