@@ -17,6 +17,7 @@ import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
 import { AuthStartModal } from "@/app/components/AuthStartModal";
+import { confirmDialog, notify } from "@/app/lib/notify";
 
 const noopSubscribe = () => () => {};
 
@@ -27,7 +28,6 @@ export default function SelectStagePage() {
   const completedStages = progress.stages;
   const [syncOpen, setSyncOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
-  const [syncBanner, setSyncBanner] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -35,20 +35,22 @@ export default function SelectStagePage() {
     if (!raw) return;
     window.history.replaceState({}, "", "/select");
     void (async () => {
+      // รอให้ ToastContainer (อยู่ใน layout) mount ก่อน ไม่งั้น toast แรกหาย
+      await new Promise((r) => setTimeout(r, 300));
       const target = parseTransferInput(raw);
       if (!target) {
-        setSyncBanner({ type: "err", text: "ลิงก์สลับอุปกรณ์ไม่ถูกต้อง" });
+        notify.error("ลิงก์สลับอุปกรณ์ไม่ถูกต้อง");
         return;
       }
       if (target.kind === "uuid" && target.id === getPlayerId()?.toLowerCase()) {
-        setSyncBanner({ type: "ok", text: "✅ อุปกรณ์นี้ใช้รหัสผู้เล่นเดียวกันอยู่แล้ว" });
+        notify.info("อุปกรณ์นี้ใช้รหัสผู้เล่นเดียวกันอยู่แล้ว");
         return;
       }
       const res = await switchPlayerAccount(raw);
       if (res.ok) {
-        setSyncBanner({ type: "ok", text: "✅ สลับอุปกรณ์และดึงความคืบหน้าเรียบร้อยแล้ว" });
+        notify.success("สลับอุปกรณ์และดึงความคืบหน้าเรียบร้อยแล้ว");
       } else {
-        setSyncBanner({ type: "err", text: res.message });
+        notify.error(res.message);
       }
     })();
   }, []);
@@ -61,8 +63,16 @@ export default function SelectStagePage() {
   const totalDone = STAGES.reduce((n, st) => n + levelsDone(st.id), 0);
   const anyProgress = totalDone > 0;
 
-  const handleResetProgress = () => {
+  const handleResetProgress = async () => {
+    const ok = await confirmDialog({
+      title: "รีเซ็ตความคืบหน้าทั้งหมด?",
+      text: "ด่านที่ผ่านและภารกิจทั้งหมดจะถูกล้าง และจะได้ชุดโจทย์ใหม่ ย้อนกลับไม่ได้",
+      icon: "warning",
+      confirmText: "รีเซ็ต",
+    });
+    if (!ok) return;
     resetProgress();
+    notify.success("รีเซ็ตความคืบหน้าแล้ว");
   };
 
   return (
@@ -145,41 +155,6 @@ export default function SelectStagePage() {
             )}
           </div>
         </div>
-
-        {syncBanner && (
-          <div
-            style={{
-              marginBottom: "14px",
-              padding: "10px 14px",
-              borderRadius: "10px",
-              fontSize: "0.84rem",
-              fontWeight: 600,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: "10px",
-              background: syncBanner.type === "ok" ? "#dcfce7" : "#fee2e2",
-              color: syncBanner.type === "ok" ? "#14532d" : "#7f1d1d",
-              border: `1px solid ${syncBanner.type === "ok" ? "#86efac" : "#fca5a5"}`,
-            }}
-          >
-            <span>{syncBanner.text}</span>
-            <button
-              type="button"
-              onClick={() => setSyncBanner(null)}
-              style={{
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                fontWeight: 700,
-                color: "inherit",
-              }}
-              aria-label="ปิดข้อความ"
-            >
-              ✕
-            </button>
-          </div>
-        )}
 
         <div
           className="progress-track"
