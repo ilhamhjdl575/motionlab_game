@@ -56,6 +56,9 @@ export function getPlayerId(): string | null {
   }
 }
 
+/** รหัสผู้เล่นเปลี่ยน (สลับเครื่อง/ล็อกอิน/เริ่มใหม่) → ตัวเลขและข้อสอบที่สุ่มต่อคนต้องคำนวณใหม่ */
+export const PLAYER_CHANGED_EVENT = "motionlab:player-changed";
+
 export function setPlayerId(id: string): void {
   if (typeof window === "undefined") return;
   try {
@@ -63,6 +66,7 @@ export function setPlayerId(id: string): void {
   } catch {
     // ignore storage errors
   }
+  window.dispatchEvent(new CustomEvent(PLAYER_CHANGED_EVENT));
 }
 
 // ---- สถานะการเชื่อมต่อ API (ให้ UI แสดงป้ายบอกผู้เล่น) ----
@@ -248,7 +252,15 @@ export type OutboxOp =
   | { t: "stage"; stage: number }
   | { t: "level"; stage: number; level: number }
   | { t: "quest"; quest: string }
-  | { t: "quiz"; stage: number; level: number; choice: string; correct: boolean }
+  | {
+      t: "quiz";
+      stage: number;
+      level: number;
+      score: number;
+      total: number;
+      passed: boolean;
+      attempt: number;
+    }
   | { t: "reset" };
 type StoredOp = OutboxOp & { id: string };
 
@@ -304,13 +316,26 @@ function runOp(op: OutboxOp): Promise<RequestResult<unknown>> {
       return request("PUT", `/api/players/${id}/levels/${op.stage}/${op.level}`);
     case "quest":
       return request("PUT", `/api/players/${id}/quests/${encodeURIComponent(op.quest)}`);
-    case "quiz":
+    case "quiz": {
+      // รายการเก่าที่ค้างใน outbox จากเวอร์ชันก่อน (ตอบทีละข้อ ก/ข/ค) ยังส่งได้ตามรูปแบบเดิม
+      const legacy = op as unknown as { choice?: string; correct?: boolean };
+      if (typeof legacy.choice === "string") {
+        return request("POST", `/api/players/${id}/quiz-attempts`, {
+          stage: op.stage,
+          level: op.level,
+          choice: legacy.choice,
+          correct: !!legacy.correct,
+        });
+      }
       return request("POST", `/api/players/${id}/quiz-attempts`, {
         stage: op.stage,
         level: op.level,
-        choice: op.choice,
-        correct: op.correct,
+        score: op.score,
+        total: op.total,
+        passed: op.passed,
+        attempt: op.attempt,
       });
+    }
     case "reset":
       return request("DELETE", `/api/players/${id}/progress`);
   }
@@ -356,8 +381,16 @@ export function saveQuest(questId: string): void {
   enqueue({ t: "quest", quest: questId });
 }
 
-export function saveQuizAttempt(stage: number, level: number, choice: string, correct: boolean): void {
-  enqueue({ t: "quiz", stage, level, choice, correct });
+/** ผลแบบทดสอบท้ายด่านย่อยหนึ่งรอบ (ส่งครั้งเดียวเมื่อตอบครบทุกข้อ) */
+export function saveQuizAttempt(
+  stage: number,
+  level: number,
+  score: number,
+  total: number,
+  passed: boolean,
+  attempt: number
+): void {
+  enqueue({ t: "quiz", stage, level, score, total, passed, attempt });
 }
 
 export function resetServerProgress(): void {
