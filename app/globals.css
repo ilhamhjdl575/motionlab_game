@@ -2018,3 +2018,49 @@ canvas {
     break-inside: avoid-page;
   }
 }
+
+/* ===== แบบทดสอบท้ายด่านย่อย (หลายข้อ) ===== */
+.quiz-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  overflow: hidden;
+  margin: 4px 0 8px;
+}
+.quiz-progress-fill {
+  height: 100%;
+  background: #4f46e5;
+  transition: width 0.25s ease;
+}
+.quiz-meta { font-size: 0.78rem; color: #475569; font-weight: 600; }
+.quiz-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 639px) {
+  .quiz-options-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.quiz-opt:disabled { cursor: default; }
+.quiz-num-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.quiz-num-input {
+  width: 160px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #c7d2fe;
+  font-family: inherit;
+  font-size: 1rem;
+}
+.quiz-num-unit { font-weight: 700; color: #3730a3; }
+.quiz-feedback.ok, .quiz-feedback.bad { display: block; margin-top: 10px; }
+.quiz-feedback.ok { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; }
+.quiz-feedback.bad { background: #fee2e2; color: #7f1d1d; border: 1px solid #dc2626; }
+.quiz-summary {
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 14px;
+  text-align: center;
+}
+.quiz-summary.pass { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+.quiz-summary.fail { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; }
+.quiz-score { font-size: 2.2rem; font-weight: 800; }

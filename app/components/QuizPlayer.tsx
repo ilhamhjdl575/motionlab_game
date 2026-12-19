@@ -1,11 +1,18 @@
 "use client";
 
-import { saveQuizAttempt } from "@/app/lib/api";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { saveQuizAttempt } from "@/app/lib/api";
 import { STAGES, StageId } from "@/app/lib/stages";
-import { QUIZZES, QUIZ_WRONG_MSG, QuizChoice } from "@/app/lib/quiz";
+import {
+  NumQuestion,
+  QuizQuestion,
+  buildQuiz,
+  checkNumeric,
+  parseNumeric,
+} from "@/app/lib/quiz";
+import { QuizAnswer, getQuizProgress, saveQuizAnswers } from "@/app/lib/quizStore";
 import {
   getCompletedLevelKeys,
   getCompletedStages,
@@ -14,11 +21,9 @@ import {
   markLevelCompleted,
   useProgress,
 } from "@/app/lib/progress";
-import {
-  LEVELS,
-  areLevelQuestsComplete,
-  getDoneQuestIds,
-} from "@/app/lib/quests";
+import { LEVELS, areLevelQuestsComplete, getDoneQuestIds } from "@/app/lib/quests";
+import { useVariantKey } from "@/app/lib/useVariantKey";
+import { renderVectorText } from "@/app/components/VectorText";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 
@@ -28,18 +33,46 @@ interface QuizPlayerProps {
   level: number;
 }
 
+const LETTERS = ["ก", "ข", "ค", "ง"];
+
+function fmtAnswer(n: number): string {
+  return String(Math.round(n * 10000) / 10000);
+}
+
+/** รอรู้ตัวผู้เล่นก่อน (ข้อสอบสุ่มต่อผู้เล่น) แล้วค่อยเริ่มแบบทดสอบ — กัน hydration ไม่ตรงกัน */
 export function QuizPlayer({ stage, level }: QuizPlayerProps) {
+  const variantKey = useVariantKey();
+  if (!variantKey) {
+    return (
+      <div className="game-shell">
+        <main className="main-container">
+          <div className="card" style={{ textAlign: "center", padding: "40px" }}>
+            กำลังเตรียมข้อสอบ...
+          </div>
+        </main>
+      </div>
+    );
+  }
+  return <QuizInner key={variantKey + stage + "-" + level} stage={stage} level={level} variantKey={variantKey} />;
+}
+
+function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey: string }) {
   const router = useRouter();
   const progress = useProgress();
-  const quiz = QUIZZES[stage][level];
   const stageInfo = STAGES.find((s) => s.id === stage)!;
   const levelInfo = LEVELS[stage][level];
   const nextLevel = level + 1 < LEVELS[stage].length ? level + 1 : null;
 
-  const [picked, setPicked] = useState<QuizChoice | null>(null);
-
   const authorized = isLevelUnlocked(stage, level, progress.levels, progress.stages);
-  const passed = isLevelCompleted(stage, level, progress.levels, progress.stages);
+  const passedBefore = isLevelCompleted(stage, level, progress.levels, progress.stages);
+
+  // ข้อที่ทำค้างไว้ (รีเฟรชแล้วทำต่อได้)
+  const [saved] = useState(() => getQuizProgress(stage, level));
+  const [attempt, setAttempt] = useState(saved.attempt);
+  const [answers, setAnswers] = useState<QuizAnswer[]>(saved.answers);
+  const [view, setView] = useState(saved.answers.length);
+  const [typed, setTyped] = useState("");
+  const [msg, setMsg] = useState("");
 
   useEffect(() => {
     // เช็กตรงจาก localStorage (ไม่ใช้ค่า snapshot ช่วง hydrate)
@@ -55,15 +88,66 @@ export function QuizPlayer({ stage, level }: QuizPlayerProps) {
     }
   }, [stage, level, router]);
 
-  const answer = (choice: QuizChoice) => {
-    setPicked(choice);
-    saveQuizAttempt(stage, level, choice, choice === quiz.correct);
-    if (choice === quiz.correct) {
-      markLevelCompleted(stage, level);
+  const quiz = useMemo(
+    () => buildQuiz(stage, level, levelInfo.format, attempt, variantKey),
+    [variantKey, stage, level, levelInfo.format, attempt]
+  );
+
+  const total = quiz.total;
+  const score = answers.filter((a) => a.correct).length;
+  const finished = answers.length >= total && view >= total;
+  const passed = score >= quiz.pass;
+
+  const record = (value: string, correct: boolean) => {
+    const next = [...answers, { value, correct }];
+    setAnswers(next);
+    saveQuizAnswers(stage, level, attempt, next);
+    if (next.length >= quiz.total) {
+      const s = next.filter((a) => a.correct).length;
+      const ok = s >= quiz.pass;
+      saveQuizAttempt(stage, level, s, quiz.total, ok, attempt + 1);
+      if (ok) markLevelCompleted(stage, level);
     }
   };
 
-  const isCorrect = picked === quiz.correct;
+  const answerMcq = (q: QuizQuestion, idx: number) => {
+    if (q.kind !== "mcq" || answers.length > view) return;
+    record(String(idx), idx === q.correct);
+  };
+
+  const submitNum = (q: NumQuestion) => {
+    if (answers.length > view) return;
+    if (typed.trim() === "") {
+      setMsg("⚠ พิมพ์คำตอบเป็นตัวเลขก่อน");
+      return;
+    }
+    if (parseNumeric(typed) === null) {
+      setMsg("⚠ กรอกเป็นตัวเลข เช่น 12 หรือ 1.5");
+      return;
+    }
+    const ok = checkNumeric(typed, q);
+    setMsg("");
+    record(typed.trim(), ok);
+  };
+
+  const next = () => {
+    setTyped("");
+    setMsg("");
+    setView((v) => v + 1);
+  };
+
+  const retry = () => {
+    const a = attempt + 1;
+    saveQuizAnswers(stage, level, a, []);
+    setAttempt(a);
+    setAnswers([]);
+    setView(0);
+    setTyped("");
+    setMsg("");
+  };
+
+  const q = !finished ? quiz.questions[view] : null;
+  const answered = q ? answers[view] : undefined;
 
   return (
     <div className="game-shell">
@@ -89,56 +173,131 @@ export function QuizPlayer({ stage, level }: QuizPlayerProps) {
           </div>
         ) : (
           <div className="quiz-box">
-            <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#4338ca" }}>
-              🧠 ทดสอบความเข้าใจ (Quick-Check) • ด่านย่อย {level + 1}/{LEVELS[stage].length} • {levelInfo.difficulty}
-            </div>
-            <div
-              className="quiz-question"
-              dangerouslySetInnerHTML={{ __html: "คำถาม: " + quiz.question }}
-            />
-            <div className="grid-3">
-              {quiz.options.map((opt) => (
-                <button
-                  key={opt.choice}
-                  className={`quiz-opt${
-                    picked === opt.choice
-                      ? opt.choice === quiz.correct
-                        ? " correct"
-                        : " wrong"
-                      : ""
-                  }`}
-                  onClick={() => answer(opt.choice)}
-                >
-                  {opt.label}
-                </button>
-              ))}
+            <div className="quiz-header-row">
+              <div style={{ fontSize: "0.76rem", fontWeight: 700, color: "#4338ca" }}>
+                🧠 ทดสอบความเข้าใจ • ด่านย่อย {level + 1}/{LEVELS[stage].length} • {levelInfo.difficulty}
+              </div>
+              <div style={{ fontSize: "0.76rem", color: "#475569" }}>
+                ผ่านเมื่อตอบถูก {quiz.pass}/{quiz.total} ข้อ{attempt > 0 ? ` • ครั้งที่ ${attempt + 1}` : ""}
+              </div>
             </div>
 
-            {picked && (
+            <div
+              className="quiz-progress-track"
+              role="progressbar"
+              aria-valuenow={Math.min(answers.length, total)}
+              aria-valuemin={0}
+              aria-valuemax={total}
+            >
               <div
-                className="quiz-feedback"
-                style={
-                  isCorrect
-                    ? {
-                        display: "block",
-                        background: "#dcfce7",
-                        color: "#14532d",
-                        border: "1px solid #16a34a",
-                      }
-                    : {
-                        display: "block",
-                        background: "#fee2e2",
-                        color: "#7f1d1d",
-                        border: "1px solid #dc2626",
-                      }
-                }
-                {...(isCorrect
-                  ? { dangerouslySetInnerHTML: { __html: quiz.successMsg } }
-                  : { children: QUIZ_WRONG_MSG })}
+                className="quiz-progress-fill"
+                style={{ width: `${(Math.min(answers.length, total) / total) * 100}%` }}
               />
+            </div>
+
+            {!finished && q && (
+              <>
+                <div className="quiz-meta">
+                  ข้อ {view + 1}/{total} • ถูกแล้ว {score} ข้อ
+                </div>
+                <div className="quiz-question">{renderVectorText(q.text)}</div>
+
+                {q.kind === "mcq" ? (
+                  <div className="quiz-options-grid">
+                    {q.options.map((opt, i) => {
+                      const picked = answered ? Number(answered.value) === i : false;
+                      const cls = answered
+                        ? i === q.correct
+                          ? " correct"
+                          : picked
+                          ? " wrong"
+                          : ""
+                        : "";
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          className={`quiz-opt${cls}`}
+                          disabled={!!answered}
+                          onClick={() => answerMcq(q, i)}
+                        >
+                          <b style={{ marginRight: 6 }}>{LETTERS[i]}.</b>
+                          {renderVectorText(opt)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="quiz-num-row">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      className="quiz-num-input"
+                      value={answered ? answered.value : typed}
+                      disabled={!!answered}
+                      onChange={(e) => setTyped(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && submitNum(q)}
+                      placeholder="พิมพ์คำตอบ"
+                      aria-label="คำตอบ"
+                    />
+                    <span className="quiz-num-unit">{q.unit}</span>
+                    {!answered && (
+                      <button type="button" className="btn btn-green" onClick={() => submitNum(q)}>
+                        ตรวจคำตอบ
+                      </button>
+                    )}
+                  </div>
+                )}
+                {msg && !answered && <div className="level-msg">{msg}</div>}
+
+                {answered && (
+                  <>
+                    <div className={`quiz-feedback ${answered.correct ? "ok" : "bad"}`}>
+                      {answered.correct ? "✅ ถูกต้อง! " : "❌ ยังไม่ถูก "}
+                      {q.kind === "num" && !answered.correct && (
+                        <b>คำตอบที่ถูกคือ {fmtAnswer(q.answer)} {q.unit}. </b>
+                      )}
+                      {renderVectorText(q.explain)}
+                    </div>
+                    <div className="level-actions" style={{ marginTop: 10 }}>
+                      <button type="button" className="btn btn-green" onClick={next}>
+                        {view + 1 >= total ? "ดูผลคะแนน ▶" : "ข้อต่อไป ▶"}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </>
             )}
 
-            {passed && (
+            {finished && (
+              <div className={`quiz-summary ${passed ? "pass" : "fail"}`}>
+                <div className="quiz-score">
+                  {score}/{total}
+                </div>
+                <div style={{ fontWeight: 800 }}>
+                  {passed ? "🎉 ผ่านแบบทดสอบ!" : "ยังไม่ผ่าน ลองอีกครั้งนะ"}
+                </div>
+                <div style={{ fontSize: "0.85rem" }}>
+                  ต้องตอบถูกอย่างน้อย {quiz.pass} ข้อ จาก {total} ข้อ
+                </div>
+                {!passed && (
+                  <div className="level-actions" style={{ justifyContent: "center", marginTop: 10 }}>
+                    <button type="button" className="btn btn-green" onClick={retry}>
+                      🔁 ทำใหม่ (ข้อเดิม สลับลำดับ)
+                    </button>
+                    <Link
+                      href={`/lab/${stage}/${level + 1}`}
+                      className="btn btn-slate"
+                      style={{ textDecoration: "none" }}
+                    >
+                      🔬 กลับไปทดลองก่อน
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {(passedBefore || (finished && passed)) && (
               <div className="stage-clear-banner">
                 <div>
                   <div style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}>
