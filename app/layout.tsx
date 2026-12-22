@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Mali, Prompt } from "next/font/google";
 import "./globals.css";
+import "./dark.css";
 
 const prompt = Prompt({
   subsets: ["thai", "latin"],
@@ -16,6 +17,7 @@ const mali = Mali({
 });
 import { ProgressSync } from "@/app/components/ProgressSync";
 import { Notifier } from "@/app/components/Notifier";
+import { ThemeToggle } from "@/app/components/ThemeToggle";
 import { ApiStatusBadge } from "@/app/components/ApiStatusBadge";
 
 export const metadata: Metadata = {
@@ -31,11 +33,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th" className={`${prompt.variable} ${mali.variable}`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("motionlab-theme");if(!t&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <ProgressSync />
         {children}
         <ApiStatusBadge />
         <Notifier />
+        <ThemeToggle />
       </body>
     </html>
   );

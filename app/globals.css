@@ -16,6 +16,17 @@
     --red-light: #fee2e2;
     --indigo-primary: #4f46e5;
     --indigo-light: #e0e7ff;
+    --bg-subtle: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --amber-light: #fef3c7;
+    --text-heading-blue: #1e40af;
+    --text-heading-indigo: #3730a3;
+    --text-blue-dark: #1d4ed8;
+    --text-purple: #7e22ce;
+    --text-emerald: #047857;
+    --text-amber-dark: #92400e;
+    --text-orange-dark: #c2410c;
+    --text-red-dark: #b91c1c;
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
     --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
     --radius-md: 12px;
