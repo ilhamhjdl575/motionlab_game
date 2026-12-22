@@ -131,7 +131,14 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
   const levelInfo = levels[level];
   const stageInfo = STAGES.find((s) => s.id === stage)!;
 
-  const authorized = isLevelUnlocked(stage, level, progress.levels, progress.stages);
+  // false ตอน SSR/hydrate, true หลัง mount — กัน mismatch จาก sessionStorage (โหมดครู) ที่อ่านได้เฉพาะฝั่งไคลเอนต์
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+  const authorized =
+    hydrated && isLevelUnlocked(stage, level, progress.levels, progress.stages);
   const levelDone = isLevelCompleted(stage, level, progress.levels, progress.stages);
   const nextLevel = level + 1 < levels.length ? level + 1 : null;
 
@@ -302,7 +309,9 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
         }
       />
 
-      {!authorized ? (
+      {!hydrated ? (
+        <main className="main-container" />
+      ) : !authorized ? (
         <main className="main-container">
           <div className="card" style={{ textAlign: "center", padding: "40px" }}>
             <div style={{ fontSize: "2rem", marginBottom: "8px" }}><Lock className="ic" /></div>
