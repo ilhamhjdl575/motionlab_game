@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { getStore } from "@/app/lib/teacherMode";
 import { Gamepad2 } from "lucide-react";
 import { confetti, playSfx } from "@/app/lib/fx";
@@ -30,9 +30,36 @@ function writeSolved(lab: string, solved: number[]): void {
     const all = JSON.parse(getStore().getItem(SOLVED_KEY) ?? "{}") as Record<string, number[]>;
     all[lab] = solved;
     getStore().setItem(SOLVED_KEY, JSON.stringify(all));
+    window.dispatchEvent(new CustomEvent("motionlab:challenge-solved"));
   } catch {
     // ignore
   }
+}
+
+const SOLVED_EVENT = "motionlab:challenge-solved";
+
+function subscribeSolved(cb: () => void) {
+  window.addEventListener(SOLVED_EVENT, cb);
+  window.addEventListener("motionlab:teacher-mode", cb);
+  return () => {
+    window.removeEventListener(SOLVED_EVENT, cb);
+    window.removeEventListener("motionlab:teacher-mode", cb);
+  };
+}
+
+function solvedRaw(): string {
+  try {
+    return getStore().getItem(SOLVED_KEY) ?? "{}";
+  } catch {
+    return "{}";
+  }
+}
+
+/** จำนวนโจทย์ที่ทำถูกแล้วต่อห้อง (ใช้ในหน้ารวมโหมดท้าทาย) */
+export function useSolvedCounts(): Record<string, number> {
+  const raw = useSyncExternalStore(subscribeSolved, solvedRaw, () => "{}");
+  const all = JSON.parse(raw) as Record<string, number[]>;
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, Array.isArray(v) ? v.length : 0]));
 }
 
 /** โหมดท้าทายแบบเกมที่ใช้ร่วมกันทุกห้องทดลอง (ฝึกเพิ่ม ไม่กระทบดาว/ภารกิจ/ความคืบหน้า) */

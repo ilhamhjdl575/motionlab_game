@@ -30,6 +30,7 @@ import { remapRows, resetLevelState } from "@/app/lib/levelStore";
 import { setRound } from "@/app/lib/variant";
 import { isTeacherMode } from "@/app/lib/teacherMode";
 import { clearStars, mergeStars } from "@/app/lib/stars";
+import { clearBosses, mergeBosses } from "@/app/lib/bossStore";
 import { mergeStreak } from "@/app/lib/streak";
 
 // ฐานข้อมูลเป็นแหล่งความจริงหลัก (แนวทางใหม่) — ผู้เล่นที่มีความคืบหน้าในเครื่องมาก่อนหน้านี้
@@ -127,8 +128,10 @@ export function ProgressSync() {
         if (rewards) {
           if (hadLocal && stageSet.size === 0 && levelSet.size === 0 && questSet.size === 0) {
             clearStars();
+            clearBosses();
           }
           mergeStars(rewards.stars);
+          mergeBosses(rewards.bosses ?? []);
           mergeStreak(rewards.streak);
         }
         window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));

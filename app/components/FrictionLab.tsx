@@ -1,6 +1,5 @@
 "use client";
 
-import { FrictionChallenge } from "@/app/components/FrictionChallenge";
 import React from "react";
 import { MoveRight, RotateCcw, Timer } from "lucide-react";
 import {
@@ -189,7 +188,6 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
           </div>
         </div>
       </div>
-      <FrictionChallenge />
     </section>
   );
 }

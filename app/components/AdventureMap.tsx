@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Lock, Medal } from "lucide-react";
 import { STAGES } from "@/app/lib/stages";
+import type { BossId } from "@/app/lib/bossStore";
 
 export interface MapNode {
   id: number;
@@ -13,7 +14,7 @@ export interface MapNode {
 }
 
 /** แผนที่ผจญภัย: เส้นทางเชื่อม 6 หัวข้อ ปลดล็อกแล้วสว่าง ผ่านแล้วได้เหรียญ */
-export function AdventureMap({ nodes }: { nodes: MapNode[] }) {
+export function AdventureMap({ nodes, defeated = [] }: { nodes: MapNode[]; defeated?: BossId[] }) {
   const current = nodes.find((n) => n.unlocked && !n.completed)?.id;
   return (
     <nav className="adv-map" aria-label="แผนที่ผจญภัย">
@@ -26,7 +27,7 @@ export function AdventureMap({ nodes }: { nodes: MapNode[] }) {
               {n.completed ? <Medal className="ic" /> : n.unlocked ? <span>{info.icon}</span> : <Lock className="ic" />}
             </span>
             <span className="adv-label">หัวข้อ {n.id}</span>
-            <span className="adv-sub">{n.done}/{n.total}</span>
+            <span className="adv-sub">{n.done}/{n.total}{defeated.includes(String(n.id) as BossId) ? " 🏅" : ""}</span>
           </>
         );
         return (

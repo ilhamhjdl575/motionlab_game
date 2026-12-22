@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { Flame, Globe, Library, Lock, Pencil, RefreshCw, Medal, Smartphone, Target, UserRound, Zap } from "lucide-react";
+import { Flame, Gamepad2, Globe, Library, Lock, Pencil, RefreshCw, Medal, Smartphone, Target, UserRound, Zap } from "lucide-react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
@@ -17,6 +17,8 @@ import { LEVELS } from "@/app/lib/quests";
 import { AdventureMap } from "@/app/components/AdventureMap";
 import { playerLevel, useStars } from "@/app/lib/stars";
 import { useStreak } from "@/app/lib/streak";
+import { FINAL_BOSS_XP, isBossUnlockedFor, useDefeatedBosses } from "@/app/lib/bossStore";
+import { BOSS_META } from "@/app/lib/bosses";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
@@ -35,6 +37,7 @@ export default function SelectStagePage() {
   const completedStages = progress.stages;
   const { xp } = useStars();
   const streak = useStreak();
+  const defeatedBosses = useDefeatedBosses();
   const pl = playerLevel(xp);
   const [syncOpen, setSyncOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -95,6 +98,9 @@ export default function SelectStagePage() {
           <>
             <Link href="/guide" className="btn-law-guide" style={{ textDecoration: "none" }}>
               <span><Library className="ic" /></span> <span>Guideline Book</span>
+            </Link>
+            <Link href="/challenge" className="btn-law-guide" style={{ textDecoration: "none" }}>
+              <span><Gamepad2 className="ic" /></span> <span>โหมดท้าทาย</span>
             </Link>
             <Link href="/" className="nav-link-btn">
               ← กลับหน้าแรก
@@ -190,6 +196,7 @@ export default function SelectStagePage() {
         </div>
 
         <AdventureMap
+          defeated={defeatedBosses}
           nodes={STAGES.map((st) => ({
             id: st.id,
             unlocked: isStageUnlocked(st.id, completedStages),
@@ -318,6 +325,25 @@ export default function SelectStagePage() {
             );
           })}
         </div>
+        {(() => {
+          const finalOpen = isBossUnlockedFor("final", () => true, defeatedBosses);
+          const finalDone = defeatedBosses.includes("final");
+          const left = 6 - defeatedBosses.filter((d) => d !== "final").length;
+          return (
+            <article className={`stage-card boss-card${finalDone ? " defeated" : ""}${!finalOpen ? " locked" : ""}`} style={{ marginTop: 18 }} data-testid="final-boss-card">
+              <h2 style={{ fontSize: "1.2rem", fontWeight: 800 }}>{BOSS_META.final.icon} {BOSS_META.final.title}</h2>
+              <p style={{ fontSize: "0.86rem", color: "#475569", margin: "6px 0 12px" }}>
+                {BOSS_META.final.subtitle} · รางวัล +{FINAL_BOSS_XP} XP และตราราชาห้องทดลอง
+              </p>
+              {finalOpen ? (
+                <Link href="/boss/final" className="stage-play-btn"><span>⚔</span><span>{finalDone ? "เล่นบอสรวมอีกครั้ง (ปราบแล้ว 👑)" : "ท้าบอสรวมทุกหัวข้อ"}</span></Link>
+              ) : (
+                <button type="button" disabled className="stage-play-btn locked"><span><Lock className="ic" /></span><span>ปราบบอสหัวข้อให้ครบก่อน (เหลืออีก {left} ตัว)</span></button>
+              )}
+            </article>
+          );
+        })()}
+
       </main>
 
       {syncOpen && <DeviceSyncModal onClose={() => setSyncOpen(false)} />}

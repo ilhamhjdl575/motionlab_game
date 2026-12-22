@@ -15,6 +15,9 @@ import {
   useProgress,
 } from "@/app/lib/progress";
 import { playerLevel, useStars } from "@/app/lib/stars";
+import { BOSS_META } from "@/app/lib/bosses";
+import { BOSS_XP, useDefeatedBosses, type BossId } from "@/app/lib/bossStore";
+import { useTeacherMode } from "@/app/lib/useTeacherMode";
 import { Mascot } from "@/app/components/Mascot";
 import { STAGE_STORY } from "@/app/lib/mascotLines";
 import { GameHeader } from "@/app/components/GameHeader";
@@ -28,11 +31,16 @@ export function TopicLevels({ stage }: { stage: StageId }) {
   const levels = LEVELS[stage];
   const { starsOf, xp } = useStars();
   const pl = playerLevel(xp);
+  const defeatedBosses = useDefeatedBosses();
+  const bossId = String(stage) as BossId;
+  const teacher = useTeacherMode();
+  const bossDone = defeatedBosses.includes(bossId);
 
   const topicUnlocked = isStageUnlocked(stage, progress.stages);
   const doneCount = levels.filter((_, i) =>
     isLevelCompleted(stage, i, progress.levels, progress.stages)
   ).length;
+  const bossOpen = teacher || doneCount >= levels.length;
 
   useEffect(() => {
     // หัวข้อยังไม่ปลดล็อก → กลับหน้าเลือกหัวข้อ (อ่านตรงจาก localStorage)
@@ -192,6 +200,20 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                 </article>
               );
             })}
+            <article className={`stage-card boss-card${bossDone ? " defeated" : ""}${!bossOpen ? " locked" : ""}`} data-stage={stage} data-testid="boss-card">
+              <div>
+                <span style={{ fontSize: "1.6rem", fontWeight: 800 }}>{BOSS_META[bossId].icon} ด่านบอส</span>
+                <h2 style={{ fontSize: "1.12rem", fontWeight: 800, margin: "8px 0 6px" }}>{BOSS_META[bossId].title}</h2>
+                <p style={{ fontSize: "0.84rem", color: "#475569", lineHeight: 1.55, marginBottom: 14 }}>
+                  {BOSS_META[bossId].subtitle} · ด่านโบนัสไม่บังคับ รางวัล +{BOSS_XP} XP และเหรียญบอส
+                </p>
+              </div>
+              {bossOpen ? (
+                <Link href={`/boss/${stage}`} className="stage-play-btn"><span>⚔</span><span>{bossDone ? "ปราบแล้ว 🏅 เล่นอีกครั้ง" : "ท้าด่านบอส"}</span></Link>
+              ) : (
+                <button type="button" disabled className="stage-play-btn locked"><span><Lock className="ic" /></span><span>ผ่านด่านย่อยอีก {levels.length - doneCount} ด่านเพื่อเปิดบอส</span></button>
+              )}
+            </article>
           </div>
         )}
       </main>

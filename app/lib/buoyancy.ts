@@ -82,8 +82,9 @@ function setActive(prefix: string, keys: string[], active: string): void {
 }
 
 /** สถานะการตั้งค่าปัจจุบัน (อ่านอย่างเดียว) ใช้กับโหมดท้าทาย */
-export function getBuoyancyInfo(): { material: MaterialKey; liquid: LiquidKey; rhoObj: number; rhoLiq: number } {
+export function getBuoyancyInfo(): { material: MaterialKey; liquid: LiquidKey; rhoObj: number; rhoLiq: number; volume: number } {
   return {
+    volume: bState.volume,
     material: bState.material,
     liquid: bState.liquid,
     rhoObj: MATERIALS[bState.material].rho,

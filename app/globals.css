@@ -2264,5 +2264,31 @@ button, .btn, .stage-card, .adv-map, .quiz-options-grid { user-select: none; -we
 .challenge-actions { display: flex; gap: 8px; }
 .hero-title, .select-main h1, .select-main h2 { text-wrap: balance; }
 
-/* ด่านแบบนำทางล็อกตัวควบคุมไว้ → ซ่อนโหมดท้าทาย (จะแก้ค่าไม่ได้) */
-.lab-workspace-main[data-level-format="guided"] .challenge-box { display: none; }
+/* ===== ด่านบอส ===== */
+.boss-panel { background: #fff; border: 2px solid #fca5a5; border-radius: 20px; padding: 14px; box-shadow: var(--shadow-sm); position: relative; }
+.boss-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; padding-right: 44px; }
+.boss-icon { font-size: 2rem; }
+.boss-title { font-family: var(--font-head); font-weight: 800; color: #b91c1c; line-height: 1.2; }
+.boss-sub { font-size: 0.78rem; color: #64748b; font-weight: 600; }
+.boss-hp { height: 14px; background: #fee2e2; border-radius: 999px; overflow: hidden; border: 1px solid #fecaca; margin-bottom: 10px; }
+.boss-hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #f97316); transition: width 0.5s ease; }
+.boss-steps { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; padding: 0; }
+.boss-steps li { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: #94a3b8; }
+.boss-steps li.done { color: #16a34a; }
+.boss-steps li.now { color: #0f172a; }
+.boss-num { width: 18px; height: 18px; border-radius: 50%; background: #e2e8f0; display: inline-grid; place-items: center; font-size: 0.7rem; }
+.boss-steps li.now .boss-num { background: #ef4444; color: #fff; }
+.boss-task { background: #fff7ed; border: 2px dashed #fdba74; border-radius: 14px; padding: 10px 12px; }
+.boss-task p { font-size: 0.9rem; font-weight: 600; color: #431407; margin: 6px 0 10px; line-height: 1.5; }
+.boss-task-lab { font-size: 0.78rem; font-weight: 800; color: #c2410c; }
+.boss-answer { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 700; }
+.boss-answer input { flex: 1; min-width: 0; padding: 8px 10px; border: 2px solid #cbd5e1; border-radius: 10px; font: inherit; }
+.boss-msg { margin-top: 8px; padding: 8px 10px; border-radius: 12px; font-size: 0.84rem; font-weight: 600; }
+.boss-msg.ok { background: #dcfce7; color: #166534; }
+.boss-msg.bad { background: #fef2f2; color: #991b1b; }
+.boss-locked { font-weight: 700; color: #475569; padding: 8px 0; }
+.boss-win { text-align: center; font-weight: 700; color: #92400e; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.boss-win-title { font-family: var(--font-head); font-size: 1.15rem; color: #b45309; }
+.boss-mascot { position: absolute; top: -18px; right: 8px; }
+.boss-card { border-color: #fca5a5 !important; background: linear-gradient(135deg, #fff, #fef2f2); }
+.boss-card.defeated { border-color: #fbbf24 !important; background: linear-gradient(135deg, #fff, #fffbeb); }

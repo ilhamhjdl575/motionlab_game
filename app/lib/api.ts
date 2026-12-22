@@ -167,6 +167,8 @@ export function fetchServerQuests() {
 /** ดาวต่อด่าน ("หัวข้อ-ด่านเริ่มที่0" → 1..3) และ streak ที่เซิร์ฟเวอร์เก็บไว้ */
 export interface Rewards {
   stars: Record<string, number>;
+  /** บอสที่ปราบแล้ว ("1".."6", "final") — เซิร์ฟเวอร์รุ่นเก่าไม่ส่งมา */
+  bosses?: string[];
   streak: { last: string; count: number } | null;
 }
 
@@ -252,6 +254,7 @@ export interface GoogleAuthResponse {
   completedLevels: string[];
   doneQuestIds: string[];
   stars?: Record<string, number>;
+  bosses?: string[];
   streak?: { last: string; count: number } | null;
 }
 
@@ -285,6 +288,7 @@ export type OutboxOp =
     }
   | { t: "stars"; stage: number; level: number; stars: number }
   | { t: "streak"; last: string; count: number }
+  | { t: "boss"; boss: string }
   | { t: "reset" };
 type StoredOp = OutboxOp & { id: string };
 
@@ -362,6 +366,8 @@ function runOp(op: OutboxOp): Promise<RequestResult<unknown>> {
     }
     case "stars":
       return request("PUT", `/api/players/${id}/stars/${op.stage}/${op.level}`, { stars: op.stars });
+    case "boss":
+      return request("PUT", `/api/players/${id}/bosses/${encodeURIComponent(op.boss)}`);
     case "streak":
       return request("PUT", `/api/players/${id}/streak`, { last: op.last, count: op.count });
     case "reset":
@@ -424,6 +430,11 @@ export function saveQuizAttempt(
 /** ดาวที่ดีที่สุดของด่านย่อย (level เริ่มที่ 0) */
 export function saveStars(stage: number, level: number, stars: number): void {
   enqueue({ t: "stars", stage, level, stars });
+}
+
+/** ปราบบอสแล้ว ("1".."6" หรือ "final") */
+export function saveBoss(bossId: string): void {
+  enqueue({ t: "boss", boss: bossId });
 }
 
 export function saveStreak(last: string, count: number): void {

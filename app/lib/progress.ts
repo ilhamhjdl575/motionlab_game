@@ -6,6 +6,7 @@ import { resetLevelState } from "@/app/lib/levelStore";
 import { resetQuizState } from "@/app/lib/quizStore";
 import { bumpRound, setRound } from "@/app/lib/variant";
 import { clearStars, replaceStars } from "@/app/lib/stars";
+import { clearBosses, replaceBosses } from "@/app/lib/bossStore";
 import { replaceStreak } from "@/app/lib/streak";
 import {
   clearOutbox,
@@ -213,6 +214,7 @@ export function resetProgress(): void {
   resetLevelState();
   resetQuizState();
   clearStars();
+  clearBosses();
   bumpRound();
   resetServerProgress();
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
@@ -334,6 +336,7 @@ export async function switchPlayerAccount(
   replaceCompletedLevels(snapshot.completedLevels);
   replaceDoneQuests(snapshot.doneQuestIds);
   replaceStars(snapshot.rewards?.stars);
+  replaceBosses(snapshot.rewards?.bosses);
   replaceStreak(snapshot.rewards?.streak);
   setRound(snapshot.round);
   resetLevelState();
@@ -363,7 +366,7 @@ export async function completeGoogleLogin(
     };
   }
 
-  const { playerId, fullName, email, completedStages, completedLevels, doneQuestIds, stars, streak } = authRes.data;
+  const { playerId, fullName, email, completedStages, completedLevels, doneQuestIds, stars, bosses, streak } = authRes.data;
 
   clearOutbox();
   setPlayerId(playerId);
@@ -371,6 +374,7 @@ export async function completeGoogleLogin(
   replaceCompletedLevels(completedLevels ?? []);
   replaceDoneQuests(doneQuestIds ?? []);
   replaceStars(stars);
+  replaceBosses(bosses);
   replaceStreak(streak);
   resetLevelState();
   // รอบการสุ่มของบัญชีนี้ (ดึงจากเซิร์ฟเวอร์ ไม่ทิ้งไว้เป็นของบัญชีเดิม)
@@ -413,6 +417,7 @@ export function startFreshGuest(): void {
   replaceCompletedLevels([]);
   replaceDoneQuests([]);
   clearStars();
+  clearBosses();
   replaceStreak(null);
   resetLevelState();
   setStoredProfile({ fullName: null, authType: "guest", email: null });

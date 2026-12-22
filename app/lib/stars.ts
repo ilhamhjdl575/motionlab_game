@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { getStore } from "@/app/lib/teacherMode";
 import type { StageId } from "@/app/lib/stages";
 import { saveStars } from "@/app/lib/api";
+import { BOSS_EVENT, getBossXp } from "@/app/lib/bossStore";
 
 /** ดาว (1–3) ต่อด่านย่อย เก็บคะแนนดีที่สุด — เก็บในเครื่องเท่านั้น (ไม่ซิงก์เซิร์ฟเวอร์) */
 const KEY = "motionlab_stars_v1";
@@ -93,7 +94,7 @@ export function getStars(stage: StageId, level: number): number {
 }
 
 export function getXp(): number {
-  return Object.values(read()).reduce((s, n) => s + n * XP_PER_STAR, 0);
+  return Object.values(read()).reduce((s, n) => s + n * XP_PER_STAR, 0) + getBossXp();
 }
 
 export function playerLevel(xp: number): { level: number; into: number; need: number } {
@@ -102,23 +103,26 @@ export function playerLevel(xp: number): { level: number; into: number; need: nu
 
 function subscribe(cb: () => void) {
   window.addEventListener(STARS_EVENT, cb);
+  window.addEventListener(BOSS_EVENT, cb);
   window.addEventListener("motionlab:teacher-mode", cb);
   return () => {
     window.removeEventListener(STARS_EVENT, cb);
+    window.removeEventListener(BOSS_EVENT, cb);
     window.removeEventListener("motionlab:teacher-mode", cb);
   };
 }
 
 /** ค่าเป็น string เพื่อให้ useSyncExternalStore เทียบเท่ากันได้ */
 export function useStarsRaw(): string {
-  return useSyncExternalStore(subscribe, () => JSON.stringify(read()), () => "{}");
+  // รวม XP ของบอสไว้ในค่าเดียวกัน เพื่อให้ re-render เมื่อบอสเปลี่ยน
+  return useSyncExternalStore(subscribe, () => JSON.stringify({ s: read(), b: getBossXp() }), () => '{"s":{},"b":0}');
 }
 
 export function useStars(): { starsOf: (stage: StageId, level: number) => number; xp: number } {
   const raw = useStarsRaw();
-  const all = JSON.parse(raw) as Record<string, number>;
+  const { s: all, b } = JSON.parse(raw) as { s: Record<string, number>; b: number };
   return {
-    starsOf: (s, l) => all[k(s, l)] ?? 0,
-    xp: Object.values(all).reduce((a, n) => a + n * XP_PER_STAR, 0),
+    starsOf: (st, l) => all[k(st, l)] ?? 0,
+    xp: Object.values(all).reduce((a, n) => a + n * XP_PER_STAR, 0) + b,
   };
 }

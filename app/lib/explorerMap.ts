@@ -106,6 +106,26 @@ function startStepAnim(dx: number, dy: number): boolean {
   return true;
 }
 
+/** สถานะการเดินปัจจุบัน (อ่านอย่างเดียว) ใช้กับด่านบอส ระยะ/การกระจัดเป็นเมตร (ช่องละ 10 m) */
+export function getMapInfo(): {
+  atGoal: boolean;
+  distance: number;
+  displacement: number;
+  goalDisplacement: number;
+  speed: number;
+} {
+  const last = mapState.path[mapState.path.length - 1];
+  const idle = !mapState.anim && mapState.moveQueue.length === 0;
+  const s = mapState.path[0];
+  return {
+    atGoal: idle && last.x === mapState.goal.x && last.y === mapState.goal.y,
+    distance: (mapState.path.length - 1) * 10,
+    displacement: Math.hypot(last.x - s.x, last.y - s.y) * 10,
+    goalDisplacement: Math.hypot(mapState.goal.x - mapState.start.x, mapState.goal.y - mapState.start.y) * 10,
+    speed: mapState.walkSpeed,
+  };
+}
+
 export function setExplorerSpeed(speed: number): void {
   mapState.walkSpeed = speed;
   [5, 10, 20].forEach((s) => {
@@ -202,7 +222,8 @@ function setMission(mission: number): void {
 /** ภารกิจปัจจุบัน = ข้อแรกที่ยังไม่เสร็จในด่านย่อยที่กำลังเล่น (ถ้าครบแล้วกลับไปข้อแรกของด่านย่อย) */
 function syncMissionWithProgress(): void {
   const lv = getActiveLevel();
-  if (!lv || lv.stage !== 2) return;
+  // index < 0 = เล่นอิสระ/ด่านบอส (ไม่ผูกกับภารกิจของด่านย่อย)
+  if (!lv || lv.stage !== 2 || lv.index < 0) return;
   const next =
     firstUnfinishedInLevel(2, lv.index, getDoneQuestIds()) ??
     firstQuestOfLevel(2, lv.index);
