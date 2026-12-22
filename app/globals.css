@@ -4730,3 +4730,534 @@ a.ow-stop:hover .ow-node-col.is-low {
     text-align: center;
   }
 }
+
+
+/* ========================================================================= */
+/* Game Title Homepage (/) — Hero Showcase, 3D Start Button & 6-Zone Preview */
+/* ========================================================================= */
+.home-title-shell {
+  background-color: #eff6ff;
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.24) 0%, transparent 40%),
+    radial-gradient(circle at 50% 95%, rgba(74, 222, 128, 0.16) 0%, transparent 45%),
+    radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+}
+
+.home-hero-main {
+  flex: 1;
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+  gap: 24px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .home-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.home-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.home-badge {
+  margin-bottom: 14px;
+}
+
+.home-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.home-logo-chip {
+  width: 76px;
+  height: 76px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 2.5px solid #bfdbfe;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 0 rgba(37, 99, 235, 0.16), 0 12px 24px rgba(37, 99, 235, 0.16);
+}
+
+.home-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #2563eb;
+  margin-bottom: 2px;
+}
+
+.home-title {
+  margin-bottom: 0;
+  font-size: clamp(1.8rem, 3.6vw, 2.55rem);
+  line-height: 1.16;
+}
+
+.home-subtitle {
+  font-size: 0.98rem;
+  color: #334155;
+  line-height: 1.65;
+  margin-bottom: 22px;
+  max-width: 560px;
+}
+
+.home-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* ปุ่มเริ่มเกม Hero 3D พร้อมแสงแวบ */
+.btn-start-hero {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #4ade80;
+  padding: 12px 26px 12px 14px;
+  border-radius: 20px;
+  gap: 12px;
+  cursor: pointer;
+  background: linear-gradient(135deg, #22c55e 0%, #16a34a 55%, #059669 100%);
+  box-shadow: 0 7px 0 #166534, 0 16px 30px rgba(22, 163, 74, 0.36);
+}
+
+.btn-start-hero::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 45%;
+  height: 140%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-22deg);
+  animation: hero-sheen 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes hero-sheen {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+.start-play-disc {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #16a34a;
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.15rem;
+  box-shadow: 0 3px 0 rgba(22, 101, 52, 0.25);
+}
+
+.start-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.start-btn-main {
+  font-family: var(--font-head);
+  font-size: 1.22rem;
+  font-weight: 800;
+}
+
+.start-btn-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.9;
+  letter-spacing: 0.04em;
+}
+
+.start-sparkle {
+  font-size: 1.1rem;
+  color: #fef08a;
+}
+
+.home-quick-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid #cbd5e1;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* การ์ดฉากจำลองเกมฝั่งขวา */
+.home-stage-showcase {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 2.5px solid #93c5fd;
+  border-radius: 26px;
+  padding: 14px;
+  box-shadow: 0 9px 0 rgba(37, 99, 235, 0.14), 0 18px 34px rgba(15, 23, 42, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-showcase-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #1d4ed8;
+  padding: 0 4px;
+}
+
+.home-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+}
+
+.hero-art-scene {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 18px;
+  border: 2px solid #bae6fd;
+}
+
+.hero-ball-shadow {
+  animation: hero-shadow-move 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes hero-shadow-move {
+  0%, 100% { transform: translateX(-10px); }
+  50% { transform: translateX(10px); }
+}
+
+.home-mascot-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #eff6ff;
+  border: 1.5px solid #bfdbfe;
+}
+
+.home-mascot-name {
+  font-family: var(--font-head);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 2px;
+}
+
+.home-mascot-card p {
+  font-size: 0.82rem;
+  color: #334155;
+  line-height: 1.45;
+}
+
+/* แถบตัวอย่าง 6 โซน */
+.home-worlds-preview {
+  background: rgba(255, 255, 255, 0.86);
+  border: 2px solid #cbd5e1;
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 6px 0 rgba(15, 23, 42, 0.06), 0 12px 24px rgba(15, 23, 42, 0.05);
+}
+
+.home-worlds-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.home-worlds-head h2 {
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.home-worlds-head span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.home-worlds-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .home-worlds-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .home-worlds-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-hero-main {
+    padding: 18px 12px 36px;
+  }
+  .home-cta-group {
+    width: 100%;
+  }
+  .btn-start-hero,
+  .home-cta-group .btn-guide-game {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.home-world-mini {
+  background: linear-gradient(180deg, #ffffff 0%, var(--w-light, #f8fafc) 100%);
+  border: 2px solid var(--w-border, #cbd5e1);
+  border-top: 5px solid var(--w-primary, #0284c7);
+  border-radius: 16px;
+  padding: 10px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.06);
+  transition: transform 0.14s ease;
+}
+
+.home-world-mini:hover {
+  transform: translateY(-3px);
+}
+
+.home-mini-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.home-mini-icon {
+  font-size: 1.45rem;
+}
+
+.home-mini-formula {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #fde047;
+}
+
+.home-mini-zone {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: var(--w-primary, #0284c7);
+}
+
+.home-mini-name {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.25;
+}
+
+.home-mini-ex {
+  font-size: 0.72rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+
+/* ========================================================================= */
+/* Unified 3D Game Modal System (All Modals + SweetAlert2 Dialogs)           */
+/* ========================================================================= */
+.modal-backdrop {
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: modal-fade-in 0.16s ease-out;
+}
+
+@keyframes modal-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-dialog {
+  position: relative;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 2.5px solid #93c5fd;
+  border-radius: 24px;
+  padding: 0 22px 22px;
+  box-shadow:
+    0 10px 0 rgba(15, 23, 42, 0.24),
+    0 24px 52px rgba(15, 23, 42, 0.38);
+  animation: modal-pop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: #94a3b8 transparent;
+}
+
+@keyframes modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: 0 -22px 18px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, #075985 0%, #1d4ed8 58%, #3730a3 100%);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  gap: 12px;
+}
+
+.modal-header h2 {
+  font-family: var(--font-head);
+  color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.3;
+}
+
+.modal-header > div > div {
+  color: #bae6fd !important;
+  margin-top: 2px;
+}
+
+.close-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: inline-grid;
+  place-items: center;
+  font-size: 1.05rem;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.close-btn:hover:not(:disabled) {
+  background: #ef4444;
+  border-color: #fca5a5;
+  transform: scale(1.06);
+}
+
+.close-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.modal-dialog section {
+  border-radius: 16px !important;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.05);
+}
+
+.modal-dialog input[type="text"] {
+  border-radius: 12px !important;
+  border-width: 2px !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.modal-dialog input[type="text"]:focus {
+  outline: none;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+/* SweetAlert2 (alertDialog / confirmDialog) ให้เข้าธีมเกมเดียวกัน */
+.swal2-popup {
+  border-radius: 24px !important;
+  border: 2.5px solid #93c5fd !important;
+  box-shadow: 0 10px 0 rgba(15, 23, 42, 0.2), 0 24px 48px rgba(15, 23, 42, 0.3) !important;
+  padding: 24px !important;
+}
+
+.swal2-title {
+  font-family: var(--font-head) !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+.swal2-html-container {
+  color: #475569 !important;
+  font-weight: 500 !important;
+}
+
+.swal2-confirm,
+.swal2-cancel {
+  border-radius: 14px !important;
+  font-family: inherit !important;
+  font-weight: 800 !important;
+  padding: 10px 22px !important;
+  box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22) !important;
+  transition: transform 0.08s ease, box-shadow 0.08s ease !important;
+}
+
+.swal2-confirm:active,
+.swal2-cancel:active {
+  transform: translateY(2px) !important;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.22) !important;
+}
+
+@media (max-width: 600px) {
+  .modal-dialog {
+    padding: 0 14px 16px;
+    border-radius: 20px;
+  }
+
+  .modal-header {
+    margin: 0 -14px 14px;
+    padding: 14px 16px;
+  }
+}
