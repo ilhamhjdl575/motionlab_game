@@ -1,7 +1,24 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { Flame, Gamepad2, Globe, Library, Lock, Pencil, RefreshCw, Medal, Smartphone, Target, UserRound, Zap } from "lucide-react";
+import {
+  Crown,
+  Flame,
+  Gamepad2,
+  Globe,
+  Library,
+  Lock,
+  Medal,
+  Pencil,
+  Play,
+  RefreshCw,
+  Smartphone,
+  Sparkles,
+  Star,
+  Swords,
+  UserRound,
+  Zap,
+} from "lucide-react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
@@ -15,9 +32,10 @@ import {
 } from "@/app/lib/progress";
 import { LEVELS } from "@/app/lib/quests";
 import { AdventureMap } from "@/app/components/AdventureMap";
+import { WorldSceneArt } from "@/app/components/WorldSceneArt";
 import { playerLevel, useStars } from "@/app/lib/stars";
 import { useStreak } from "@/app/lib/streak";
-import { FINAL_BOSS_XP, isBossUnlockedFor, useDefeatedBosses } from "@/app/lib/bossStore";
+import { FINAL_BOSS_XP, isBossUnlockedFor, useDefeatedBosses, type BossId } from "@/app/lib/bossStore";
 import { BOSS_META } from "@/app/lib/bosses";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
@@ -35,7 +53,7 @@ export default function SelectStagePage() {
   const teacher = useTeacherMode();
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const completedStages = progress.stages;
-  const { xp } = useStars();
+  const { starsOf, xp } = useStars();
   const streak = useStreak();
   const defeatedBosses = useDefeatedBosses();
   const pl = playerLevel(xp);
@@ -49,7 +67,6 @@ export default function SelectStagePage() {
     if (!raw) return;
     window.history.replaceState({}, "", "/select");
     void (async () => {
-      // รอให้ ToastContainer (อยู่ใน layout) mount ก่อน ไม่งั้น toast แรกหาย
       await new Promise((r) => setTimeout(r, 300));
       const target = parseTransferInput(raw);
       if (!target) {
@@ -73,9 +90,20 @@ export default function SelectStagePage() {
     LEVELS[stageId].filter((_, i) =>
       isLevelCompleted(stageId, i, progress.levels, progress.stages)
     ).length;
+
+  const starsInStage = (stageId: StageId) =>
+    LEVELS[stageId].reduce((sum, _, i) => sum + starsOf(stageId, i), 0);
+
   const totalLevels = STAGES.reduce((n, st) => n + LEVELS[st.id].length, 0);
   const totalDone = STAGES.reduce((n, st) => n + levelsDone(st.id), 0);
+  const totalStars = STAGES.reduce((n, st) => n + starsInStage(st.id), 0);
+  const maxStars = totalLevels * 3;
   const anyProgress = totalDone > 0;
+
+  const finalOpen = isBossUnlockedFor("final", () => true, defeatedBosses);
+  const finalDone = defeatedBosses.includes("final");
+  const defeatedZoneCount = defeatedBosses.filter((d) => d !== "final").length;
+  const leftBosses = 6 - defeatedZoneCount;
 
   const handleResetProgress = async () => {
     const ok = await confirmDialog({
@@ -90,10 +118,10 @@ export default function SelectStagePage() {
   };
 
   return (
-    <div className="game-shell">
+    <div className="game-shell game-world-bg">
       <GameHeader
-        title="MotionLab Basic — เลือกหัวข้อ"
-        subtitle="แต่ละหัวข้อมี 5–8 ด่านย่อย เรียงจากง่ายไปยาก (ผ่านแบบทดสอบท้ายด่านย่อยเพื่อปลดล็อกด่านถัดไป)"
+        title="MotionLab Basic — เมืองแห่งแรงในชีวิตประจำวัน"
+        subtitle="ผจญภัยฟิสิกส์ ม.ต้น 6 โซน (ว 2.2 – ว 2.3) ทดลองจริง สะสมดาว และปราบบอสประจำโซน"
         actions={
           <>
             <Link href="/guide" className="btn-law-guide" style={{ textDecoration: "none" }}>
@@ -110,240 +138,262 @@ export default function SelectStagePage() {
       />
 
       <main className="select-main">
-        <div className="select-header-row">
-          <div>
-            <h1
-              style={{
-                fontSize: "1.55rem",
-                fontWeight: 800,
-                color: "#0f172a",
-              }}
-            >
-              <Target className="ic" /> เลือกหัวข้อที่ต้องการเรียน
-            </h1>
-            <p
-              style={{
-                fontSize: "0.9rem",
-                color: "#475569",
-                marginTop: "4px",
-              }}
-            >
-              ผ่านทุกด่านย่อยของหัวข้อก่อนหน้า จึงจะปลดล็อกหัวข้อถัดไปได้
-            </p>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+        {/* แถบ HUD ผู้เล่นสไตล์เกม */}
+        <section className="game-hud-bar" aria-label="ข้อมูลผู้เล่น">
+          <div className="game-hud-left">
             {hydrated && !teacher && profile.fullName && (
               <button
                 type="button"
                 onClick={() => setEditNameOpen(true)}
-                className="stage-done-pill profile-name-btn"
+                className="hud-chip hud-profile"
                 title="คลิกเพื่อแก้ไขชื่อ–นามสกุล"
                 aria-label="แก้ไขชื่อ–นามสกุล"
               >
-                {profile.authType === "google" ? <Globe className="ic" /> : <UserRound className="ic" />}
-                <span>{profile.fullName}</span>
-                <Pencil className="ic" style={{ opacity: 0.7 }} />
+                <span className="hud-avatar">
+                  {profile.authType === "google" ? <Globe className="ic" /> : <UserRound className="ic" />}
+                </span>
+                <span className="hud-profile-name">{profile.fullName}</span>
+                <Pencil className="ic" style={{ opacity: 0.65, fontSize: "0.78rem" }} />
               </button>
             )}
-            <span className="xp-pill"><Zap className="ic" /> เลเวล {pl.level} · {xp} XP</span>
-            {streak > 0 && <span className="xp-pill streak"><Flame className="ic" /> เล่นต่อเนื่อง {streak} วัน</span>}
-            <span className="stage-done-pill">
-              ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
-            </span>
-            {!teacher && <button
-              type="button"
-              onClick={() => setAuthOpen(true)}
-              className="btn btn-slate"
-              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
-            >
-              <RefreshCw className="ic" /> เปลี่ยนบัญชี
-            </button>}
-            {!teacher && <button
-              type="button"
-              onClick={() => setSyncOpen(true)}
-              className="btn btn-slate"
-              style={{ padding: "6px 12px", fontSize: "0.78rem" }}
-            >
-              <Smartphone className="ic" /> สลับอุปกรณ์
-            </button>}
+
+            <div className="hud-chip hud-xp" title={`อีก ${pl.need - pl.into} XP เลื่อนเป็นเลเวล ${pl.level + 1}`}>
+              <Zap className="ic" />
+              <div className="hud-xp-body">
+                <div className="hud-xp-row">
+                  <span>LV.{pl.level}</span>
+                  <span className="hud-xp-num">{xp} XP</span>
+                </div>
+                <div className="hud-mini-bar">
+                  <div style={{ width: `${(pl.into / pl.need) * 100}%` }} />
+                </div>
+              </div>
+            </div>
+
+            <div className="hud-chip hud-stars" title="ดาวสะสมทั้งหมด">
+              <Star className="ic" style={{ fill: "#fbbf24", color: "#d97706" }} />
+              <span>{totalStars}/{maxStars}</span>
+            </div>
+
+            <div className="hud-chip hud-clear" title="จำนวนด่านย่อยที่ผ่านแล้ว">
+              <Sparkles className="ic" />
+              <span>{totalDone}/{totalLevels} ด่าน</span>
+            </div>
+
+            {streak > 0 && (
+              <div className="hud-chip hud-streak" title="จำนวนวันเล่นต่อเนื่อง">
+                <Flame className="ic" />
+                <span>{streak} วัน</span>
+              </div>
+            )}
+          </div>
+
+          <div className="game-hud-actions">
+            {!teacher && (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="hud-action-btn"
+              >
+                <RefreshCw className="ic" /> เปลี่ยนบัญชี
+              </button>
+            )}
+            {!teacher && (
+              <button
+                type="button"
+                onClick={() => setSyncOpen(true)}
+                className="hud-action-btn"
+              >
+                <Smartphone className="ic" /> สลับอุปกรณ์
+              </button>
+            )}
             {anyProgress && !teacher && (
               <button
                 type="button"
                 onClick={handleResetProgress}
-                className="btn btn-slate"
-                style={{ padding: "6px 12px", fontSize: "0.78rem" }}
+                className="hud-action-btn danger"
               >
-                ↺ รีเซ็ตความคืบหน้า
+                ↺ รีเซ็ต
               </button>
             )}
           </div>
-        </div>
+        </section>
 
-        <div
-          className="progress-track"
-          role="progressbar"
-          aria-valuenow={totalDone}
-          aria-valuemin={0}
-          aria-valuemax={totalLevels}
-        >
-          <div
-            className="progress-fill"
-            style={{
-              width: `${(totalDone / totalLevels) * 100}%`,
-            }}
-          />
-        </div>
-
+        {/* แผนที่โลกผจญภัย */}
         <AdventureMap
           defeated={defeatedBosses}
+          finalUnlocked={finalOpen}
+          finalDefeated={finalDone}
           nodes={STAGES.map((st) => ({
             id: st.id,
             unlocked: isStageUnlocked(st.id, completedStages),
             completed: levelsDone(st.id) === LEVELS[st.id].length,
             done: levelsDone(st.id),
             total: LEVELS[st.id].length,
+            stars: starsInStage(st.id),
+            maxStars: LEVELS[st.id].length * 3,
           }))}
         />
 
-        <div className="stage-grid">
+        {/* หัวข้อส่วนเลือกโซน */}
+        <div className="world-section-head">
+          <div>
+            <h1>เลือกโซนผจญภัย (ฟิสิกส์ ม.ต้น)</h1>
+            <p>พิชิตทุกด่านย่อยของโซนก่อนหน้า เพื่อปลดล็อกโซนแรงในชีวิตประจำวันถัดไป</p>
+          </div>
+          <div className="world-overall-pill">
+            <span>ความคืบหน้ารวม</span>
+            <strong>{Math.round((totalDone / totalLevels) * 100)}%</strong>
+          </div>
+        </div>
+
+        {/* การ์ดโซนแบบเกม */}
+        <div className="world-grid">
           {STAGES.map((stage) => {
             const unlocked = isStageUnlocked(stage.id, completedStages);
             const done = levelsDone(stage.id);
-            const completed = done === LEVELS[stage.id].length;
+            const total = LEVELS[stage.id].length;
+            const completed = done === total;
+            const stars = starsInStage(stage.id);
+            const maxStageStars = total * 3;
+            const bossCleared = defeatedBosses.includes(String(stage.id) as BossId);
+            const pct = Math.round((done / total) * 100);
 
             return (
               <article
                 key={stage.id}
-                className={`stage-card${!unlocked ? " locked" : ""}`}
+                className={`world-card${!unlocked ? " locked" : ""}${completed ? " cleared" : ""}`}
                 data-stage={stage.id}
+                style={
+                  {
+                    "--w-primary": stage.theme.primary,
+                    "--w-dark": stage.theme.dark,
+                    "--w-light": stage.theme.light,
+                    "--w-border": stage.theme.border,
+                  } as React.CSSProperties
+                }
               >
-                <div>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: "8px",
-                      marginBottom: "12px",
-                    }}
-                  >
-                    <span style={{ fontSize: "2rem" }}>
-                      {unlocked ? stage.icon : <Lock className="ic" />}
+                {/* แบนเนอร์ฉากแรงในชีวิตประจำวัน */}
+                <div className="world-card-banner">
+                  <WorldSceneArt stage={stage.id} locked={!unlocked} />
+                  <div className="world-card-banner-top">
+                    <span className="world-zone-pill">
+                      {unlocked ? stage.icon : <Lock className="ic" />} {stage.shortLabel}
                     </span>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "6px",
-                        flexWrap: "wrap",
-                        justifyContent: "flex-end",
-                      }}
-                    >
-                      {completed && (
-                        <span className="stage-done-pill"><Medal className="ic" /> ได้เหรียญแล้ว</span>
-                      )}
-                      <span className="quest-level-diff">
-                        {done}/{LEVELS[stage.id].length} ด่านย่อย
-                      </span>
-                    </div>
+                    <span className="world-formula-pill">{stage.formulaBadge}</span>
                   </div>
-
-                  <h2
-                    style={{
-                      fontSize: "1.12rem",
-                      fontWeight: 800,
-                      color: "#0f172a",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    {stage.title}
-                  </h2>
-                  <div
-                    style={{
-                      fontSize: "0.82rem",
-                      fontWeight: 700,
-                      color: unlocked ? "#2563eb" : "#64748b",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    {stage.subtitle}
-                  </div>
-
-                  <p
-                    style={{
-                      fontSize: "0.84rem",
-                      color: "#475569",
-                      lineHeight: 1.55,
-                      marginBottom: "14px",
-                    }}
-                  >
-                    {stage.description}
-                  </p>
-
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                    {stage.topics.map((topic) => (
-                      <span
-                        key={topic}
-                        style={{
-                          fontSize: "0.72rem",
-                          fontWeight: 600,
-                          background: "#f1f5f9",
-                          color: "#334155",
-                          padding: "3px 8px",
-                          borderRadius: "6px",
-                        }}
-                      >
-                        • {topic}
+                  <div className="world-card-banner-bottom">
+                    <span className="world-star-badge">
+                      <Star className="ic" style={{ fill: "#fbbf24", color: "#f59e0b" }} /> {stars}/{maxStageStars}
+                    </span>
+                    {bossCleared && (
+                      <span className="world-boss-badge">🏅 ปราบบอสแล้ว</span>
+                    )}
+                    {completed && !bossCleared && (
+                      <span className="world-clear-badge">
+                        <Medal className="ic" /> ครบทุกด่าน
                       </span>
-                    ))}
+                    )}
                   </div>
                 </div>
 
-                {unlocked ? (
-                  <Link href={stage.href} className="stage-play-btn">
-                    <span>▶</span>
-                    <span>
-                      {completed
-                        ? `เลือกด่านย่อย (ทบทวน)`
-                        : done > 0
-                        ? `เลือกด่านย่อย (ต่อจากด่านย่อย ${done + 1})`
-                        : `เลือกด่านย่อย`}
-                    </span>
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="stage-play-btn locked"
-                  >
-                    <span><Lock className="ic" /></span>
-                    <span>ต้องผ่านหัวข้อที่ {stage.id - 1} ก่อน</span>
-                  </button>
-                )}
+                {/* เนื้อหาโซน */}
+                <div className="world-card-body">
+                  <div>
+                    <div className="world-card-kicker">{stage.title}</div>
+                    <h2 className="world-card-name">{stage.worldName}</h2>
+                    <p className="world-card-desc">{stage.summary}</p>
+
+                    <div className="world-daily-box">
+                      <span className="world-daily-label">ในชีวิตประจำวัน:</span>
+                      <div className="world-daily-chips">
+                        {stage.dailyLifeExamples.map((ex) => (
+                          <span key={ex} className="world-daily-chip">
+                            {ex}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="world-prog-row">
+                      <span>ด่านย่อย {done}/{total}</span>
+                      <span>{pct}%</span>
+                    </div>
+                    <div className="world-prog-track">
+                      <div className="world-prog-fill" style={{ width: `${pct}%` }} />
+                    </div>
+
+                    {unlocked ? (
+                      <Link href={stage.href} className="world-play-btn">
+                        <Play className="ic" style={{ fill: "currentColor" }} />
+                        <span>
+                          {completed
+                            ? "เข้าโซน (ทบทวน / ท้าบอส)"
+                            : done > 0
+                            ? `ลุยต่อ ด่านที่ ${done + 1}`
+                            : "เข้าสู่โซนนี้"}
+                        </span>
+                      </Link>
+                    ) : (
+                      <button type="button" disabled className="world-play-btn locked">
+                        <Lock className="ic" />
+                        <span>ผ่านโซน {stage.id - 1} เพื่อปลดล็อก</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
               </article>
             );
           })}
         </div>
-        {(() => {
-          const finalOpen = isBossUnlockedFor("final", () => true, defeatedBosses);
-          const finalDone = defeatedBosses.includes("final");
-          const left = 6 - defeatedBosses.filter((d) => d !== "final").length;
-          return (
-            <article className={`stage-card boss-card${finalDone ? " defeated" : ""}${!finalOpen ? " locked" : ""}`} style={{ marginTop: 18 }} data-testid="final-boss-card">
-              <h2 style={{ fontSize: "1.2rem", fontWeight: 800 }}>{BOSS_META.final.icon} {BOSS_META.final.title}</h2>
-              <p style={{ fontSize: "0.86rem", color: "#475569", margin: "6px 0 12px" }}>
-                {BOSS_META.final.subtitle} · รางวัล +{FINAL_BOSS_XP} XP และตราราชาห้องทดลอง
-              </p>
-              {finalOpen ? (
-                <Link href="/boss/final" className="stage-play-btn"><span>⚔</span><span>{finalDone ? "เล่นบอสรวมอีกครั้ง (ปราบแล้ว 👑)" : "ท้าบอสรวมทุกหัวข้อ"}</span></Link>
-              ) : (
-                <button type="button" disabled className="stage-play-btn locked"><span><Lock className="ic" /></span><span>ปราบบอสหัวข้อให้ครบก่อน (เหลืออีก {left} ตัว)</span></button>
-              )}
-            </article>
-          );
-        })()}
 
+        {/* ปราสาทบอสรวมทุกหัวข้อ */}
+        <article
+          className={`final-boss-banner${finalDone ? " defeated" : ""}${!finalOpen ? " locked" : ""}`}
+          data-testid="final-boss-card"
+        >
+          <div className="final-boss-info">
+            <div className="final-boss-tag">
+              <Crown className="ic" /> FINAL BOSS ARENA
+            </div>
+            <h2>
+              {BOSS_META.final.icon} {BOSS_META.final.title}
+            </h2>
+            <p>
+              {BOSS_META.final.subtitle} · รางวัล +{FINAL_BOSS_XP} XP และตราราชาห้องทดลอง
+            </p>
+            <div className="boss-medallion-row" aria-label="เหรียญบอสที่สะสมแล้ว">
+              {STAGES.map((st) => {
+                const got = defeatedBosses.includes(String(st.id) as BossId);
+                return (
+                  <span
+                    key={st.id}
+                    className={`boss-medallion-slot${got ? " got" : ""}`}
+                    title={`${st.shortLabel}: ${got ? "ปราบบอสแล้ว" : "ยังไม่ปราบบอส"}`}
+                  >
+                    {got ? st.icon : st.id}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="final-boss-cta">
+            {finalOpen ? (
+              <Link href="/boss/final" className="world-play-btn boss-cta-btn">
+                <Swords className="ic" />
+                <span>{finalDone ? "ท้าบอสรวมอีกครั้ง (ปราบแล้ว 👑)" : "ท้าบอสรวมทุกโซน!"}</span>
+              </Link>
+            ) : (
+              <button type="button" disabled className="world-play-btn locked">
+                <Lock className="ic" />
+                <span>ปราบบอสโซนอีก {leftBosses} ตัว</span>
+              </button>
+            )}
+          </div>
+        </article>
       </main>
 
       {syncOpen && <DeviceSyncModal onClose={() => setSyncOpen(false)} />}
@@ -355,7 +405,7 @@ export default function SelectStagePage() {
           onClose={() => setEditNameOpen(false)}
         />
       )}
-      {(!teacher && (authOpen || (hydrated && !profile.fullName))) && (
+      {!teacher && (authOpen || (hydrated && !profile.fullName)) && (
         <AuthStartModal
           initialStep={
             hydrated && !profile.fullName && profile.authType ? "name" : "choose"
