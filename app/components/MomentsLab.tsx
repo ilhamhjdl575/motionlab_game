@@ -1,5 +1,6 @@
 "use client";
 
+import { MomentsChallenge } from "@/app/components/MomentsChallenge";
 import React from "react";
 import { RotateCcw, Timer } from "lucide-react";
 import {
@@ -128,6 +129,7 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
           <div className="law-desc">ออกแรงน้อยได้ ถ้าวางแรงให้ไกลจากจุดหมุนมากขึ้น</div>
         </div>
       </div>
+      <MomentsChallenge />
     </section>
   );
 }

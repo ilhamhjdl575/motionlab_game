@@ -5,6 +5,8 @@ import { LEVELS, replaceDoneQuests, resetQuests } from "@/app/lib/quests";
 import { resetLevelState } from "@/app/lib/levelStore";
 import { resetQuizState } from "@/app/lib/quizStore";
 import { bumpRound, setRound } from "@/app/lib/variant";
+import { clearStars, replaceStars } from "@/app/lib/stars";
+import { replaceStreak } from "@/app/lib/streak";
 import {
   clearOutbox,
   fetchPlayerProfile,
@@ -210,6 +212,7 @@ export function resetProgress(): void {
   resetQuests();
   resetLevelState();
   resetQuizState();
+  clearStars();
   bumpRound();
   resetServerProgress();
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
@@ -330,6 +333,8 @@ export async function switchPlayerAccount(
   replaceCompletedStages(snapshot.completedStages);
   replaceCompletedLevels(snapshot.completedLevels);
   replaceDoneQuests(snapshot.doneQuestIds);
+  replaceStars(snapshot.rewards?.stars);
+  replaceStreak(snapshot.rewards?.streak);
   setRound(snapshot.round);
   resetLevelState();
   setStoredProfile({
@@ -358,13 +363,15 @@ export async function completeGoogleLogin(
     };
   }
 
-  const { playerId, fullName, email, completedStages, completedLevels, doneQuestIds } = authRes.data;
+  const { playerId, fullName, email, completedStages, completedLevels, doneQuestIds, stars, streak } = authRes.data;
 
   clearOutbox();
   setPlayerId(playerId);
   replaceCompletedStages(completedStages ?? []);
   replaceCompletedLevels(completedLevels ?? []);
   replaceDoneQuests(doneQuestIds ?? []);
+  replaceStars(stars);
+  replaceStreak(streak);
   resetLevelState();
   // รอบการสุ่มของบัญชีนี้ (ดึงจากเซิร์ฟเวอร์ ไม่ทิ้งไว้เป็นของบัญชีเดิม)
   void fetchServerProgress().then((p) => {
@@ -405,6 +412,8 @@ export function startFreshGuest(): void {
   replaceCompletedStages([]);
   replaceCompletedLevels([]);
   replaceDoneQuests([]);
+  clearStars();
+  replaceStreak(null);
   resetLevelState();
   setStoredProfile({ fullName: null, authType: "guest", email: null });
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));

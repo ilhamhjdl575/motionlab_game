@@ -66,6 +66,7 @@ import {
 import { BuoyancyLab } from "@/app/components/BuoyancyLab";
 import { MomentsLab } from "@/app/components/MomentsLab";
 import { WorkLab } from "@/app/components/WorkLab";
+import { SoundToggle } from "@/app/components/SoundToggle";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { NetForceLab } from "@/app/components/NetForceLab";
@@ -282,6 +283,7 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
         subtitle={`ด่านย่อย ${level + 1}/${levels.length}: ${levelInfo.title} (${levelInfo.difficulty})`}
         actions={
           <>
+            <SoundToggle />
             <Link href={`/topic/${stage}`} className="nav-link-btn">
               ← เลือกด่านย่อย
             </Link>

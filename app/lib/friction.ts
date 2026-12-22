@@ -97,6 +97,16 @@ function getNormal(): number {
   return frState.mass * G;
 }
 
+/** สถานะการตั้งค่าปัจจุบัน (อ่านอย่างเดียว) ใช้กับโหมดท้าทาย */
+export function getFrictionInfo(): { mass: number; surface: SurfaceKey; force: number; maxStatic: number } {
+  return {
+    mass: frState.mass,
+    surface: frState.surface,
+    force: frState.force,
+    maxStatic: SURFACES[frState.surface].mus * frState.mass * G,
+  };
+}
+
 export function setFrictionForce(f: number): void {
   frState.force = Math.max(0, Math.min(MAX_FORCE, f));
   const label = document.getElementById("fr-force-label");

@@ -29,7 +29,7 @@
 }
 
 body {
-    font-family: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-prompt), 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-main);
     color: var(--text-primary);
     line-height: 1.5;
@@ -2114,3 +2114,155 @@ canvas {
     transform: rotate(360deg);
   }
 }
+
+/* ===== FX: feedback ตอบสนองผู้เล่น ===== */
+.fx-confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+.fx-confetti {
+  position: absolute;
+  top: 40%;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: fx-fall 1.8s ease-out forwards;
+}
+@keyframes fx-fall {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate(var(--dx), 70vh) rotate(var(--rot)); opacity: 0; }
+}
+@keyframes fx-pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@keyframes fx-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.quiz-feedback.ok { animation: fx-pop 0.35s ease-out; }
+.quiz-feedback.bad { animation: fx-shake 0.35s ease-in-out; }
+.quiz-summary.pass { animation: fx-pop 0.5s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== ดาว / XP ===== */
+.star-row { display: inline-flex; gap: 2px; align-items: center; }
+.star-row .star { width: 1.05rem; height: 1.05rem; color: #cbd5e1; fill: #e2e8f0; }
+.star-row .star.on { color: #f59e0b; fill: #fbbf24; }
+.star-row.big { justify-content: center; margin: 6px 0; }
+.star-row.big .star { width: 2.2rem; height: 2.2rem; }
+.star-row.big .star.on { animation: fx-pop 0.5s ease-out both; }
+.xp-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: #fef3c7; color: #92400e; font-weight: 800; font-size: 0.85rem;
+  padding: 4px 12px; border-radius: 999px; border: 1px solid #fcd34d;
+}
+
+/* ===== แผนที่ผจญภัย ===== */
+.xp-pill.streak { background: #ffedd5; color: #9a3412; border-color: #fdba74; }
+.adv-map {
+  display: flex; align-items: flex-start; justify-content: center;
+  gap: 0; margin: 4px 0 18px; padding: 14px 8px; overflow-x: auto;
+  background: linear-gradient(180deg, #e0f2fe, #f0f9ff); border-radius: 20px;
+  border: 2px solid #bae6fd;
+}
+.adv-step { display: flex; align-items: flex-start; }
+.adv-link { width: 36px; height: 6px; margin-top: 26px; border-radius: 3px; background: repeating-linear-gradient(90deg, #94a3b8 0 6px, transparent 6px 11px); }
+.adv-link.lit { background: #f59e0b; }
+.adv-stop { display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; color: #0f172a; min-width: 64px; }
+.adv-node {
+  width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 1.6rem; border: 4px solid #fff; box-shadow: 0 4px 0 rgba(15,23,42,.18);
+  transition: transform .15s;
+}
+.adv-node.open { background: #38bdf8; }
+.adv-node.done { background: #fbbf24; color: #78350f; }
+.adv-node.locked { background: #cbd5e1; color: #64748b; filter: grayscale(1); }
+.adv-node.current { animation: adv-bounce 1.4s ease-in-out infinite; }
+a.adv-stop:hover .adv-node { transform: translateY(-3px); }
+.adv-label { font-size: 0.78rem; font-weight: 800; }
+.adv-sub { font-size: 0.7rem; color: #475569; font-weight: 600; }
+@keyframes adv-bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+/* ===== ธีมเกม (Phase D) ===== */
+:root {
+  --font-head: var(--font-mali), var(--font-prompt), sans-serif;
+  --accent-1: #0ea5e9; --accent-2: #8b5cf6; --accent-3: #f97316;
+  --accent-4: #14b8a6; --accent-5: #ec4899; --accent-6: #eab308;
+}
+.hero-title, .brand-title, .select-main h1, .select-main h2, .main-container h1 {
+  font-family: var(--font-head);
+}
+.hero-title { color: #1e3a8a; text-shadow: 0 3px 0 rgba(255, 255, 255, 0.9); }
+
+/* ปุ่ม 3D กดยุบ + พื้นที่กดใหญ่พอสำหรับมือเด็ก */
+.btn { min-height: 44px; border-radius: 14px; box-shadow: 0 4px 0 rgba(15, 23, 42, 0.25); transition: transform .08s ease, box-shadow .08s ease, background-color .15s ease; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.25); }
+.btn-start-game { border-radius: 18px; padding: 16px 38px; font-size: 1.2rem; box-shadow: 0 6px 0 #166534, 0 14px 24px rgba(22, 163, 74, 0.3); }
+.btn-start-game:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #166534, 0 16px 28px rgba(22, 163, 74, 0.36); }
+.btn-start-game:active { transform: translateY(4px); box-shadow: 0 2px 0 #166534; }
+.stage-play-btn { min-height: 46px; border-radius: 14px; box-shadow: 0 4px 0 #1e3a8a; transition: transform .08s ease, box-shadow .08s ease; }
+.stage-play-btn:active:not(.locked) { transform: translateY(3px); box-shadow: 0 1px 0 #1e3a8a; }
+.nav-link-btn { min-height: 40px; }
+
+/* การ์ดหัวข้อ: สีประจำตัว */
+.stage-card { --accent: #3b82f6; border-radius: 22px; border-width: 2px; border-top: 8px solid var(--accent); }
+.stage-card:hover { border-color: var(--accent); }
+.stage-card[data-stage="1"] { --accent: var(--accent-1); }
+.stage-card[data-stage="2"] { --accent: var(--accent-2); }
+.stage-card[data-stage="3"] { --accent: var(--accent-3); }
+.stage-card[data-stage="4"] { --accent: var(--accent-4); }
+.stage-card[data-stage="5"] { --accent: var(--accent-5); }
+.stage-card[data-stage="6"] { --accent: var(--accent-6); }
+.stage-card.locked { --accent: #94a3b8; }
+.progress-track { height: 14px; border-radius: 999px; }
+.progress-fill { border-radius: 999px; }
+
+/* ภาพประกอบหน้าแรก */
+.hero-art { width: min(360px, 90%); height: auto; margin: -4px 0 22px; overflow: visible; }
+.hero-ball { animation: hero-roll 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.hero-arrow.left { animation: hero-pull-l 3.2s ease-in-out infinite; }
+.hero-arrow.right { animation: hero-pull-r 3.2s ease-in-out infinite; }
+@keyframes hero-roll { 0%,100% { transform: translateX(-10px) rotate(-30deg); } 50% { transform: translateX(10px) rotate(30deg); } }
+@keyframes hero-pull-l { 0%,100% { transform: translateX(-10px); } 50% { transform: translateX(6px); } }
+@keyframes hero-pull-r { 0%,100% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
+
+body { user-select: text; -webkit-user-select: text; }
+button, .btn, .stage-card, .adv-map, .quiz-options-grid { user-select: none; -webkit-user-select: none; }
+
+/* ===== มาสคอต "น้องมวล" ===== */
+.mascot { flex: none; }
+.mascot-cheer { animation: fx-pop 0.4s ease-out; }
+.mascot-say { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-family: var(--font-head); font-size: 1rem; }
+.story-bubble {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 10px 16px;
+  background: #fff; border: 2px solid #bae6fd; border-radius: 18px; box-shadow: var(--shadow-sm);
+}
+.story-bubble p { font-size: 0.92rem; font-weight: 600; color: #0c4a6e; }
+
+/* ===== โหมดท้าทาย (ห้องทดลองแรงลัพธ์) ===== */
+.challenge-box { margin: 12px 0; }
+.challenge-box.open {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: #fffbeb; border: 2px dashed #f59e0b; border-radius: 18px; padding: 12px 16px;
+}
+.challenge-body { flex: 1; min-width: 200px; font-weight: 600; color: #78350f; }
+.challenge-title { font-family: var(--font-head); font-size: 1rem; color: #b45309; }
+.challenge-msg { margin-top: 4px; font-size: 0.86rem; color: #0f172a; }
+.challenge-actions { display: flex; gap: 8px; }
+.hero-title, .select-main h1, .select-main h2 { text-wrap: balance; }
+
+/* ด่านแบบนำทางล็อกตัวควบคุมไว้ → ซ่อนโหมดท้าทาย (จะแก้ค่าไม่ได้) */
+.lab-workspace-main[data-level-format="guided"] .challenge-box { display: none; }

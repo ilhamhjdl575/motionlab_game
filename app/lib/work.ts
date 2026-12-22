@@ -63,6 +63,11 @@ function setActive(prefix: string, keys: string[], active: string): void {
   keys.forEach((k) => document.getElementById(prefix + k)?.classList.toggle("active", k === active));
 }
 
+/** สถานะการตั้งค่าปัจจุบัน (อ่านอย่างเดียว) ใช้กับโหมดท้าทาย */
+export function getWorkInfo(): { mode: WorkMode; force: number; mass: number; target: number } {
+  return { mode: wState.mode, force: wState.force, mass: wState.mass, target: wState.target };
+}
+
 export function setWorkMode(mode: WorkMode): void {
   wState.mode = mode;
   setActive("wk-mode-", Object.keys(MODES), mode);

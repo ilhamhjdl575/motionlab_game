@@ -65,6 +65,13 @@ export function updateForce(
   renderNetForceCanvas();
 }
 
+/** สถานะแรงปัจจุบัน (อ่านอย่างเดียว) ใช้กับโหมดท้าทาย */
+export function getNetForceInfo(): { left: number; right: number; net: number; mass: number } {
+  const left = getLeftForce();
+  const right = getRightForce();
+  return { left, right, net: right - left, mass: nfState.mass };
+}
+
 export function setNetForceMass(mass: number): void {
   nfState.mass = mass;
   [5, 10, 20].forEach((m) => {

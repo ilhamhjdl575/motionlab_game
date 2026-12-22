@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { CheckCircle2, Library, Lock } from "lucide-react";
+import { CheckCircle2, Library, Lock, Star, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { STAGES, StageId } from "@/app/lib/stages";
@@ -14,6 +14,9 @@ import {
   isStageUnlocked,
   useProgress,
 } from "@/app/lib/progress";
+import { playerLevel, useStars } from "@/app/lib/stars";
+import { Mascot } from "@/app/components/Mascot";
+import { STAGE_STORY } from "@/app/lib/mascotLines";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 
@@ -23,6 +26,8 @@ export function TopicLevels({ stage }: { stage: StageId }) {
   const progress = useProgress();
   const info = STAGES.find((s) => s.id === stage)!;
   const levels = LEVELS[stage];
+  const { starsOf, xp } = useStars();
+  const pl = playerLevel(xp);
 
   const topicUnlocked = isStageUnlocked(stage, progress.stages);
   const doneCount = levels.filter((_, i) =>
@@ -68,9 +73,19 @@ export function TopicLevels({ stage }: { stage: StageId }) {
               {info.summary}
             </p>
           </div>
-          <span className="stage-done-pill">
-            ความคืบหน้า: {doneCount}/{levels.length} ด่านย่อย
-          </span>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <span className="xp-pill" title={`อีก ${pl.need - pl.into} XP เลื่อนระดับ`}>
+              <Zap className="ic" /> เลเวล {pl.level} · {xp} XP
+            </span>
+            <span className="stage-done-pill">
+              ความคืบหน้า: {doneCount}/{levels.length} ด่านย่อย
+            </span>
+          </div>
+        </div>
+
+        <div className="story-bubble">
+          <Mascot mood="happy" size={52} />
+          <p>{STAGE_STORY[stage]}</p>
         </div>
 
         <div
@@ -100,6 +115,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                 <article
                   key={level.title}
                   className={`stage-card${!unlocked ? " locked" : ""}`}
+                  data-stage={stage}
                 >
                   <div>
                     <div
@@ -111,10 +127,17 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                         marginBottom: "12px",
                       }}
                     >
-                      <span style={{ fontSize: "1.6rem", fontWeight: 800 }}>
+                      <span style={{ fontSize: "1.6rem", fontWeight: 800, whiteSpace: "nowrap" }}>
                         {unlocked ? `ด่านย่อย ${i + 1}` : <Lock className="ic" />}
                       </span>
                       <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                        {completed && (
+                          <span className="star-row" aria-label={`${starsOf(stage, i)} ดาว`}>
+                            {[1, 2, 3].map((n) => (
+                              <Star key={n} className={`star${n <= starsOf(stage, i) ? " on" : ""}`} />
+                            ))}
+                          </span>
+                        )}
                         {completed && <span className="stage-done-pill"><CheckCircle2 className="ic" /> ผ่านแล้ว</span>}
                         <span className="quest-level-diff">{level.difficulty}</span>
                       </div>

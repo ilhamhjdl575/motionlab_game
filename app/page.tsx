@@ -3,6 +3,7 @@ import { Gamepad2 } from "lucide-react";
 import { GameFooter } from "@/app/components/GameFooter";
 import { GameGuideButton } from "@/app/components/GameGuideButton";
 import { StartGameButton } from "@/app/components/StartGameButton";
+import { HeroArt } from "@/app/components/HeroArt";
 import { MotionLabLogo } from "@/app/components/MotionLabLogo";
 
 export default function HomePage() {
@@ -32,6 +33,8 @@ export default function HomePage() {
           ผ่านการทดลองจำลองแบบโต้ตอบ 6 หัวข้อตามหลักสูตร ว 2.2
           แต่ละหัวข้อมี 5–8 ด่านย่อย เรียงลำดับจากง่ายไปยาก!
         </p>
+
+        <HeroArt />
 
         <div className="hero-cta-group">
           <StartGameButton />

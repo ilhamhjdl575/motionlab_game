@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Package, Turtle } from "lucide-react";
+import { ForceChallenge } from "@/app/components/ForceChallenge";
 import {
   updateForce,
   setNetForceMass,
@@ -167,6 +168,8 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
           </div>
         </div>
       </div>
+
+      <ForceChallenge />
 
       {/* การ์ดกฎข้อที่ 1 และ 2 */}
       <div className="grid-2">

@@ -20,6 +20,7 @@ import {
 } from "@/app/lib/quests";
 import { useVariantKey } from "@/app/lib/useVariantKey";
 import { notify } from "@/app/lib/notify";
+import { confetti, playSfx } from "@/app/lib/fx";
 
 const EMPTY: string[] = [];
 
@@ -84,8 +85,11 @@ export function QuestPanel({
       const before = lastCount.current ?? c;
       lastCount.current = c;
       if (c > before && idList.length > 0) {
-        if (c === idList.length) notify.success("ทำภารกิจครบทุกข้อแล้ว ไปทำแบบทดสอบได้เลย");
-        else notify.success(`ภารกิจสำเร็จ (${c}/${idList.length})`);
+        playSfx(c === idList.length ? "win" : "correct");
+        if (c === idList.length) {
+          confetti(36);
+          notify.success("ทำภารกิจครบทุกข้อแล้ว ไปทำแบบทดสอบได้เลย");
+        } else notify.success(`ภารกิจสำเร็จ (${c}/${idList.length})`);
       }
     };
     window.addEventListener(QUESTS_UPDATED_EVENT, onUpdated);

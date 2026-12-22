@@ -8,6 +8,29 @@ export interface CanvasSetup {
   height: number;
 }
 
+/** ชื่อฟอนต์จริงที่ next/font ตั้งให้ (ไม่ใช่ "Prompt" ตรง ๆ) อ่านจาก CSS ของ body */
+function appFontFamily(): string {
+  const f = getComputedStyle(document.body).fontFamily;
+  return f && f.trim() ? f : '"Prompt", sans-serif';
+}
+
+const patched = new WeakSet<CanvasRenderingContext2D>();
+
+/** แทนที่ "Prompt" ในค่า ctx.font ด้วยฟอนต์จริงของแอป โดยไม่ต้องแก้ทุกจุดที่ตั้งฟอนต์ */
+function patchFont(ctx: CanvasRenderingContext2D): void {
+  if (patched.has(ctx)) return;
+  patched.add(ctx);
+  const proto = Object.getPrototypeOf(ctx) as object;
+  const desc = Object.getOwnPropertyDescriptor(proto, "font");
+  if (!desc?.set || !desc.get) return;
+  const { get, set } = desc;
+  Object.defineProperty(ctx, "font", {
+    configurable: true,
+    get: () => get.call(ctx),
+    set: (v: string) => set.call(ctx, v.replace(/"Prompt",\s*sans-serif/, appFontFamily())),
+  });
+}
+
 export function setupCanvas(canvas: HTMLCanvasElement | null): CanvasSetup | null {
   if (!canvas || !canvas.parentElement) return null;
   const parent = canvas.parentElement;
@@ -25,6 +48,7 @@ export function setupCanvas(canvas: HTMLCanvasElement | null): CanvasSetup | nul
 
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
+  patchFont(ctx);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, width: cssWidth, height: cssHeight };
 }

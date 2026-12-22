@@ -81,6 +81,16 @@ function setActive(prefix: string, keys: string[], active: string): void {
   });
 }
 
+/** สถานะการตั้งค่าปัจจุบัน (อ่านอย่างเดียว) ใช้กับโหมดท้าทาย */
+export function getBuoyancyInfo(): { material: MaterialKey; liquid: LiquidKey; rhoObj: number; rhoLiq: number } {
+  return {
+    material: bState.material,
+    liquid: bState.liquid,
+    rhoObj: MATERIALS[bState.material].rho,
+    rhoLiq: LIQUIDS[bState.liquid].rho,
+  };
+}
+
 export function setBuoyancyMaterial(key: MaterialKey): void {
   bState.material = key;
   setActive("bu-mat-", Object.keys(MATERIALS), key);

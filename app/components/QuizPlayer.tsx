@@ -2,9 +2,15 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { Msg } from "@/app/components/Msg";
-import { Brain, CheckCircle2, Lock, Microscope, PartyPopper, Play, Repeat, Trophy, XCircle } from "lucide-react";
+import { Brain, CheckCircle2, Lock, Microscope, PartyPopper, Play, Repeat, Star, Trophy, XCircle } from "lucide-react";
 import Link from "next/link";
 import { alertDialog, notify } from "@/app/lib/notify";
+import { confetti, playSfx } from "@/app/lib/fx";
+import { calcStars, recordStars } from "@/app/lib/stars";
+import { Mascot } from "@/app/components/Mascot";
+import { mascotLines, pick } from "@/app/lib/mascotLines";
+import { touchStreak } from "@/app/lib/streak";
+import { SoundToggle } from "@/app/components/SoundToggle";
 import { useRouter } from "next/navigation";
 import { saveQuizAttempt } from "@/app/lib/api";
 import { STAGES, StageId } from "@/app/lib/stages";
@@ -110,11 +116,19 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
     const next = [...answers, { value, correct }];
     setAnswers(next);
     saveQuizAnswers(stage, level, attempt, next);
-    if (next.length >= quiz.total) {
+    const last = next.length >= quiz.total;
+    if (!(last && next.filter((a) => a.correct).length >= quiz.pass)) {
+      playSfx(correct ? "correct" : "wrong");
+    }
+    if (last) {
       const s = next.filter((a) => a.correct).length;
       const ok = s >= quiz.pass;
       saveQuizAttempt(stage, level, s, quiz.total, ok, attempt + 1);
       if (ok) {
+        playSfx("win");
+        recordStars(stage, level, calcStars(s, quiz.total));
+        touchStreak();
+        confetti();
         markLevelCompleted(stage, level);
         if (!passedBefore) {
           const stageDone = LEVELS[stage].every(
@@ -185,6 +199,7 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
         subtitle={`${stageInfo.title} • ด่านย่อย ${level + 1}: ${levelInfo.title}`}
         actions={
           <>
+            <SoundToggle />
             <Link href={`/lab/${stage}/${level + 1}`} className="nav-link-btn">
               ← กลับไปห้องทดลอง
             </Link>
@@ -283,6 +298,10 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
                 {answered && (
                   <>
                     <div className={`quiz-feedback ${answered.correct ? "ok" : "bad"}`}>
+                      <div className="mascot-say">
+                        <Mascot mood={answered.correct ? "cheer" : "oops"} size={44} />
+                        <b>{pick(answered.correct ? mascotLines.RIGHT : mascotLines.WRONG, view + level + stage)}</b>
+                      </div>
                       {answered.correct ? <><CheckCircle2 className="ic" /> ถูกต้อง! </> : <><XCircle className="ic" /> ยังไม่ถูก </>}
                       {q.kind === "num" && !answered.correct && (
                         <b>คำตอบที่ถูกคือ {fmtAnswer(q.answer)} {q.unit}. </b>
@@ -305,6 +324,17 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
               <div className={`quiz-summary ${passed ? "pass" : "fail"}`}>
                 <div className="quiz-score">
                   {score}/{total}
+                </div>
+                {passed && (
+                  <div className="star-row big" aria-label={`${calcStars(score, total)} ดาว`}>
+                    {[1, 2, 3].map((n) => (
+                      <Star key={n} className={`star${n <= calcStars(score, total) ? " on" : ""}`} style={{ animationDelay: `${n * 0.18}s` }} />
+                    ))}
+                  </div>
+                )}
+                <div className="mascot-say" style={{ justifyContent: "center" }}>
+                  <Mascot mood={passed ? "cheer" : "oops"} size={52} />
+                  <span>{pick(passed ? mascotLines.PASS : mascotLines.FAIL, score + level)}</span>
                 </div>
                 <div style={{ fontWeight: 800 }}>
                   {passed ? <><PartyPopper className="ic" /> ผ่านแบบทดสอบ!</> : "ยังไม่ผ่าน ลองอีกครั้งนะ"}

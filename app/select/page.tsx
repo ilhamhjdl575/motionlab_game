@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
-import { CheckCircle2, Globe, Library, Lock, Pencil, RefreshCw, Smartphone, Target, UserRound } from "lucide-react";
+import { Flame, Globe, Library, Lock, Pencil, RefreshCw, Medal, Smartphone, Target, UserRound, Zap } from "lucide-react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
@@ -14,6 +14,9 @@ import {
   useProgress,
 } from "@/app/lib/progress";
 import { LEVELS } from "@/app/lib/quests";
+import { AdventureMap } from "@/app/components/AdventureMap";
+import { playerLevel, useStars } from "@/app/lib/stars";
+import { useStreak } from "@/app/lib/streak";
 import { GameHeader } from "@/app/components/GameHeader";
 import { GameFooter } from "@/app/components/GameFooter";
 import { DeviceSyncModal } from "@/app/components/DeviceSyncModal";
@@ -30,6 +33,9 @@ export default function SelectStagePage() {
   const teacher = useTeacherMode();
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const completedStages = progress.stages;
+  const { xp } = useStars();
+  const streak = useStreak();
+  const pl = playerLevel(xp);
   const [syncOpen, setSyncOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [editNameOpen, setEditNameOpen] = useState(false);
@@ -134,6 +140,8 @@ export default function SelectStagePage() {
                 <Pencil className="ic" style={{ opacity: 0.7 }} />
               </button>
             )}
+            <span className="xp-pill"><Zap className="ic" /> เลเวล {pl.level} · {xp} XP</span>
+            {streak > 0 && <span className="xp-pill streak"><Flame className="ic" /> เล่นต่อเนื่อง {streak} วัน</span>}
             <span className="stage-done-pill">
               ความคืบหน้า: {totalDone}/{totalLevels} ด่านย่อย
             </span>
@@ -181,6 +189,16 @@ export default function SelectStagePage() {
           />
         </div>
 
+        <AdventureMap
+          nodes={STAGES.map((st) => ({
+            id: st.id,
+            unlocked: isStageUnlocked(st.id, completedStages),
+            completed: levelsDone(st.id) === LEVELS[st.id].length,
+            done: levelsDone(st.id),
+            total: LEVELS[st.id].length,
+          }))}
+        />
+
         <div className="stage-grid">
           {STAGES.map((stage) => {
             const unlocked = isStageUnlocked(stage.id, completedStages);
@@ -191,6 +209,7 @@ export default function SelectStagePage() {
               <article
                 key={stage.id}
                 className={`stage-card${!unlocked ? " locked" : ""}`}
+                data-stage={stage.id}
               >
                 <div>
                   <div
@@ -215,7 +234,7 @@ export default function SelectStagePage() {
                       }}
                     >
                       {completed && (
-                        <span className="stage-done-pill"><CheckCircle2 className="ic" /> ผ่านแล้ว</span>
+                        <span className="stage-done-pill"><Medal className="ic" /> ได้เหรียญแล้ว</span>
                       )}
                       <span className="quest-level-diff">
                         {done}/{LEVELS[stage.id].length} ด่านย่อย

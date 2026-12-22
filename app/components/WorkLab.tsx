@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkChallenge } from "@/app/components/WorkChallenge";
 import React from "react";
 import { Dumbbell, Pause, RotateCcw, Timer } from "lucide-react";
 import {
@@ -163,6 +164,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
           <div className="law-desc">ยกวัตถุขึ้นด้วยความเร็วคงที่ แรงยก = น้ำหนัก (mg) และ s คือความสูงที่ยก</div>
         </div>
       </div>
+      <WorkChallenge />
     </section>
   );
 }

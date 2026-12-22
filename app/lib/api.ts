@@ -164,19 +164,33 @@ export function fetchServerQuests() {
   return call<{ doneQuestIds: string[] }>("GET", `/api/players/${id}/quests`);
 }
 
+/** ดาวต่อด่าน ("หัวข้อ-ด่านเริ่มที่0" → 1..3) และ streak ที่เซิร์ฟเวอร์เก็บไว้ */
+export interface Rewards {
+  stars: Record<string, number>;
+  streak: { last: string; count: number } | null;
+}
+
+/** null = เซิร์ฟเวอร์ไม่ตอบ หรือเป็นรุ่นเก่าที่ยังไม่มี endpoint นี้ (ไม่ถือเป็นข้อผิดพลาด) */
+export function fetchRewards(id: string | null = getPlayerId()): Promise<Rewards | null> {
+  if (!id) return Promise.resolve(null);
+  return call<Rewards>("GET", `/api/players/${id}/rewards`);
+}
+
 export interface PlayerSnapshot {
   completedStages: number[];
   completedLevels: string[];
   doneQuestIds: string[];
   /** รอบการสุ่มของผู้เล่นที่เซิร์ฟเวอร์เก็บไว้ */
   round: number;
+  rewards: Rewards | null;
 }
 
 export async function fetchPlayerSnapshot(id: string): Promise<PlayerSnapshot | null> {
-  const [progress, levels, quests] = await Promise.all([
+  const [progress, levels, quests, rewards] = await Promise.all([
     call<{ completedStages: number[]; round?: number }>("GET", `/api/players/${id}/progress`),
     call<{ completedLevels: string[] }>("GET", `/api/players/${id}/levels`),
     call<{ doneQuestIds: string[] }>("GET", `/api/players/${id}/quests`),
+    fetchRewards(id),
   ]);
   if (!progress || !levels || !quests) return null;
   return {
@@ -184,6 +198,7 @@ export async function fetchPlayerSnapshot(id: string): Promise<PlayerSnapshot | 
     completedLevels: levels.completedLevels,
     doneQuestIds: quests.doneQuestIds,
     round: typeof progress.round === "number" ? progress.round : 0,
+    rewards,
   };
 }
 
@@ -236,6 +251,8 @@ export interface GoogleAuthResponse {
   completedStages: number[];
   completedLevels: string[];
   doneQuestIds: string[];
+  stars?: Record<string, number>;
+  streak?: { last: string; count: number } | null;
 }
 
 export function getApiUrl(): string {
@@ -266,6 +283,8 @@ export type OutboxOp =
       passed: boolean;
       attempt: number;
     }
+  | { t: "stars"; stage: number; level: number; stars: number }
+  | { t: "streak"; last: string; count: number }
   | { t: "reset" };
 type StoredOp = OutboxOp & { id: string };
 
@@ -341,6 +360,10 @@ function runOp(op: OutboxOp): Promise<RequestResult<unknown>> {
         attempt: op.attempt,
       });
     }
+    case "stars":
+      return request("PUT", `/api/players/${id}/stars/${op.stage}/${op.level}`, { stars: op.stars });
+    case "streak":
+      return request("PUT", `/api/players/${id}/streak`, { last: op.last, count: op.count });
     case "reset":
       return request("DELETE", `/api/players/${id}/progress`);
   }
@@ -396,6 +419,15 @@ export function saveQuizAttempt(
   attempt: number
 ): void {
   enqueue({ t: "quiz", stage, level, score, total, passed, attempt });
+}
+
+/** ดาวที่ดีที่สุดของด่านย่อย (level เริ่มที่ 0) */
+export function saveStars(stage: number, level: number, stars: number): void {
+  enqueue({ t: "stars", stage, level, stars });
+}
+
+export function saveStreak(last: string, count: number): void {
+  enqueue({ t: "streak", last, count });
 }
 
 export function resetServerProgress(): void {

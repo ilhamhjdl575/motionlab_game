@@ -37,6 +37,11 @@ function momentR(): number {
   return mState.fr * mState.dr;
 }
 
+/** สถานะคานปัจจุบัน (อ่านอย่างเดียว) ใช้กับโหมดท้าทาย */
+export function getMomentsInfo(): { fl: number; dl: number; fr: number; dr: number; ml: number; mr: number } {
+  return { fl: mState.fl, dl: mState.dl, fr: mState.fr, dr: mState.dr, ml: momentL(), mr: momentR() };
+}
+
 export function setMomentForce(side: Side, value: number): void {
   if (side === "l") mState.fl = value;
   else mState.fr = value;

@@ -1,5 +1,6 @@
 "use client";
 
+import { BuoyancyChallenge } from "@/app/components/BuoyancyChallenge";
 import React from "react";
 import { ArrowDownToLine, Pause, RotateCcw, Ruler, Timer } from "lucide-react";
 import {
@@ -173,6 +174,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
           <div className="law-desc">ρวัตถุ &gt; ρของเหลว จม | ρวัตถุ = ρของเหลว ลอยนิ่งกลางของเหลว</div>
         </div>
       </div>
+      <BuoyancyChallenge />
     </section>
   );
 }

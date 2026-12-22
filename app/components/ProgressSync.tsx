@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import {
   checkApi,
+  fetchRewards,
   fetchServerLevels,
   fetchServerProgress,
   fetchServerQuests,
@@ -28,6 +29,8 @@ import { getDoneQuestIds, replaceDoneQuests } from "@/app/lib/quests";
 import { remapRows, resetLevelState } from "@/app/lib/levelStore";
 import { setRound } from "@/app/lib/variant";
 import { isTeacherMode } from "@/app/lib/teacherMode";
+import { clearStars, mergeStars } from "@/app/lib/stars";
+import { mergeStreak } from "@/app/lib/streak";
 
 // ฐานข้อมูลเป็นแหล่งความจริงหลัก (แนวทางใหม่) — ผู้เล่นที่มีความคืบหน้าในเครื่องมาก่อนหน้านี้
 // ต้องส่งขึ้นเซิร์ฟเวอร์ให้ครบหนึ่งครั้งก่อน ไม่เช่นนั้นจะถูกข้อมูลบนเซิร์ฟเวอร์ (ที่ยังว่าง) ทับ
@@ -118,6 +121,15 @@ export function ProgressSync() {
         // เซิร์ฟเวอร์ว่างทั้งที่เครื่องเคยมีความคืบหน้า = ถูกรีเซ็ต → ล้างโจทย์คำนวณ/ตารางที่ค้างด้วย
         if (hadLocal && stageSet.size === 0 && levelSet.size === 0 && questSet.size === 0) {
           resetLevelState();
+        }
+        // ดาว/streak: ผสาน (ไม่ใช่แทนที่) เพราะดาวเดิมเคยเก็บในเครื่องอย่างเดียว; ถ้าถูกรีเซ็ตจากเครื่องอื่นให้ล้างดาวด้วย
+        const rewards = await fetchRewards();
+        if (rewards) {
+          if (hadLocal && stageSet.size === 0 && levelSet.size === 0 && questSet.size === 0) {
+            clearStars();
+          }
+          mergeStars(rewards.stars);
+          mergeStreak(rewards.streak);
         }
         window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
       } finally {

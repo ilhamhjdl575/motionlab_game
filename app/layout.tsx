@@ -1,5 +1,19 @@
 import type { Metadata } from "next";
+import { Mali, Prompt } from "next/font/google";
 import "./globals.css";
+
+const prompt = Prompt({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-prompt",
+  display: "swap",
+});
+const mali = Mali({
+  subsets: ["thai", "latin"],
+  weight: ["600", "700"],
+  variable: "--font-mali",
+  display: "swap",
+});
 import { ProgressSync } from "@/app/components/ProgressSync";
 import { Notifier } from "@/app/components/Notifier";
 import { ApiStatusBadge } from "@/app/components/ApiStatusBadge";
@@ -16,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th" suppressHydrationWarning>
+    <html lang="th" className={`${prompt.variable} ${mali.variable}`} suppressHydrationWarning>
       <body>
         <ProgressSync />
         {children}
