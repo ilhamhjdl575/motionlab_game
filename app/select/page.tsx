@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   Crown,
   Flame,
   Gamepad2,
@@ -21,6 +23,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { STAGES, StageId } from "@/app/lib/stages";
+import { STAGE_DAILY_META } from "@/app/lib/dailyLifeThemes";
 import { getPlayerId, parseTransferInput } from "@/app/lib/api";
 import {
   isLevelCompleted,
@@ -31,7 +34,7 @@ import {
   useProgress,
 } from "@/app/lib/progress";
 import { LEVELS } from "@/app/lib/quests";
-import { AdventureMap } from "@/app/components/AdventureMap";
+import { AdventureMap, type WorldSelectTarget } from "@/app/components/AdventureMap";
 import { WorldSceneArt } from "@/app/components/WorldSceneArt";
 import { playerLevel, useStars } from "@/app/lib/stars";
 import { useStreak } from "@/app/lib/streak";
@@ -46,6 +49,7 @@ import { useTeacherMode } from "@/app/lib/useTeacherMode";
 import { confirmDialog, notify } from "@/app/lib/notify";
 
 const noopSubscribe = () => () => {};
+const ALL_TARGETS: WorldSelectTarget[] = [1, 2, 3, 4, 5, 6, "final"];
 
 export default function SelectStagePage() {
   const progress = useProgress();
@@ -60,6 +64,7 @@ export default function SelectStagePage() {
   const [syncOpen, setSyncOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const [editNameOpen, setEditNameOpen] = useState(false);
+  const [selectedOverride, setSelectedOverride] = useState<WorldSelectTarget | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -105,6 +110,28 @@ export default function SelectStagePage() {
   const defeatedZoneCount = defeatedBosses.filter((d) => d !== "final").length;
   const leftBosses = 6 - defeatedZoneCount;
 
+  const mapNodes = STAGES.map((st) => ({
+    id: st.id,
+    unlocked: isStageUnlocked(st.id, completedStages),
+    completed: levelsDone(st.id) === LEVELS[st.id].length,
+    done: levelsDone(st.id),
+    total: LEVELS[st.id].length,
+    stars: starsInStage(st.id),
+    maxStars: LEVELS[st.id].length * 3,
+  }));
+
+  const defaultTarget: WorldSelectTarget =
+    mapNodes.find((n) => n.unlocked && !n.completed)?.id ??
+    (finalOpen && !finalDone ? "final" : 1);
+
+  const selected: WorldSelectTarget = selectedOverride ?? defaultTarget;
+  const selectedIdx = ALL_TARGETS.indexOf(selected);
+
+  const stepTarget = (delta: -1 | 1) => {
+    const nextIdx = (selectedIdx + delta + ALL_TARGETS.length) % ALL_TARGETS.length;
+    setSelectedOverride(ALL_TARGETS[nextIdx]);
+  };
+
   const handleResetProgress = async () => {
     const ok = await confirmDialog({
       title: "รีเซ็ตความคืบหน้าทั้งหมด?",
@@ -114,6 +141,7 @@ export default function SelectStagePage() {
     });
     if (!ok) return;
     resetProgress();
+    setSelectedOverride(null);
     notify.success("รีเซ็ตความคืบหน้าแล้ว");
   };
 
@@ -219,37 +247,78 @@ export default function SelectStagePage() {
           </div>
         </section>
 
-        {/* แผนที่โลกผจญภัย */}
+        {/* แผนที่เมืองแห่งแรงในชีวิตประจำวัน (ตัวเลือกเดียวแบบโต้ตอบ) */}
         <AdventureMap
           defeated={defeatedBosses}
           finalUnlocked={finalOpen}
           finalDefeated={finalDone}
-          nodes={STAGES.map((st) => ({
-            id: st.id,
-            unlocked: isStageUnlocked(st.id, completedStages),
-            completed: levelsDone(st.id) === LEVELS[st.id].length,
-            done: levelsDone(st.id),
-            total: LEVELS[st.id].length,
-            stars: starsInStage(st.id),
-            maxStars: LEVELS[st.id].length * 3,
-          }))}
+          nodes={mapNodes}
+          selected={selected}
+          onSelect={setSelectedOverride}
         />
 
-        {/* หัวข้อส่วนเลือกโซน */}
-        <div className="world-section-head">
-          <div>
-            <h1>เลือกโซนผจญภัย (ฟิสิกส์ ม.ต้น)</h1>
-            <p>พิชิตทุกด่านย่อยของโซนก่อนหน้า เพื่อปลดล็อกโซนแรงในชีวิตประจำวันถัดไป</p>
-          </div>
-          <div className="world-overall-pill">
-            <span>ความคืบหน้ารวม</span>
-            <strong>{Math.round((totalDone / totalLevels) * 100)}%</strong>
-          </div>
-        </div>
+        {/* การ์ดพรีวิวโซนที่เลือกจากแผนที่ด้านบน */}
+        {selected === "final" ? (
+          <article
+            className={`final-boss-banner selected-showcase-boss${finalDone ? " defeated" : ""}${!finalOpen ? " locked" : ""}`}
+            data-testid="final-boss-card"
+          >
+            <div className="final-boss-info">
+              <div className="showcase-nav-row">
+                <span className="final-boss-tag">
+                  <Crown className="ic" /> FINAL BOSS ARENA
+                </span>
+                <div className="showcase-arrows">
+                  <button type="button" className="showcase-arrow-btn dark" onClick={() => stepTarget(-1)} aria-label="โซนก่อนหน้า">
+                    <ChevronLeft className="ic" />
+                  </button>
+                  <button type="button" className="showcase-arrow-btn dark" onClick={() => stepTarget(1)} aria-label="โซนถัดไป">
+                    <ChevronRight className="ic" />
+                  </button>
+                </div>
+              </div>
 
-        {/* การ์ดโซนแบบเกม */}
-        <div className="world-grid">
-          {STAGES.map((stage) => {
+              <h2>
+                {BOSS_META.final.icon} {BOSS_META.final.title}
+              </h2>
+              <p>
+                {BOSS_META.final.subtitle} · รางวัล +{FINAL_BOSS_XP} XP และตราราชาห้องทดลอง
+              </p>
+
+              <div className="boss-medallion-row" aria-label="เหรียญบอสที่สะสมแล้ว">
+                {STAGES.map((st) => {
+                  const got = defeatedBosses.includes(String(st.id) as BossId);
+                  return (
+                    <span
+                      key={st.id}
+                      className={`boss-medallion-slot${got ? " got" : ""}`}
+                      title={`${st.shortLabel}: ${got ? "ปราบบอสแล้ว" : "ยังไม่ปราบบอส"}`}
+                    >
+                      {got ? st.icon : st.id}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="final-boss-cta">
+              {finalOpen ? (
+                <Link href="/boss/final" className="world-play-btn boss-cta-btn">
+                  <Swords className="ic" />
+                  <span>{finalDone ? "ท้าบอสรวมอีกครั้ง (ปราบแล้ว 👑)" : "ท้าบอสรวมทุกโซน!"}</span>
+                </Link>
+              ) : (
+                <button type="button" disabled className="world-play-btn locked">
+                  <Lock className="ic" />
+                  <span>ปราบบอสโซนอีก {leftBosses} ตัว</span>
+                </button>
+              )}
+            </div>
+          </article>
+        ) : (
+          (() => {
+            const stage = STAGES.find((s) => s.id === selected)!;
+            const daily = STAGE_DAILY_META[stage.id];
             const unlocked = isStageUnlocked(stage.id, completedStages);
             const done = levelsDone(stage.id);
             const total = LEVELS[stage.id].length;
@@ -261,8 +330,7 @@ export default function SelectStagePage() {
 
             return (
               <article
-                key={stage.id}
-                className={`world-card${!unlocked ? " locked" : ""}${completed ? " cleared" : ""}`}
+                className={`world-showcase-panel${!unlocked ? " locked" : ""}${completed ? " cleared" : ""}`}
                 data-stage={stage.id}
                 style={
                   {
@@ -270,12 +338,13 @@ export default function SelectStagePage() {
                     "--w-dark": stage.theme.dark,
                     "--w-light": stage.theme.light,
                     "--w-border": stage.theme.border,
+                    "--w-gradient": stage.theme.gradient,
                   } as React.CSSProperties
                 }
               >
-                {/* แบนเนอร์ฉากแรงในชีวิตประจำวัน */}
-                <div className="world-card-banner">
-                  <WorldSceneArt stage={stage.id} locked={!unlocked} />
+                {/* แบนเนอร์ภาพฉากแรงในชีวิตประจำวัน (เต็มสัดส่วน ไม่โดนตัดขอบ) */}
+                <div className="world-showcase-art">
+                  <WorldSceneArt stage={stage.id} locked={!unlocked} fit="meet" />
                   <div className="world-card-banner-top">
                     <span className="world-zone-pill">
                       {unlocked ? stage.icon : <Lock className="ic" />} {stage.shortLabel}
@@ -284,11 +353,9 @@ export default function SelectStagePage() {
                   </div>
                   <div className="world-card-banner-bottom">
                     <span className="world-star-badge">
-                      <Star className="ic" style={{ fill: "#fbbf24", color: "#f59e0b" }} /> {stars}/{maxStageStars}
+                      <Star className="ic" style={{ fill: "#fbbf24", color: "#f59e0b" }} /> {stars}/{maxStageStars} ดาว
                     </span>
-                    {bossCleared && (
-                      <span className="world-boss-badge">🏅 ปราบบอสแล้ว</span>
-                    )}
+                    {bossCleared && <span className="world-boss-badge">🏅 ปราบบอสแล้ว</span>}
                     {completed && !bossCleared && (
                       <span className="world-clear-badge">
                         <Medal className="ic" /> ครบทุกด่าน
@@ -297,15 +364,27 @@ export default function SelectStagePage() {
                   </div>
                 </div>
 
-                {/* เนื้อหาโซน */}
-                <div className="world-card-body">
+                {/* ขวา: รายละเอียดสถานการณ์ชีวิตประจำวัน + ปุ่มเข้าโซน */}
+                <div className="world-showcase-body">
                   <div>
-                    <div className="world-card-kicker">{stage.title}</div>
-                    <h2 className="world-card-name">{stage.worldName}</h2>
-                    <p className="world-card-desc">{stage.summary}</p>
+                    <div className="showcase-nav-row">
+                      <div className="world-card-kicker">{stage.title}</div>
+                      <div className="showcase-arrows">
+                        <button type="button" className="showcase-arrow-btn" onClick={() => stepTarget(-1)} aria-label="โซนก่อนหน้า">
+                          <ChevronLeft className="ic" />
+                        </button>
+                        <button type="button" className="showcase-arrow-btn" onClick={() => stepTarget(1)} aria-label="โซนถัดไป">
+                          <ChevronRight className="ic" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <h1 className="world-showcase-title">{stage.worldName}</h1>
+                    <div className="world-place-tag">📍 {daily.placeTag}</div>
+                    <p className="world-daily-question">&ldquo;{daily.dailyQuestion}&rdquo;</p>
 
                     <div className="world-daily-box">
-                      <span className="world-daily-label">ในชีวิตประจำวัน:</span>
+                      <span className="world-daily-label">🌍 สถานการณ์แรงในชีวิตประจำวันที่จะได้ทดลอง:</span>
                       <div className="world-daily-chips">
                         {stage.dailyLifeExamples.map((ex) => (
                           <span key={ex} className="world-daily-chip">
@@ -316,9 +395,9 @@ export default function SelectStagePage() {
                     </div>
                   </div>
 
-                  <div>
+                  <div className="world-showcase-footer">
                     <div className="world-prog-row">
-                      <span>ด่านย่อย {done}/{total}</span>
+                      <span>ความคืบหน้าโซนนี้: {done}/{total} ด่านย่อย</span>
                       <span>{pct}%</span>
                     </div>
                     <div className="world-prog-track">
@@ -332,68 +411,22 @@ export default function SelectStagePage() {
                           {completed
                             ? "เข้าโซน (ทบทวน / ท้าบอส)"
                             : done > 0
-                            ? `ลุยต่อ ด่านที่ ${done + 1}`
-                            : "เข้าสู่โซนนี้"}
+                            ? `เข้าลุยต่อ ด่านที่ ${done + 1}`
+                            : "เข้าสู่โซนนี้!"}
                         </span>
                       </Link>
                     ) : (
                       <button type="button" disabled className="world-play-btn locked">
                         <Lock className="ic" />
-                        <span>ผ่านโซน {stage.id - 1} เพื่อปลดล็อก</span>
+                        <span>ผ่านโซน {stage.id - 1} เพื่อปลดล็อกโซนนี้</span>
                       </button>
                     )}
                   </div>
                 </div>
               </article>
             );
-          })}
-        </div>
-
-        {/* ปราสาทบอสรวมทุกหัวข้อ */}
-        <article
-          className={`final-boss-banner${finalDone ? " defeated" : ""}${!finalOpen ? " locked" : ""}`}
-          data-testid="final-boss-card"
-        >
-          <div className="final-boss-info">
-            <div className="final-boss-tag">
-              <Crown className="ic" /> FINAL BOSS ARENA
-            </div>
-            <h2>
-              {BOSS_META.final.icon} {BOSS_META.final.title}
-            </h2>
-            <p>
-              {BOSS_META.final.subtitle} · รางวัล +{FINAL_BOSS_XP} XP และตราราชาห้องทดลอง
-            </p>
-            <div className="boss-medallion-row" aria-label="เหรียญบอสที่สะสมแล้ว">
-              {STAGES.map((st) => {
-                const got = defeatedBosses.includes(String(st.id) as BossId);
-                return (
-                  <span
-                    key={st.id}
-                    className={`boss-medallion-slot${got ? " got" : ""}`}
-                    title={`${st.shortLabel}: ${got ? "ปราบบอสแล้ว" : "ยังไม่ปราบบอส"}`}
-                  >
-                    {got ? st.icon : st.id}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="final-boss-cta">
-            {finalOpen ? (
-              <Link href="/boss/final" className="world-play-btn boss-cta-btn">
-                <Swords className="ic" />
-                <span>{finalDone ? "ท้าบอสรวมอีกครั้ง (ปราบแล้ว 👑)" : "ท้าบอสรวมทุกโซน!"}</span>
-              </Link>
-            ) : (
-              <button type="button" disabled className="world-play-btn locked">
-                <Lock className="ic" />
-                <span>ปราบบอสโซนอีก {leftBosses} ตัว</span>
-              </button>
-            )}
-          </div>
-        </article>
+          })()
+        )}
       </main>
 
       {syncOpen && <DeviceSyncModal onClose={() => setSyncOpen(false)} />}

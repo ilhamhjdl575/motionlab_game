@@ -7,10 +7,12 @@ import type { StageId } from "@/app/lib/stages";
 export function WorldSceneArt({
   stage,
   locked = false,
+  fit = "slice",
   className = "",
 }: {
   stage: StageId;
   locked?: boolean;
+  fit?: "slice" | "meet";
   className?: string;
 }) {
   return (
@@ -18,7 +20,7 @@ export function WorldSceneArt({
       viewBox="0 0 320 116"
       className={`world-scene-svg${locked ? " is-locked" : ""} ${className}`.trim()}
       aria-hidden="true"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio={fit === "meet" ? "xMidYMid meet" : "xMidYMid slice"}
     >
       {stage === 1 && (
         <>
