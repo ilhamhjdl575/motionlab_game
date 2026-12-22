@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { STAGES, StageId } from "@/app/lib/stages";
+import { LEVEL_DAILY_LIFE, STAGE_DAILY_META } from "@/app/lib/dailyLifeThemes";
 import { FORMAT_INFO, LEVELS } from "@/app/lib/quests";
 import {
   getCompletedLevelKeys,
@@ -44,6 +45,8 @@ export function TopicLevels({ stage }: { stage: StageId }) {
   const router = useRouter();
   const progress = useProgress();
   const info = STAGES.find((s) => s.id === stage)!;
+  const stageDaily = STAGE_DAILY_META[stage];
+  const levelDailyList = LEVEL_DAILY_LIFE[stage];
   const levels = LEVELS[stage];
   const { starsOf, xp } = useStars();
   const pl = playerLevel(xp);
@@ -143,7 +146,12 @@ export function TopicLevels({ stage }: { stage: StageId }) {
             </div>
 
             <h1 className="zone-hero-title">{info.worldName}</h1>
-            <p className="zone-hero-sub">{info.title} — {info.summary}</p>
+            <p className="zone-hero-sub">
+              📍 {stageDaily.placeTag} · {info.title}
+            </p>
+            <div className="zone-hero-question">
+              💡 {stageDaily.dailyQuestion}
+            </div>
 
             <div className="zone-hero-daily">
               {info.dailyLifeExamples.map((ex) => (
@@ -186,10 +194,10 @@ export function TopicLevels({ stage }: { stage: StageId }) {
         ) : (
           <div className="stage-map-workspace">
             {/* ซ้าย: เส้นทางด่านย่อยแบบเกมคดเคี้ยว */}
-            <section className="stage-path-board" aria-label="แผนที่เส้นทางด่านย่อย">
+            <section className={`stage-path-board stage-env-${stage}`} aria-label="แผนที่เส้นทางด่านย่อย">
               <div className="stage-path-header">
                 <span className="stage-path-badge">STAGE MAP</span>
-                <span>คลิกด่านบนแผนที่เพื่อดูภารกิจและเริ่มเล่น</span>
+                <span>เส้นทางภารกิจใน{stageDaily.placeTag} — คลิกด่านเพื่อดูรายละเอียด</span>
               </div>
 
               <div className="stage-path-trail">
@@ -200,6 +208,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                   const isSelected = currentSelected === i;
                   const stars = starsOf(stage, i);
                   const fmt = FORMAT_INFO[level.format];
+                  const dl = levelDailyList[i];
                   const offset = WINDING_OFFSETS[i % WINDING_OFFSETS.length];
                   const state = completed ? "done" : unlocked ? "open" : "locked";
 
@@ -222,7 +231,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                         onClick={() => handleSelectNode(i)}
                         className={`stage-node-btn ${state}${isSelected ? " selected" : ""}${isActive ? " active-now" : ""}`}
                         aria-pressed={isSelected}
-                        aria-label={`ด่านย่อย ${i + 1}: ${level.title}${!unlocked ? " (ล็อกอยู่)" : ""}`}
+                        aria-label={`ด่านย่อย ${i + 1}: ${dl?.sceneTitle ?? level.title}${!unlocked ? " (ล็อกอยู่)" : ""}`}
                       >
                         {isActive && (
                           <span className="node-mascot-float" aria-hidden="true">
@@ -235,6 +244,11 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                             <span className="stage-node-num">{i + 1}</span>
                           ) : (
                             <Lock className="ic" />
+                          )}
+                          {dl && (
+                            <span className="stage-node-daily-ic" aria-hidden="true">
+                              {dl.icon}
+                            </span>
                           )}
                           {completed && (
                             <span className="stage-node-check" aria-hidden="true">
@@ -253,9 +267,9 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                         </span>
 
                         <span className="stage-node-label">
-                          <span className="stage-node-title">{level.title}</span>
+                          <span className="stage-node-title">{dl?.sceneTitle ?? level.title}</span>
                           <span className="stage-node-sub">
-                            <fmt.icon className="ic" /> {level.difficulty}
+                            <fmt.icon className="ic" /> {level.title} · {level.difficulty}
                           </span>
                         </span>
                       </button>
@@ -345,6 +359,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                 (() => {
                   const idx = currentSelected;
                   const level = levels[idx];
+                  const dl = levelDailyList[idx];
                   const unlocked = isLevelUnlocked(stage, idx, progress.levels, progress.stages);
                   const completed = isLevelCompleted(stage, idx, progress.levels, progress.stages);
                   const stars = starsOf(stage, idx);
@@ -359,7 +374,19 @@ export function TopicLevels({ stage }: { stage: StageId }) {
                         <span className="quest-level-diff">{level.difficulty}</span>
                       </div>
 
-                      <h2 className="briefing-title">{level.title}</h2>
+                      <h2 className="briefing-title">
+                        {dl ? `${dl.icon} ${dl.sceneTitle}` : level.title}
+                      </h2>
+                      <div className="briefing-physics-topic">
+                        แนวคิดฟิสิกส์: <strong>{level.title}</strong>
+                      </div>
+
+                      {dl && (
+                        <div className="briefing-daily-box">
+                          <div className="briefing-daily-head">🌍 แรงในชีวิตประจำวัน</div>
+                          <p>{dl.story}</p>
+                        </div>
+                      )}
 
                       <div className="briefing-format">
                         <fmt.icon className="ic" />
