@@ -5261,3 +5261,301 @@ a.ow-stop:hover .ow-node-col.is-low {
     padding: 14px 16px;
   }
 }
+
+
+/* ========================================================================= */
+/* Everyday-Life Physics Theme Enhancers (Select Topic & Sub-Lab Map)        */
+/* ========================================================================= */
+.world-place-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 6px;
+}
+
+.world-daily-question {
+  font-size: 0.81rem;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.5;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border-left: 3.5px solid var(--w-primary, #0284c7);
+}
+
+.world-card.locked .world-daily-question {
+  border-left-color: #94a3b8;
+  color: #64748b;
+}
+
+.zone-hero-question {
+  display: inline-block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #fef08a;
+  background: rgba(15, 23, 42, 0.48);
+  border: 1px solid rgba(254, 240, 138, 0.35);
+  border-radius: 12px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  backdrop-filter: blur(4px);
+}
+
+/* พื้นหลังแผนที่เส้นทางด่านย่อยเฉพาะธีมแต่ละโซน */
+.stage-path-board.stage-env-1 {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(186, 230, 253, 0.7) 0%, transparent 45%),
+    radial-gradient(circle at 85% 88%, rgba(187, 247, 208, 0.6) 0%, transparent 45%),
+    #ffffff;
+}
+
+.stage-path-board.stage-env-2 {
+  background:
+    radial-gradient(circle at 15% 15%, rgba(237, 233, 254, 0.75) 0%, transparent 45%),
+    linear-gradient(rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 92, 246, 0.06) 1px, transparent 1px),
+    #ffffff;
+  background-size: 100% 100%, 26px 26px, 26px 26px, 100% 100%;
+}
+
+.stage-path-board.stage-env-3 {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(254, 215, 170, 0.65) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(186, 230, 253, 0.55) 0%, transparent 45%),
+    #ffffff;
+}
+
+.stage-path-board.stage-env-4 {
+  background:
+    radial-gradient(circle at 20% 12%, rgba(204, 251, 241, 0.75) 0%, transparent 45%),
+    radial-gradient(circle at 82% 85%, rgba(167, 243, 208, 0.55) 0%, transparent 45%),
+    #ffffff;
+}
+
+.stage-path-board.stage-env-5 {
+  background:
+    linear-gradient(180deg, rgba(224, 242, 254, 0.75) 0%, rgba(186, 230, 253, 0.35) 55%, rgba(252, 231, 243, 0.35) 100%),
+    #ffffff;
+}
+
+.stage-path-board.stage-env-6 {
+  background:
+    radial-gradient(circle at 16% 12%, rgba(254, 243, 199, 0.8) 0%, transparent 45%),
+    radial-gradient(circle at 86% 88%, rgba(226, 232, 240, 0.65) 0%, transparent 45%),
+    #ffffff;
+}
+
+/* ไอคอนสถานการณ์ชีวิตประจำวันมุมซ้ายบนของโหนดด่านย่อย */
+.stage-node-daily-ic {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--w-border, #cbd5e1);
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.stage-node-btn.locked .stage-node-daily-ic {
+  filter: grayscale(0.85);
+  opacity: 0.8;
+}
+
+/* กล่องเชื่อมโยงแรงในชีวิตประจำวันในการ์ดภารกิจ */
+.briefing-physics-topic {
+  font-size: 0.78rem;
+  color: #475569;
+  margin-bottom: 10px;
+}
+
+.briefing-daily-box {
+  background: var(--w-light, #e0f2fe);
+  border: 1.5px solid var(--w-border, #7dd3fc);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.briefing-daily-head {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--w-dark, #0369a1);
+  margin-bottom: 4px;
+}
+
+.briefing-daily-box p {
+  font-size: 0.82rem;
+  color: #0f172a;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+
+/* ========================================================================= */
+/* Unified Interactive World Map + Selected Zone Showcase (/select)          */
+/* ========================================================================= */
+.ow-stop-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.ow-stop-btn.locked {
+  cursor: pointer;
+}
+
+.ow-stop-btn:hover .ow-node-col {
+  transform: translateY(-4px);
+}
+
+.ow-stop-btn:hover .ow-node-col.is-low {
+  transform: translateY(10px);
+}
+
+.ow-circle.is-selected {
+  box-shadow:
+    0 0 0 4px #ffffff,
+    0 0 0 8px #0f172a,
+    0 6px 0 var(--node-dark, #475569) !important;
+  transform: scale(1.06);
+}
+
+.ow-stop-btn.selected .ow-zone-name {
+  color: #1d4ed8;
+}
+
+.world-showcase-panel {
+  --w-primary: #0284c7;
+  --w-dark: #0369a1;
+  --w-light: #e0f2fe;
+  --w-border: #7dd3fc;
+  --w-gradient: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 2.5px solid var(--w-primary);
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow: 0 9px 0 rgba(15, 23, 42, 0.08), 0 18px 34px rgba(15, 23, 42, 0.1);
+}
+
+.world-showcase-panel.locked {
+  border-color: #94a3b8;
+  background: #f8fafc;
+}
+
+.world-showcase-panel.cleared {
+  border-color: #f59e0b;
+}
+
+.world-showcase-art {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  background: var(--w-gradient);
+  border-bottom: 2px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.world-showcase-panel.locked .world-showcase-art {
+  background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+}
+
+.world-showcase-art .world-scene-svg {
+  width: 100%;
+  height: 100%;
+  max-width: 640px;
+}
+
+.world-showcase-body {
+  padding: 20px 24px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+  align-items: end;
+  gap: 20px;
+}
+
+.showcase-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.showcase-arrows {
+  display: inline-flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.showcase-arrow-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+}
+
+.showcase-arrow-btn:hover {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+.showcase-arrow-btn:active {
+  transform: scale(0.94);
+}
+
+.showcase-arrow-btn.dark {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.showcase-arrow-btn.dark:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.world-showcase-title {
+  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.world-showcase-footer {
+  margin-top: 2px;
+}
+
+.selected-showcase-boss {
+  margin-top: 0;
+}
+
+@media (max-width: 820px) {
+  .world-showcase-art {
+    height: 155px;
+  }
+
+  .world-showcase-body {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 14px;
+  }
+}
