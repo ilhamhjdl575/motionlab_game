@@ -184,13 +184,13 @@ export function stepMoments(dt: number): void {
   if (st) {
     if (ml === mr) {
       st.textContent = "⚖️ คานสมดุล: โมเมนต์ซ้าย = โมเมนต์ขวา";
-      st.style.color = "#047857";
+      st.style.color = "#6ee7b7";
     } else if (ml > mr) {
       st.textContent = "⬅ ฝั่งซ้ายต่ำลง: โมเมนต์ซ้ายมากกว่า (หมุนทวนเข็ม)";
-      st.style.color = "#b91c1c";
+      st.style.color = "#fca5a5";
     } else {
       st.textContent = "➡ ฝั่งขวาต่ำลง: โมเมนต์ขวามากกว่า (หมุนตามเข็ม)";
-      st.style.color = "#1d4ed8";
+      st.style.color = "#93c5fd";
     }
   }
   const info = document.getElementById("mo-info-text");

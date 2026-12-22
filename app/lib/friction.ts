@@ -311,7 +311,7 @@ function updateFrictionUI(moving: boolean, fsMax: number, fk: number): void {
       "f_k = μk × N = " + s.muk + " × " + getNormal() + " = " + fk.toFixed(1) +
       " N (คงที่ขณะเลื่อน) ΣF = " + frState.force + " − " + fk.toFixed(1) +
       " = " + (frState.force - fk).toFixed(1) + " N";
-    banner.style.color = "#047857";
+    banner.style.color = "#6ee7b7";
     banner.textContent =
       frState.force > fk
         ? "🟢 กล่องกำลังเร่ง: แรงผลักมากกว่าแรงเสียดทานจลน์"
@@ -331,7 +331,7 @@ function updateFrictionUI(moving: boolean, fsMax: number, fk: number): void {
     kineticText.textContent =
       "f_k = μk × N = " + s.muk + " × " + getNormal() + " = " + fk.toFixed(1) +
       " N (เกิดเมื่อกล่องกำลังไถล) และมักน้อยกว่า f_s,max";
-    banner.style.color = "#0369a1";
+    banner.style.color = "#7dd3fc";
     banner.textContent =
       frState.force > 0
         ? "🔵 แรงเสียดทานสถิตต้านไว้: กล่องยังไม่ขยับ (ΣF = 0)"

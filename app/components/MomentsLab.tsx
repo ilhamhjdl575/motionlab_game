@@ -13,8 +13,8 @@ import {
 } from "@/app/lib/moments";
 
 const SIDES: { side: Side; label: string; color: string; fDefault: number; dDefault: number; lock: string }[] = [
-  { side: "l", label: "ฝั่งซ้าย (ทวนเข็ม)", color: "#dc2626", fDefault: 10, dDefault: 30, lock: "" },
-  { side: "r", label: "ฝั่งขวา (ตามเข็ม)", color: "#2563eb", fDefault: 20, dDefault: 30, lock: " guided-lock" },
+  { side: "l", label: "ฝั่งซ้าย (ทวนเข็ม)", color: "var(--red-primary)", fDefault: 10, dDefault: 30, lock: "" },
+  { side: "r", label: "ฝั่งขวา (ตามเข็ม)", color: "var(--text-blue-dark)", fDefault: 20, dDefault: 30, lock: " guided-lock" },
 ];
 
 export function MomentsLab({ isActive }: { isActive: boolean }) {
@@ -23,19 +23,19 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
       <div className="grid-3">
         <div className="card telemetry-item">
           <div className="lbl">โมเมนต์ซ้าย (F × d)</div>
-          <div id="mo-ml-val" className="num" style={{ color: "#dc2626" }}>
+          <div id="mo-ml-val" className="num" style={{ color: "var(--red-primary)" }}>
             0.00 <span className="unit">N·m</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">โมเมนต์ขวา (F × d)</div>
-          <div id="mo-mr-val" className="num" style={{ color: "#2563eb" }}>
+          <div id="mo-mr-val" className="num" style={{ color: "var(--text-blue-dark)" }}>
             0.00 <span className="unit">N·m</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">ผลต่างโมเมนต์</div>
-          <div id="mo-net-val" className="num" style={{ color: "#7e22ce" }}>
+          <div id="mo-net-val" className="num" style={{ color: "var(--text-purple)" }}>
             0.00 <span className="unit">N·m</span>
           </div>
         </div>
@@ -52,7 +52,7 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
             </button>
             <span
               className="puzzle-only"
-              style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
+              style={{ fontWeight: 800, color: "#c4b5fd", fontSize: "0.85rem" }}
             >
               <Timer className="ic" /> <span id="mo-timer">0.0 s</span>
             </span>
@@ -69,7 +69,7 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
             <div style={{ fontSize: "0.85rem", fontWeight: 800, color: s.color, marginBottom: "8px" }}>
               {s.label}
             </div>
-            <div style={{ fontSize: "0.74rem", fontWeight: 600, color: "#64748b", marginBottom: "6px" }}>
+            <div style={{ fontSize: "0.74rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "6px" }}>
               แรง (N):
             </div>
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "10px" }}>
@@ -103,7 +103,7 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
           </div>
         ))}
       </div>
-      <div id="mo-info-text" style={{ fontSize: "0.76rem", color: "#64748b", margin: "-4px 4px 8px" }}></div>
+      <div id="mo-info-text" style={{ fontSize: "0.76rem", color: "var(--text-secondary)", margin: "-4px 4px 8px" }}></div>
 
       <div className="grid-3">
         <div className="law-card">

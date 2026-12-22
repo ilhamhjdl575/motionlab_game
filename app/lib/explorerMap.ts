@@ -485,13 +485,13 @@ export function updateMapUI(): void {
   const badge = document.getElementById("map-mission-badge");
   if (badge) {
     if (mapState.missionPassed) {
-      badge.style.background = "#dcfce7";
-      badge.style.color = "#14532d";
-      badge.style.border = "1px solid #16a34a";
+      badge.style.background = "var(--green-light)";
+      badge.style.color = "var(--text-emerald)";
+      badge.style.border = "1px solid var(--green-primary)";
       badge.textContent = "ภารกิจสำเร็จ! ยอดเยี่ยมมาก";
     } else {
-      badge.style.background = "#f1f5f9";
-      badge.style.color = "#475569";
+      badge.style.background = "var(--bg-main)";
+      badge.style.color = "var(--text-secondary)";
       badge.style.border = "none";
       badge.textContent = "กำลังปฏิบัติภารกิจ...";
     }

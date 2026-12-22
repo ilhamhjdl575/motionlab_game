@@ -229,19 +229,19 @@ export function stepWork(dt: number): void {
         : wState.running
         ? "▶ กำลังดันกำแพง... กำแพงไม่เคลื่อนที่"
         : "ตั้งแรงแล้วกด \"เริ่ม\" เพื่อดันกำแพง";
-      st.style.color = "#b45309";
+      st.style.color = "#fcd34d";
     } else if (wState.mode === "carry") {
       st.textContent = "🚶 แรงยกพุ่งขึ้น แต่กล่องเคลื่อนที่ไปด้านข้าง (ตั้งฉากกัน) → งานเป็น 0";
-      st.style.color = "#6d28d9";
+      st.style.color = "#d8b4fe";
     } else if (wState.finished) {
       st.textContent = "ถึงเป้าหมายแล้ว: W = F × s = " + f + " × " + wState.s.toFixed(1) + " = " + currentWork().toFixed(0) + " J";
-      st.style.color = "#047857";
+      st.style.color = "#6ee7b7";
     } else if (wState.running) {
       st.textContent = "▶ กำลังเคลื่อนที่... งานเพิ่มตามระยะทาง";
-      st.style.color = "#0369a1";
+      st.style.color = "#7dd3fc";
     } else {
       st.textContent = "ตั้งค่าแล้วกด \"เริ่ม\" เพื่อดูงานที่เกิดขึ้น";
-      st.style.color = "#475569";
+      st.style.color = "#cbd5e1";
     }
   }
   if (info) {

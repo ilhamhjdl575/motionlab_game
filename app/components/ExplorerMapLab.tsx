@@ -26,9 +26,9 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
       id="tab-panel-2"
       className={`tab-panel${isActive ? " active" : ""}`}
     >
-      <div className="card" style={{ borderColor: "#c7d2fe" }}>
+      <div className="card" style={{ borderColor: "var(--indigo-light)" }}>
         <div className="quest-card-header">
-          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#4338ca" }}>
+          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--indigo-primary)" }}>
             <Target className="ic" /> ทำภารกิจที่กำลังทำอยู่ตามแผงด้านข้าง (ขึ้นข้อถัดไปให้อัตโนมัติ)
           </span>
           <div
@@ -38,15 +38,15 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               borderRadius: "999px",
               fontSize: "0.78rem",
               fontWeight: 700,
-              background: "#f1f5f9",
-              color: "#475569",
+              background: "var(--bg-main)",
+              color: "var(--text-secondary)",
             }}
           >
             <Hourglass className="ic" /> กำลังปฏิบัติภารกิจ...
           </div>
         </div>
 
-        <p style={{ fontSize: "0.8rem", color: "#64748b", marginTop: "8px" }}>
+        <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "8px" }}>
           คำแนะนำ: คลิกช่องบนแผนที่ที่อยู่ติดกับตัวละคร 🚶
           หรือกดปุ่มลูกศรเพื่อเดิน (1 ช่อง = 10 m) • ห้ามเดินผ่านสิ่งกีดขวาง
           🌲/🌊
@@ -67,14 +67,14 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
             }}
           >
             <div style={{ display: "flex", gap: "12px" }}>
-              <span style={{ color: "#2563eb", fontWeight: 700 }}>
+              <span style={{ color: "var(--text-blue-dark)", fontWeight: 700 }}>
                 ┄┄ ระยะทาง (s)
               </span>
-              <span style={{ color: "#dc2626", fontWeight: 700 }}>
+              <span style={{ color: "var(--red-primary)", fontWeight: 700 }}>
                 ──▶ การกระจัด (<span className="vec">s</span>)
               </span>
             </div>
-            <span style={{ fontWeight: 700, color: "#334155" }}>
+            <span style={{ fontWeight: 700, color: "var(--text-secondary)" }}>
               ตาราง 8×6 (1 ช่อง = 10 m)
             </span>
           </div>
@@ -156,9 +156,9 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               <button
                 className="btn"
                 style={{
-                  background: "#fef3c7",
-                  color: "#92400e",
-                  border: "1px solid #fcd34d",
+                  background: "var(--amber-light)",
+                  color: "var(--text-amber-dark)",
+                  border: "1px solid var(--border-color)",
                 }}
                 onClick={undoExplorerStep}
               >
@@ -180,7 +180,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                   justifyContent: "space-between",
                   fontSize: "0.75rem",
                   fontWeight: 700,
-                  color: "#1d4ed8",
+                  color: "var(--text-blue-dark)",
                 }}
               >
                 <span>ปริมาณสเกลาร์</span>
@@ -200,14 +200,14 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                 style={{
                   fontSize: "1.65rem",
                   fontWeight: 800,
-                  color: "#1d4ed8",
+                  color: "var(--text-blue-dark)",
                   margin: "2px 0",
                 }}
               >
                 0{" "}
                 <span style={{ fontSize: "0.85rem", fontWeight: 500 }}>m</span>
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#475569" }}>
+              <div style={{ fontSize: "0.72rem", color: "var(--text-secondary)" }}>
                 บอกเฉพาะ <strong>ขนาด</strong>
               </div>
             </div>
@@ -219,7 +219,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                   justifyContent: "space-between",
                   fontSize: "0.75rem",
                   fontWeight: 700,
-                  color: "#b91c1c",
+                  color: "var(--text-red-dark)",
                 }}
               >
                 <span>ปริมาณเวกเตอร์</span>
@@ -241,7 +241,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                 style={{
                   fontSize: "1.65rem",
                   fontWeight: 800,
-                  color: "#dc2626",
+                  color: "var(--red-primary)",
                   margin: "2px 0",
                 }}
               >
@@ -252,7 +252,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                 id="map-disp-dir"
                 style={{
                   fontSize: "0.72rem",
-                  color: "#b91c1c",
+                  color: "var(--text-red-dark)",
                   fontWeight: 600,
                 }}
               >
@@ -274,7 +274,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               <div style={{ fontSize: "0.82rem", fontWeight: 700 }}>
                 <Timer className="ic" /> เวลาในการเดินทาง (t)
               </div>
-              <div style={{ fontSize: "0.72rem", color: "#64748b" }}>
+              <div style={{ fontSize: "0.72rem", color: "var(--text-secondary)" }}>
                 เริ่มจับเวลาอัตโนมัติเมื่อก้าวแรก
               </div>
             </div>
@@ -291,7 +291,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                 style={{
                   fontSize: "0.85rem",
                   fontWeight: 500,
-                  color: "#64748b",
+                  color: "var(--text-secondary)",
                 }}
               >
                 s
@@ -302,13 +302,13 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
           <div className="grid-2-keep">
             <div
               className="card"
-              style={{ border: "2px solid #bfdbfe", padding: "12px" }}
+              style={{ border: "2px solid var(--border-color)", padding: "12px" }}
             >
               <div
                 style={{
                   fontSize: "0.78rem",
                   fontWeight: 700,
-                  color: "#1d4ed8",
+                  color: "var(--text-blue-dark)",
                 }}
               >
                 อัตราเร็วเฉลี่ย (สเกลาร์)
@@ -318,7 +318,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                 style={{
                   fontSize: "1.35rem",
                   fontWeight: 800,
-                  color: "#2563eb",
+                  color: "var(--text-blue-dark)",
                   marginTop: "2px",
                 }}
               >
@@ -327,7 +327,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                   style={{
                     fontSize: "0.75rem",
                     fontWeight: 500,
-                    color: "#64748b",
+                    color: "var(--text-muted)",
                   }}
                 >
                   m/s
@@ -336,7 +336,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               <div
                 id="map-speed-formula"
                 className="formula-pill"
-                style={{ background: "#eff6ff", color: "#1e40af" }}
+                style={{ background: "var(--blue-light)", color: "var(--text-heading-blue)" }}
               >
                 v = s / t = 0 / 0.0
               </div>
@@ -344,13 +344,13 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
 
             <div
               className="card"
-              style={{ border: "2px solid #fecaca", padding: "12px" }}
+              style={{ border: "2px solid var(--border-color)", padding: "12px" }}
             >
               <div
                 style={{
                   fontSize: "0.78rem",
                   fontWeight: 700,
-                  color: "#b91c1c",
+                  color: "var(--text-red-dark)",
                 }}
               >
                 ความเร็วเฉลี่ย (เวกเตอร์)
@@ -360,7 +360,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                 style={{
                   fontSize: "1.35rem",
                   fontWeight: 800,
-                  color: "#dc2626",
+                  color: "var(--red-primary)",
                   marginTop: "2px",
                 }}
               >
@@ -369,7 +369,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
                   style={{
                     fontSize: "0.75rem",
                     fontWeight: 500,
-                    color: "#64748b",
+                    color: "var(--text-muted)",
                   }}
                 >
                   m/s
@@ -378,7 +378,7 @@ export function ExplorerMapLab({ isActive }: ExplorerMapLabProps) {
               <div
                 id="map-vel-formula"
                 className="formula-pill"
-                style={{ background: "#fef2f2", color: "#991b1b" }}
+                style={{ background: "var(--red-light)", color: "var(--text-red-dark)" }}
               >
                 <span className="vec">v</span> = <span className="vec">s</span>{" "}
                 / t = 0.0 / 0.0

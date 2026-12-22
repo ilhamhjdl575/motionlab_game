@@ -266,20 +266,20 @@ export function stepBuoyancy(dt: number): void {
   const f = getForces();
   const atBottom = bState.y + sideLength() / 2 >= TANK_DEPTH - 1e-4;
   let state = "ยังไม่ปล่อยวัตถุ";
-  let color = "#475569";
+  let color = "#cbd5e1";
   if (bState.released) {
     if (bState.restTime < 0.5) {
       state = "วัตถุกำลังเคลื่อนที่...";
-      color = "#0369a1";
+      color = "#7dd3fc";
     } else if (f.frac < 0.999 && f.frac > 0.001) {
       state = "🟢 ลอย (จมใต้ผิว " + (f.frac * 100).toFixed(0) + "% ของปริมาตร): B = W";
-      color = "#047857";
+      color = "#6ee7b7";
     } else if (atBottom) {
       state = "🔴 จมถึงก้นถัง: B < W";
-      color = "#b91c1c";
+      color = "#fca5a5";
     } else {
       state = "🟣 ลอยนิ่งกลางของเหลว: B = W (ρวัตถุ = ρของเหลว)";
-      color = "#6d28d9";
+      color = "#d8b4fe";
     }
   }
   setHtml("bu-weight-val", f.weight.toFixed(2) + ' <span class="unit">N</span>');

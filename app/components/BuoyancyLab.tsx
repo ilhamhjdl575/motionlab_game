@@ -26,25 +26,25 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
       <div className="grid-4">
         <div className="card telemetry-item">
           <div className="lbl">น้ำหนักวัตถุ (W)</div>
-          <div id="bu-weight-val" className="num" style={{ color: "#dc2626" }}>
+          <div id="bu-weight-val" className="num" style={{ color: "var(--red-primary)" }}>
             0.00 <span className="unit">N</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">แรงพยุง (B)</div>
-          <div id="bu-buoy-val" className="num" style={{ color: "#16a34a" }}>
+          <div id="bu-buoy-val" className="num" style={{ color: "var(--green-primary)" }}>
             0.00 <span className="unit">N</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">ความดันที่หัววัด (P)</div>
-          <div id="bu-pressure-val" className="num" style={{ color: "#2563eb" }}>
+          <div id="bu-pressure-val" className="num" style={{ color: "var(--text-blue-dark)" }}>
             0 <span className="unit">Pa</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">ρ วัตถุ / ρ ของเหลว</div>
-          <div id="bu-dens-val" className="num" style={{ color: "#7e22ce", fontSize: "1.2rem" }}>
+          <div id="bu-dens-val" className="num" style={{ color: "var(--text-purple)", fontSize: "1.2rem" }}>
             600 / 1000 <span className="unit">kg/m³</span>
           </div>
         </div>
@@ -80,7 +80,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
             </label>
             <span
               className="puzzle-only"
-              style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
+              style={{ fontWeight: 800, color: "#c4b5fd", fontSize: "0.85rem" }}
             >
               <Timer className="ic" /> <span id="bu-timer">0.0 s</span>
             </span>
@@ -93,7 +93,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
 
       <div className="grid-3">
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             เลือกวัตถุ (ความหนาแน่น):
           </div>
           <div className="grid-3-keep guided-lock" style={{ gridTemplateColumns: "repeat(2, 1fr)" }}>
@@ -112,7 +112,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
           </div>
         </div>
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             เลือกของเหลว:
           </div>
           <div className="grid-3-keep guided-lock">
@@ -131,7 +131,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
           </div>
         </div>
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             ปริมาตรวัตถุ:
           </div>
           <div className="grid-3-keep guided-lock">
@@ -146,7 +146,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
               </button>
             ))}
           </div>
-          <div id="bu-info-text" style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "8px" }}></div>
+          <div id="bu-info-text" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "8px" }}></div>
         </div>
       </div>
 

@@ -28,28 +28,28 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
       <div className="grid-4">
         <div className="card telemetry-item">
           <div className="lbl">แรงผลัก (F)</div>
-          <div id="fr-applied-val" className="num" style={{ color: "#2563eb" }}>
+          <div id="fr-applied-val" className="num" style={{ color: "var(--text-blue-dark)" }}>
             0 <span className="unit">N</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">แรงเสียดทาน (f)</div>
-          <div id="fr-fric-val" className="num" style={{ color: "#dc2626" }}>
+          <div id="fr-fric-val" className="num" style={{ color: "var(--red-primary)" }}>
             0.0 <span className="unit">N</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">แรงกดตั้งฉาก (N = mg)</div>
-          <div id="fr-normal-val" className="num" style={{ color: "#16a34a" }}>
+          <div id="fr-normal-val" className="num" style={{ color: "var(--green-primary)" }}>
             100 <span className="unit">N</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">ความเร็ว / ความเร่ง</div>
-          <div id="fr-vel-val" className="num" style={{ color: "#0284c7" }}>
+          <div id="fr-vel-val" className="num" style={{ color: "var(--blue-primary)" }}>
             0.0 <span className="unit">m/s</span>
           </div>
-          <div id="fr-acc-val" style={{ fontSize: "0.8rem", fontWeight: 700, color: "#7e22ce" }}>
+          <div id="fr-acc-val" style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-purple)" }}>
             0.00 <span className="unit">m/s²</span>
           </div>
         </div>
@@ -84,7 +84,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
             </button>
             <span
               className="puzzle-only"
-              style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
+              style={{ fontWeight: 800, color: "#c4b5fd", fontSize: "0.85rem" }}
             >
               <Timer className="ic" /> <span id="fr-timer">0.0 s</span>
             </span>
@@ -100,7 +100,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
 
       <div className="grid-2">
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             เลือกพื้นผิว (ผิวสัมผัสหยาบ → μ มาก):
           </div>
           <div className="grid-3-keep guided-lock">
@@ -122,7 +122,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
         </div>
 
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             เลือกมวลกล่อง (มวลมาก → แรงกดตั้งฉาก N มาก):
           </div>
           <div className="grid-3-keep guided-lock">
@@ -139,7 +139,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
           </div>
           <div
             id="fr-factor-text"
-            style={{ fontSize: "0.74rem", color: "#64748b", marginTop: "8px" }}
+            style={{ fontSize: "0.74rem", color: "var(--text-muted)", marginTop: "8px" }}
           ></div>
         </div>
       </div>

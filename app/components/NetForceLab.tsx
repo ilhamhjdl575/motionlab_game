@@ -28,18 +28,18 @@ const TEAMS = [
     side: "left" as const,
     panelClass: "team-panel-left",
     title: "🔵 ฝั่งซ้าย (ทีมสีน้ำเงิน ◀)",
-    headerColor: "#1e3a8a",
-    badgeBg: "#2563eb",
-    magColor: "#1d4ed8",
+    headerColor: "var(--text-heading-blue)",
+    badgeBg: "#1d4ed8",
+    magColor: "var(--text-blue-dark)",
     plusClass: "step-plus-left",
   },
   {
     side: "right" as const,
     panelClass: "team-panel-right",
     title: "🟠 ฝั่งขวา (ทีมสีส้มแดง ▶)",
-    headerColor: "#7c2d12",
-    badgeBg: "#ea580c",
-    magColor: "#c2410c",
+    headerColor: "var(--text-orange-dark)",
+    badgeBg: "#c2410c",
+    magColor: "var(--text-orange-dark)",
     plusClass: "step-plus-right",
   },
 ];
@@ -59,7 +59,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
             <div
               id="nf-status-title"
               className="status-title"
-              style={{ color: "#047857" }}
+              style={{ color: "var(--text-emerald)" }}
             >
               ⚖️ แรงสมดุล (ΣF = 0 N)
             </div>
@@ -71,7 +71,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
             <div
               style={{
                 fontSize: "0.72rem",
-                color: "#64748b",
+                color: "var(--text-muted)",
                 fontWeight: 600,
               }}
             >
@@ -80,7 +80,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
             <div
               id="nf-net-val"
               className="val"
-              style={{ color: "#047857" }}
+              style={{ color: "var(--text-emerald)" }}
             >
               0 N
             </div>
@@ -90,21 +90,21 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
         <div className="card telemetry-box">
           <div className="telemetry-item">
             <div className="lbl">ความเร่ง (a)</div>
-            <div id="nf-acc-val" className="num" style={{ color: "#7e22ce" }}>
+            <div id="nf-acc-val" className="num" style={{ color: "var(--text-purple)" }}>
               0.0 <span className="unit">m/s²</span>
             </div>
           </div>
           <div className="divider-v"></div>
           <div className="telemetry-item">
             <div className="lbl">อัตราเร็ว (v)</div>
-            <div id="nf-vel-val" className="num" style={{ color: "#0284c7" }}>
+            <div id="nf-vel-val" className="num" style={{ color: "var(--blue-primary)" }}>
               0.0 <span className="unit">m/s</span>
             </div>
           </div>
           <div className="divider-v"></div>
           <div className="telemetry-item">
             <div className="lbl">ตำแหน่ง (x)</div>
-            <div id="nf-pos-val" className="num" style={{ color: "#4338ca" }}>
+            <div id="nf-pos-val" className="num" style={{ color: "var(--indigo-primary)" }}>
               0.0 <span className="unit">m</span>
             </div>
           </div>
@@ -227,7 +227,7 @@ export function NetForceLab({ isActive }: NetForceLabProps) {
             <div className="grid-3-keep">
               {PULLER_MAGS.map(({ mag, label }) => (
                 <div key={mag} className="puller-box">
-                  <div style={{ fontSize: "0.72rem", color: "#64748b" }}>
+                  <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
                     {label}
                   </div>
                   <div className="puller-mag" style={{ color: team.magColor }}>

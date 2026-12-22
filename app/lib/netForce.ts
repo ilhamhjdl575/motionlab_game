@@ -150,13 +150,13 @@ export function updateNetForceUI(): void {
 
   if (netF === 0) {
     statusCard.className = "card status-banner balanced";
-    statusTitle.style.color = "#047857";
+    statusTitle.style.color = "var(--text-emerald)";
     statusTitle.textContent = "⚖️ แรงสมดุล (ΣF = 0 N)";
     statusDesc.textContent =
       Math.abs(nfState.vel) < 0.05
         ? "แรงฝั่งซ้ายเท่ากับแรงฝั่งขวา วัตถุจึงหยุดนิ่งอยู่กับที่"
         : "แรงสมดุลแล้ว! แม้แรงลัพธ์เป็น 0 แต่วัตถุยังคงเคลื่อนที่ด้วยความเร็วคงที่ (สังเกตรอยจุดสีเขียวที่ห่างเท่ากัน)";
-    netVal.style.color = "#047857";
+    netVal.style.color = "var(--text-emerald)";
     netVal.textContent = "0 N";
 
     law1Card.className = "law-card active-green";
@@ -182,7 +182,7 @@ export function updateNetForceUI(): void {
 
     if (netF > 0) {
       statusCard.className = "card status-banner unbalanced-right";
-      statusTitle.style.color = "#c2410c";
+      statusTitle.style.color = "var(--text-orange-dark)";
       statusTitle.textContent = isDecelerating
         ? "▶ แรงลัพธ์สวนทาง! (กำลังช้าลง)"
         : "▶ มีแรงลัพธ์กระทำไปทางขวา";
@@ -191,11 +191,11 @@ export function updateNetForceUI(): void {
           absNet +
           " N กล่องจึงค่อยๆ ช้าลง"
         : "ฝั่งขวาชนะฝั่งซ้ายอยู่ " + absNet + " N เกิดความเร่งไปทางขวา";
-      netVal.style.color = "#ea580c";
+      netVal.style.color = "var(--orange-primary)";
       netVal.textContent = absNet + " N ▶";
     } else {
       statusCard.className = "card status-banner unbalanced-left";
-      statusTitle.style.color = "#1d4ed8";
+      statusTitle.style.color = "var(--text-blue-dark)";
       statusTitle.textContent = isDecelerating
         ? "◀ แรงลัพธ์สวนทาง! (กำลังช้าลง)"
         : "◀ มีแรงลัพธ์กระทำไปทางซ้าย";
@@ -204,7 +204,7 @@ export function updateNetForceUI(): void {
           absNet +
           " N กล่องจึงค่อยๆ ช้าลง"
         : "ฝั่งซ้ายชนะฝั่งขวาอยู่ " + absNet + " N เกิดความเร่งไปทางซ้าย";
-      netVal.style.color = "#2563eb";
+      netVal.style.color = "var(--text-blue-dark)";
       netVal.textContent = "◀ " + absNet + " N";
     }
 

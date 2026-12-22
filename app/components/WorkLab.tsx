@@ -24,19 +24,19 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
       <div className="grid-3">
         <div className="card telemetry-item">
           <div className="lbl">แรงที่ออก (F)</div>
-          <div id="wk-force-val" className="num" style={{ color: "#2563eb" }}>
+          <div id="wk-force-val" className="num" style={{ color: "var(--text-blue-dark)" }}>
             20 <span className="unit">N</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">ระยะทางที่เคลื่อนที่ (s)</div>
-          <div id="wk-dist-val" className="num" style={{ color: "#dc2626" }}>
+          <div id="wk-dist-val" className="num" style={{ color: "var(--red-primary)" }}>
             0.0 <span className="unit">m</span>
           </div>
         </div>
         <div className="card telemetry-item">
           <div className="lbl">งานที่ทำ (W)</div>
-          <div id="wk-work-val" className="num" style={{ color: "#16a34a" }}>
+          <div id="wk-work-val" className="num" style={{ color: "var(--green-primary)" }}>
             0 <span className="unit">J</span>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
             </label>
             <span
               className="puzzle-only"
-              style={{ fontWeight: 800, color: "#7c3aed", fontSize: "0.85rem" }}
+              style={{ fontWeight: 800, color: "#c4b5fd", fontSize: "0.85rem" }}
             >
               <Timer className="ic" /> <span id="wk-timer">0.0 s</span>
             </span>
@@ -85,7 +85,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
 
       <div className="grid-3">
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             รูปแบบการออกแรง:
           </div>
           <div className="grid-3-keep guided-lock">
@@ -104,7 +104,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
           </div>
         </div>
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             ระยะทางเป้าหมาย (m):
           </div>
           <div className="grid-3-keep" style={{ gridTemplateColumns: "repeat(4, 1fr)" }}>
@@ -121,7 +121,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
           </div>
         </div>
         <div className="card">
-          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "#64748b", marginBottom: "10px" }}>
+          <div style={{ fontSize: "0.78rem", fontWeight: 600, color: "var(--text-muted)", marginBottom: "10px" }}>
             มวลกล่อง (ใช้ตอนยก, F = mg):
           </div>
           <div className="grid-3-keep guided-lock">
@@ -136,7 +136,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
               </button>
             ))}
           </div>
-          <div id="wk-info-text" style={{ fontSize: "0.72rem", color: "#64748b", marginTop: "8px" }}></div>
+          <div id="wk-info-text" style={{ fontSize: "0.72rem", color: "var(--text-muted)", marginTop: "8px" }}></div>
         </div>
       </div>
 
