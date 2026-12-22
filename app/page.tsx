@@ -1,45 +1,129 @@
+import Link from "next/link";
+import { Gamepad2, Library, Sparkles, Swords, Trophy } from "lucide-react";
 import { GameHeader } from "@/app/components/GameHeader";
-import { Gamepad2 } from "lucide-react";
 import { GameFooter } from "@/app/components/GameFooter";
 import { GameGuideButton } from "@/app/components/GameGuideButton";
 import { StartGameButton } from "@/app/components/StartGameButton";
 import { HeroArt } from "@/app/components/HeroArt";
+import { Mascot } from "@/app/components/Mascot";
 import { MotionLabLogo } from "@/app/components/MotionLabLogo";
+import { STAGES } from "@/app/lib/stages";
 
 export default function HomePage() {
   return (
-    <div className="game-shell">
+    <div className="game-shell home-title-shell">
       <GameHeader
         title="MotionLab Basic"
         subtitle="เกมจำลองการทดลองฟิสิกส์: แรงในชีวิตประจำวัน (ม.ต้น)"
+        actions={
+          <>
+            <Link href="/guide" className="btn-law-guide" style={{ textDecoration: "none" }}>
+              <span><Library className="ic" /></span> <span>Guideline Book</span>
+            </Link>
+            <Link href="/challenge" className="nav-link-btn">
+              <Gamepad2 className="ic" /> โหมดท้าทาย
+            </Link>
+          </>
+        }
       />
 
-      <main className="hero-main">
-        <div className="hero-badge">
-          <span><Gamepad2 className="ic" /></span>
-          <span>Interactive Physics Lab Game • มัธยมศึกษาตอนต้น</span>
-        </div>
+      <main className="home-hero-main">
+        {/* ส่วน Hero 2 คอลัมน์สไตล์หน้าจอเริ่มเกม */}
+        <section className="home-hero-grid">
+          <div className="home-hero-copy">
+            <div className="hero-badge home-badge">
+              <span><Gamepad2 className="ic" /></span>
+              <span>Interactive Physics Lab Game • ฟิสิกส์ ม.ต้น (ว 2.2 – ว 2.3)</span>
+            </div>
 
-        <div className="hero-logo-box" style={{ background: "transparent", boxShadow: "0 12px 28px rgba(37, 99, 235, 0.28)" }}>
-          <MotionLabLogo size={84} />
-        </div>
+            <div className="home-brand-row">
+              <div className="home-logo-chip">
+                <MotionLabLogo size={64} />
+              </div>
+              <div>
+                <div className="home-kicker">MOTIONLAB BASIC</div>
+                <h1 className="hero-title home-title">
+                  เมืองแห่งแรงในชีวิตประจำวัน
+                </h1>
+              </div>
+            </div>
 
-        <h1 className="hero-title">
-          MotionLab: ห้องทดลองแรงในชีวิตประจำวัน
-        </h1>
+            <p className="home-subtitle">
+              สวมบทนักทดลองฟิสิกส์! ลองดึงเชือกชักเย่อ เข็นกล่องบนพื้นผิวต่าง ๆ
+              หาสมดุลไม้กระดานหก ดำน้ำวัดความดัน และปราบบอสทั้ง 6 โซน
+              พร้อมสะสมดาวและเลเวลไปกับน้องมวล
+            </p>
 
-        <p className="hero-subtitle">
-          เรียนรู้แรงลัพธ์ แรงเสียดทาน และความต่างระหว่างสเกลาร์กับเวกเตอร์
-          ผ่านการทดลองจำลองแบบโต้ตอบ 6 หัวข้อตามหลักสูตร ว 2.2
-          แต่ละหัวข้อมี 5–8 ด่านย่อย เรียงลำดับจากง่ายไปยาก!
-        </p>
+            <div className="home-cta-group">
+              <StartGameButton />
+              <GameGuideButton />
+            </div>
 
-        <HeroArt />
+            <div className="home-quick-stats">
+              <span className="home-stat-pill">
+                <Sparkles className="ic" /> 6 โซนแรงในชีวิตประจำวัน
+              </span>
+              <span className="home-stat-pill">
+                <Trophy className="ic" /> 46 ด่านย่อย + สะสมดาว
+              </span>
+              <span className="home-stat-pill">
+                <Swords className="ic" /> 7 ด่านบอสสุดท้าทาย
+              </span>
+            </div>
+          </div>
 
-        <div className="hero-cta-group">
-          <StartGameButton />
-          <GameGuideButton />
-        </div>
+          {/* การ์ดฉากจำลองเกม + น้องมวล */}
+          <div className="home-stage-showcase">
+            <div className="home-showcase-top">
+              <span className="home-live-dot" />
+              <span>PHYSICS SIMULATION ARENA</span>
+            </div>
+
+            <HeroArt />
+
+            <div className="home-mascot-card">
+              <Mascot mood="cheer" size={50} />
+              <div>
+                <div className="home-mascot-name">น้องมวล · คู่หูนักทดลอง</div>
+                <p>
+                  &ldquo;พร้อมลุยหรือยัง? กด <b>เริ่มผจญภัย!</b> แล้วมาพิชิตแรงรอบตัวกัน!&rdquo;
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* แถบตัวอย่าง 6 โซนแรงในชีวิตประจำวัน */}
+        <section className="home-worlds-preview" aria-label="ตัวอย่าง 6 โซนในเกม">
+          <div className="home-worlds-head">
+            <h2>สำรวจ 6 โซนแรงในชีวิตประจำวัน</h2>
+            <span>เรียงลำดับจากง่ายไปยาก ตามหลักสูตรวิทยาศาสตร์ ม.ต้น</span>
+          </div>
+
+          <div className="home-worlds-grid">
+            {STAGES.map((st) => (
+              <div
+                key={st.id}
+                className="home-world-mini"
+                style={
+                  {
+                    "--w-primary": st.theme.primary,
+                    "--w-light": st.theme.light,
+                    "--w-border": st.theme.border,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="home-mini-top">
+                  <span className="home-mini-icon">{st.icon}</span>
+                  <span className="home-mini-formula">{st.formulaBadge}</span>
+                </div>
+                <div className="home-mini-zone">{st.shortLabel}</div>
+                <div className="home-mini-name">{st.worldName}</div>
+                <div className="home-mini-ex">{st.dailyLifeExamples[0]}</div>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
       <GameFooter />
