@@ -38,7 +38,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
             <h2 style={{ fontSize: "1.15rem", fontWeight: 700 }}>
               <BookOpen className="ic" /> สิ่งที่ต้องรู้ในแต่ละหัวข้อและด่านย่อย
             </h2>
-            <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
+            <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
               สรุปหลักการ สูตรสำคัญ และแนวคิดของแต่ละด่าน (ม.ต้น)
             </div>
           </div>
@@ -79,10 +79,10 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                   padding: "6px 10px",
                   borderRadius: "10px",
                   border: isSelected
-                    ? "1.5px solid #2563eb"
-                    : "1px solid #cbd5e1",
-                  background: isSelected ? "#eff6ff" : "#f8fafc",
-                  color: isSelected ? "#1d4ed8" : "#334155",
+                    ? "1.5px solid var(--blue-primary)"
+                    : "1px solid var(--border-color)",
+                  background: isSelected ? "var(--blue-light)" : "var(--bg-subtle)",
+                  color: isSelected ? "var(--text-blue-dark)" : "var(--text-secondary)",
                   fontWeight: isSelected ? 700 : 600,
                   fontSize: "0.78rem",
                   cursor: "pointer",
@@ -95,7 +95,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                   <span
                     style={{
                       fontSize: "0.66rem",
-                      background: "#2563eb",
+                      background: "#1d4ed8",
                       color: "#fff",
                       padding: "1px 5px",
                       borderRadius: "999px",
@@ -113,8 +113,8 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
           {/* ภาพรวมหัวข้อ */}
           <div
             style={{
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0",
+              background: "var(--bg-subtle)",
+              border: "1px solid var(--border-subtle)",
               borderRadius: "12px",
               padding: "12px",
             }}
@@ -123,13 +123,13 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
               style={{
                 fontWeight: 700,
                 fontSize: "0.95rem",
-                color: "#0f172a",
+                color: "var(--text-primary)",
                 marginBottom: "4px",
               }}
             >
               {stageInfo.icon} {stageInfo.title}
             </div>
-            <p style={{ fontSize: "0.82rem", color: "#475569", margin: 0 }}>
+            <p style={{ fontSize: "0.82rem", color: "var(--text-secondary)", margin: 0 }}>
               {guide.overview}
             </p>
           </div>
@@ -139,7 +139,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
             style={{
               fontSize: "0.95rem",
               fontWeight: 700,
-              color: "#1e40af",
+              color: "var(--text-heading-blue)",
               margin: 0,
             }}
           >
@@ -201,7 +201,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
             style={{
               fontSize: "0.95rem",
               fontWeight: 700,
-              color: "#3730a3",
+              color: "var(--text-heading-indigo)",
               margin: "2px 0 0",
             }}
           >
@@ -219,10 +219,10 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                 <div
                   key={`${selectedStage}-${idx}`}
                   style={{
-                    background: isCurrentLevel ? "#eff6ff" : "#ffffff",
+                    background: isCurrentLevel ? "var(--blue-light)" : "var(--bg-card)",
                     border: isCurrentLevel
-                      ? "1.5px solid #3b82f6"
-                      : "1px solid #e2e8f0",
+                      ? "1.5px solid var(--blue-primary)"
+                      : "1px solid var(--border-subtle)",
                     borderRadius: "12px",
                     padding: "10px 12px",
                   }}
@@ -240,7 +240,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                       style={{
                         fontWeight: 700,
                         fontSize: "0.86rem",
-                        color: isCurrentLevel ? "#1d4ed8" : "#0f172a",
+                        color: isCurrentLevel ? "var(--text-blue-dark)" : "var(--text-primary)",
                         display: "flex",
                         alignItems: "center",
                         gap: "6px",
@@ -254,7 +254,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                         <span
                           style={{
                             fontSize: "0.7rem",
-                            background: "#2563eb",
+                            background: "#1d4ed8",
                             color: "#fff",
                             padding: "2px 7px",
                             borderRadius: "999px",
@@ -267,8 +267,8 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                     <span
                       style={{
                         fontSize: "0.72rem",
-                        color: "#475569",
-                        background: "#f1f5f9",
+                        color: "var(--text-secondary)",
+                        background: "var(--bg-main)",
                         padding: "2px 8px",
                         borderRadius: "999px",
                         whiteSpace: "nowrap",
@@ -282,7 +282,7 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                     <p
                       style={{
                         fontSize: "0.81rem",
-                        color: "#334155",
+                        color: "var(--text-secondary)",
                         marginTop: "6px",
                         marginBottom: lvGuide.formula ? "6px" : 0,
                         lineHeight: 1.5,
@@ -298,9 +298,9 @@ export function LawModal({ stage = 1, level = 0 }: LawModalProps) {
                         display: "inline-block",
                         fontSize: "0.76rem",
                         fontWeight: 700,
-                        color: "#0f766e",
-                        background: "#f0fdfa",
-                        border: "1px solid #99f6e4",
+                        color: "var(--text-emerald)",
+                        background: "var(--green-light)",
+                        border: "1px solid var(--green-primary)",
                         padding: "3px 8px 2px",
                         borderRadius: "6px",
                       }}

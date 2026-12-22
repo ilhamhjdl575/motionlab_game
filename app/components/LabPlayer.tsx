@@ -350,14 +350,14 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
 
               <div className="stage-clear-banner">
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}>
+                  <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-emerald)" }}>
                     {levelDone
                       ? <><CheckCircle2 className="ic" /> ผ่านด่านย่อย {level + 1} แล้ว</>
                       : questsDone
                       ? <><Brain className="ic" /> ทำภารกิจครบแล้ว! ไปทำแบบทดสอบด่านย่อย {level + 1}</>
                       : <><Target className="ic" /> ทำภารกิจการทดลองให้ครบก่อน จึงจะทำแบบทดสอบได้</>}
                   </div>
-                  <div style={{ fontSize: "0.84rem", color: "#047857" }}>
+                  <div style={{ fontSize: "0.84rem", color: "var(--text-emerald)" }}>
                     {levelDone
                       ? nextLevel !== null
                         ? `ปลดล็อกด่านย่อย ${nextLevel + 1} เรียบร้อยแล้ว`

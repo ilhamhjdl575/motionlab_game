@@ -65,7 +65,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#ecfdf5",
         border: "#6ee7b7",
         titleColor: "#065f46",
-        badgeBg: "#059669",
+        badgeBg: "#047857",
         textColor: "#064e3b",
       },
       {
@@ -76,7 +76,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#fff7ed",
         border: "#fdba74",
         titleColor: "#9a3412",
-        badgeBg: "#ea580c",
+        badgeBg: "#c2410c",
         textColor: "#7c2d12",
       },
       {
@@ -87,7 +87,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#f0f9ff",
         border: "#7dd3fc",
         titleColor: "#075985",
-        badgeBg: "#0284c7",
+        badgeBg: "#0369a1",
         textColor: "#0c4a6e",
       },
     ],
@@ -291,7 +291,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#fff7ed",
         border: "#fdba74",
         titleColor: "#9a3412",
-        badgeBg: "#ea580c",
+        badgeBg: "#c2410c",
         textColor: "#7c2d12",
       },
       {
@@ -302,7 +302,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#ecfdf5",
         border: "#6ee7b7",
         titleColor: "#065f46",
-        badgeBg: "#059669",
+        badgeBg: "#047857",
         textColor: "#064e3b",
       },
       {
@@ -313,7 +313,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#f0f9ff",
         border: "#7dd3fc",
         titleColor: "#075985",
-        badgeBg: "#0284c7",
+        badgeBg: "#0369a1",
         textColor: "#0c4a6e",
       },
     ],
@@ -404,7 +404,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#fff7ed",
         border: "#fdba74",
         titleColor: "#9a3412",
-        badgeBg: "#ea580c",
+        badgeBg: "#c2410c",
         textColor: "#7c2d12",
       },
       {
@@ -415,7 +415,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#ecfdf5",
         border: "#6ee7b7",
         titleColor: "#065f46",
-        badgeBg: "#059669",
+        badgeBg: "#047857",
         textColor: "#064e3b",
       },
       {
@@ -426,7 +426,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#f0f9ff",
         border: "#7dd3fc",
         titleColor: "#075985",
-        badgeBg: "#0284c7",
+        badgeBg: "#0369a1",
         textColor: "#0c4a6e",
       },
     ],
@@ -510,7 +510,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#f0f9ff",
         border: "#7dd3fc",
         titleColor: "#075985",
-        badgeBg: "#0284c7",
+        badgeBg: "#0369a1",
         textColor: "#0c4a6e",
       },
       {
@@ -521,7 +521,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#ecfdf5",
         border: "#6ee7b7",
         titleColor: "#065f46",
-        badgeBg: "#059669",
+        badgeBg: "#047857",
         textColor: "#064e3b",
       },
       {
@@ -623,7 +623,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#ecfdf5",
         border: "#6ee7b7",
         titleColor: "#065f46",
-        badgeBg: "#059669",
+        badgeBg: "#047857",
         textColor: "#064e3b",
       },
       {
@@ -634,7 +634,7 @@ export const STAGE_GUIDES: Record<StageId, StageGuide> = {
         bg: "#fff7ed",
         border: "#fdba74",
         titleColor: "#9a3412",
-        badgeBg: "#ea580c",
+        badgeBg: "#c2410c",
         textColor: "#7c2d12",
       },
       {

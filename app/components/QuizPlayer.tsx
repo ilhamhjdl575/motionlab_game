@@ -471,10 +471,10 @@ function QuizInner({ stage, level, variantKey }: QuizPlayerProps & { variantKey:
             {(passedBefore || (finished && passed)) && (
               <div className="stage-clear-banner">
                 <div>
-                  <div style={{ fontWeight: 800, fontSize: "1rem", color: "#065f46" }}>
+                  <div style={{ fontWeight: 800, fontSize: "1rem", color: "var(--text-emerald)" }}>
                     <PartyPopper className="ic" /> ผ่านด่านย่อย {level + 1} แล้ว!
                   </div>
-                  <div style={{ fontSize: "0.84rem", color: "#047857" }}>
+                  <div style={{ fontSize: "0.84rem", color: "var(--text-emerald)" }}>
                     {nextLevel !== null
                       ? `ปลดล็อกด่านย่อย ${nextLevel + 1} เรียบร้อยแล้ว`
                       : <><Trophy className="ic" /> ยินดีด้วย! คุณผ่านครบทุกด่านย่อยของ{stageInfo.shortLabel}แล้ว</>}

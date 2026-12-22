@@ -50,9 +50,9 @@ export default function TeacherPage() {
                 autoComplete="off"
                 value={pin}
                 onChange={(e) => setPin(e.target.value)}
-                style={{ padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: 8 }}
+                style={{ padding: "8px 10px", border: "1px solid var(--border-color)", borderRadius: 8 }}
               />
-              {msg && <div style={{ color: "#b91c1c", fontSize: "0.85rem" }}>{msg}</div>}
+              {msg && <div style={{ color: "var(--text-red-dark)", fontSize: "0.85rem" }}>{msg}</div>}
               <button type="submit" disabled={busy} className="btn btn-slate">
                 {busy ? "กำลังตรวจสอบ..." : "เข้าสู่โหมดครู"}
               </button>

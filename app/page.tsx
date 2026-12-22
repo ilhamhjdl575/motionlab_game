@@ -105,6 +105,7 @@ export default function HomePage() {
               <div
                 key={st.id}
                 className="home-world-mini"
+                data-stage={st.id}
                 style={
                   {
                     "--w-primary": st.theme.primary,

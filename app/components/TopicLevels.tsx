@@ -98,7 +98,7 @@ export function TopicLevels({ stage }: { stage: StageId }) {
   } as React.CSSProperties;
 
   return (
-    <div className="game-shell game-world-bg" style={themeVars}>
+    <div className="game-shell game-world-bg" data-stage={stage} style={themeVars}>
       <GameHeader
         title={`MotionLab — ${info.shortLabel}: ${info.worldName}`}
         subtitle={`${info.title} · เลือกด่านย่อยเพื่อทดลองและสะสมดาว`}

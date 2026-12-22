@@ -10,13 +10,13 @@ const LETTERS = ["ก", "ข", "ค", "ง"];
 const fmt = (n: number) => String(Math.round(n * 10000) / 10000);
 
 const box: React.CSSProperties = {
-  background: "#fffbeb",
-  border: "1px dashed #d97706",
+  background: "var(--amber-light)",
+  border: "1px dashed var(--orange-primary)",
   borderRadius: 10,
   padding: "10px 12px",
   fontSize: "0.85rem",
   lineHeight: 1.6,
-  color: "#78350f",
+  color: "var(--text-amber-dark)",
 };
 
 /** เฉลยของข้อเดียว (เฉพาะโหมดครู) */
@@ -91,8 +91,8 @@ export function TeacherAnswerKey({
         </summary>
         <div style={{ display: "grid", gap: 12, marginTop: 8 }}>
           {questions.map((q, i) => (
-            <div key={q.id} style={{ borderTop: i ? "1px solid #fcd34d" : "none", paddingTop: i ? 8 : 0 }}>
-              <div style={{ fontWeight: 700, color: "#0f172a" }}>
+            <div key={q.id} style={{ borderTop: i ? "1px solid var(--border-color)" : "none", paddingTop: i ? 8 : 0 }}>
+              <div style={{ fontWeight: 700, color: "var(--text-primary)" }}>
                 ข้อ {i + 1}. {renderVectorText(q.text)}
               </div>
               <AnswerKeyBody q={q} />

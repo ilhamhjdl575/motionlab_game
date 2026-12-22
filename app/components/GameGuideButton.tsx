@@ -48,7 +48,7 @@ export function GameGuideButton() {
                 <h2 style={{ fontSize: "1.15rem", fontWeight: 700 }}>
                   <BookOpen className="ic" /> แนะนำเกม MotionLab Basic
                 </h2>
-                <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
+                <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
                   วิธีเล่นและกติกาการผ่านด่านในห้องทดลองฟิสิกส์
                 </div>
               </div>
@@ -70,8 +70,8 @@ export function GameGuideButton() {
                     display: "flex",
                     gap: "12px",
                     alignItems: "flex-start",
-                    background: "#f8fafc",
-                    border: "1px solid #cbd5e1",
+                    background: "var(--bg-subtle)",
+                    border: "1px solid var(--border-color)",
                     borderRadius: "12px",
                     padding: "12px 14px",
                   }}
@@ -84,7 +84,7 @@ export function GameGuideButton() {
                       style={{
                         fontWeight: 700,
                         fontSize: "0.92rem",
-                        color: "#0f172a",
+                        color: "var(--text-primary)",
                         marginBottom: "3px",
                       }}
                     >
@@ -93,7 +93,7 @@ export function GameGuideButton() {
                     <div
                       style={{
                         fontSize: "0.83rem",
-                        color: "#475569",
+                        color: "var(--text-secondary)",
                         lineHeight: 1.5,
                       }}
                     >

@@ -108,7 +108,7 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
             <h2 id="device-sync-title" style={{ fontSize: "1.12rem", fontWeight: 700 }}>
               <Smartphone className="ic" /> ย้ายข้อมูล / สลับอุปกรณ์
             </h2>
-            <div style={{ fontSize: "0.78rem", color: "#64748b" }}>
+            <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
               เล่นต่อบนมือถือ แท็บเล็ต หรือคอมพิวเตอร์อีกเครื่องด้วยรหัส 8 หลัก
             </div>
           </div>
@@ -126,13 +126,13 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
         <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
           <section
             style={{
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0",
+              background: "var(--bg-subtle)",
+              border: "1px solid var(--border-subtle)",
               borderRadius: "12px",
               padding: "14px",
             }}
           >
-            <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#0f172a", marginBottom: "6px" }}>
+            <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text-primary)", marginBottom: "6px" }}>
               1. รหัสย้ายเครื่องของอุปกรณ์นี้ (ใช้ได้ 24 ชั่วโมง)
             </div>
             <div
@@ -142,11 +142,11 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                 fontWeight: 800,
                 letterSpacing: "0.12em",
                 textAlign: "center",
-                background: "#ffffff",
-                border: "1px solid #cbd5e1",
+                background: "var(--bg-card)",
+                border: "1px solid var(--border-color)",
                 borderRadius: "10px",
                 padding: "12px",
-                color: shortCode ? "#0f172a" : "#64748b",
+                color: shortCode ? "var(--text-primary)" : "var(--text-muted)",
                 userSelect: "all",
               }}
             >
@@ -189,16 +189,16 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
 
           <section
             style={{
-              background: "#f0f9ff",
-              border: "1px solid #bae6fd",
+              background: "var(--blue-light)",
+              border: "1px solid var(--border-color)",
               borderRadius: "12px",
               padding: "14px",
             }}
           >
-            <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "#0c4a6e", marginBottom: "6px" }}>
+            <div style={{ fontWeight: 700, fontSize: "0.9rem", color: "var(--text-heading-blue)", marginBottom: "6px" }}>
               2. นำเข้าข้อมูลจากอุปกรณ์อื่น
             </div>
-            <p style={{ fontSize: "0.78rem", color: "#0369a1", marginBottom: "10px", lineHeight: 1.5 }}>
+            <p style={{ fontSize: "0.78rem", color: "var(--blue-dark)", marginBottom: "10px", lineHeight: 1.5 }}>
               กรอกรหัส 8 หลัก หรือวางลิงก์จากเครื่องเดิม (การนำเข้าจะแทนที่ความคืบหน้าบนเครื่องนี้)
             </p>
             <form onSubmit={handleImport} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -213,11 +213,11 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                   width: "100%",
                   padding: "9px 12px",
                   borderRadius: "8px",
-                  border: "1px solid #93c5fd",
+                  border: "1px solid var(--border-color)",
                   fontSize: "0.92rem",
                   fontFamily: "monospace",
-                  background: "#ffffff",
-                  color: "#0f172a",
+                  background: "var(--bg-main)",
+                  color: "var(--text-primary)",
                 }}
               />
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
@@ -240,9 +240,9 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
                 borderRadius: "10px",
                 fontSize: "0.84rem",
                 fontWeight: 600,
-                background: status.type === "ok" ? "#dcfce7" : "#fee2e2",
-                color: status.type === "ok" ? "#14532d" : "#7f1d1d",
-                border: `1px solid ${status.type === "ok" ? "#86efac" : "#fca5a5"}`,
+                background: status.type === "ok" ? "var(--green-light)" : "var(--red-light)",
+                color: status.type === "ok" ? "var(--text-emerald)" : "var(--text-red-dark)",
+                border: `1px solid ${status.type === "ok" ? "var(--green-primary)" : "var(--red-primary)"}`,
               }}
             >
               {status.text}

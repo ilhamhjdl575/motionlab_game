@@ -49,7 +49,7 @@ export default function GuidelineBookPage() {
                 style={{
                   fontSize: "1.55rem",
                   fontWeight: 800,
-                  color: "#0f172a",
+                  color: "var(--text-primary)",
                   margin: 0,
                 }}
               >
@@ -58,7 +58,7 @@ export default function GuidelineBookPage() {
               <p
                 style={{
                   fontSize: "0.9rem",
-                  color: "#475569",
+                  color: "var(--text-secondary)",
                   marginTop: "6px",
                   marginBottom: 0,
                 }}
@@ -76,7 +76,7 @@ export default function GuidelineBookPage() {
               style={{
                 fontSize: "1rem",
                 fontWeight: 700,
-                color: "#1e40af",
+                color: "var(--text-heading-blue)",
                 marginBottom: "8px",
               }}
             >
@@ -98,8 +98,8 @@ export default function GuidelineBookPage() {
                 <div
                   key={key}
                   style={{
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--bg-subtle)",
+                    border: "1px solid var(--border-subtle)",
                     borderRadius: "10px",
                     padding: "10px 12px",
                   }}
@@ -108,7 +108,7 @@ export default function GuidelineBookPage() {
                     style={{
                       fontWeight: 700,
                       fontSize: "0.85rem",
-                      color: "#0f172a",
+                      color: "var(--text-primary)",
                     }}
                   >
                     <info.icon className="ic" /> {info.label}
@@ -116,7 +116,7 @@ export default function GuidelineBookPage() {
                   <div
                     style={{
                       fontSize: "0.78rem",
-                      color: "#475569",
+                      color: "var(--text-secondary)",
                       marginTop: "3px",
                     }}
                   >
@@ -133,7 +133,7 @@ export default function GuidelineBookPage() {
               style={{
                 fontSize: "1rem",
                 fontWeight: 700,
-                color: "#1e40af",
+                color: "var(--text-heading-blue)",
                 marginBottom: "8px",
               }}
             >
@@ -157,9 +157,9 @@ export default function GuidelineBookPage() {
                     gap: "8px",
                     padding: "9px 12px",
                     borderRadius: "10px",
-                    background: "#eff6ff",
-                    border: "1px solid #bfdbfe",
-                    color: "#1e3a8a",
+                    background: "var(--blue-light)",
+                    border: "1px solid var(--border-color)",
+                    color: "var(--text-heading-blue)",
                     textDecoration: "none",
                     fontSize: "0.84rem",
                     fontWeight: 600,
@@ -168,7 +168,7 @@ export default function GuidelineBookPage() {
                   <span>
                     {st.icon} {st.title}
                   </span>
-                  <span style={{ fontSize: "0.74rem", color: "#2563eb" }}>
+                  <span style={{ fontSize: "0.74rem", color: "var(--text-blue-dark)" }}>
                     {LEVELS[st.id].length} ด่าน ↓
                   </span>
                 </a>
@@ -198,7 +198,7 @@ export default function GuidelineBookPage() {
                     alignItems: "flex-start",
                     flexWrap: "wrap",
                     gap: "10px",
-                    borderBottom: "2px solid #e2e8f0",
+                    borderBottom: "2px solid var(--border-subtle)",
                     paddingBottom: "12px",
                     marginBottom: "14px",
                   }}
@@ -208,7 +208,7 @@ export default function GuidelineBookPage() {
                       style={{
                         fontSize: "1.25rem",
                         fontWeight: 800,
-                        color: "#0f172a",
+                        color: "var(--text-primary)",
                         margin: 0,
                       }}
                     >
@@ -217,7 +217,7 @@ export default function GuidelineBookPage() {
                     <div
                       style={{
                         fontSize: "0.82rem",
-                        color: "#64748b",
+                        color: "var(--text-muted)",
                         marginTop: "3px",
                       }}
                     >
@@ -237,7 +237,7 @@ export default function GuidelineBookPage() {
                 <p
                   style={{
                     fontSize: "0.88rem",
-                    color: "#334155",
+                    color: "var(--text-secondary)",
                     lineHeight: 1.6,
                     marginTop: 0,
                   }}
@@ -247,8 +247,8 @@ export default function GuidelineBookPage() {
 
                 <div
                   style={{
-                    background: "#f8fafc",
-                    border: "1px solid #e2e8f0",
+                    background: "var(--bg-subtle)",
+                    border: "1px solid var(--border-subtle)",
                     borderRadius: "12px",
                     padding: "12px 14px",
                     marginBottom: "14px",
@@ -258,7 +258,7 @@ export default function GuidelineBookPage() {
                     style={{
                       fontWeight: 700,
                       fontSize: "0.88rem",
-                      color: "#0f172a",
+                      color: "var(--text-primary)",
                       marginBottom: "6px",
                     }}
                   >
@@ -269,7 +269,7 @@ export default function GuidelineBookPage() {
                       margin: 0,
                       paddingLeft: "20px",
                       fontSize: "0.83rem",
-                      color: "#334155",
+                      color: "var(--text-secondary)",
                       lineHeight: 1.6,
                     }}
                   >
@@ -284,7 +284,7 @@ export default function GuidelineBookPage() {
                   style={{
                     fontSize: "0.98rem",
                     fontWeight: 700,
-                    color: "#1e40af",
+                    color: "var(--text-heading-blue)",
                     margin: "0 0 8px",
                   }}
                 >
@@ -350,8 +350,8 @@ export default function GuidelineBookPage() {
                 {/* ตัวอย่างโจทย์ */}
                 <div
                   style={{
-                    background: "#fefce8",
-                    border: "1px solid #fde047",
+                    background: "var(--amber-light)",
+                    border: "1px solid var(--border-color)",
                     borderRadius: "12px",
                     padding: "12px 14px",
                     marginBottom: "16px",
@@ -361,7 +361,7 @@ export default function GuidelineBookPage() {
                     style={{
                       fontWeight: 700,
                       fontSize: "0.88rem",
-                      color: "#854d0e",
+                      color: "var(--text-amber-dark)",
                       marginBottom: "4px",
                     }}
                   >
@@ -370,7 +370,7 @@ export default function GuidelineBookPage() {
                   <p
                     style={{
                       fontSize: "0.83rem",
-                      color: "#713f12",
+                      color: "var(--text-amber-dark)",
                       margin: "0 0 8px",
                       fontWeight: 600,
                     }}
@@ -383,7 +383,7 @@ export default function GuidelineBookPage() {
                       flexDirection: "column",
                       gap: "4px",
                       fontSize: "0.82rem",
-                      color: "#422006",
+                      color: "var(--text-primary)",
                     }}
                   >
                     {guide.workedExample.steps.map((step) => (
@@ -397,7 +397,7 @@ export default function GuidelineBookPage() {
                   style={{
                     fontSize: "0.98rem",
                     fontWeight: 700,
-                    color: "#3730a3",
+                    color: "var(--text-heading-indigo)",
                     margin: "0 0 10px",
                   }}
                 >
@@ -420,8 +420,8 @@ export default function GuidelineBookPage() {
                       <div
                         key={`${st.id}-${idx}`}
                         style={{
-                          background: "#ffffff",
-                          border: "1px solid #cbd5e1",
+                          background: "var(--bg-card)",
+                          border: "1px solid var(--border-color)",
                           borderRadius: "12px",
                           padding: "12px 14px",
                         }}
@@ -439,7 +439,7 @@ export default function GuidelineBookPage() {
                             style={{
                               fontWeight: 700,
                               fontSize: "0.9rem",
-                              color: "#0f172a",
+                              color: "var(--text-primary)",
                             }}
                           >
                             ด่านย่อย {idx + 1}: {lv.title}
@@ -447,8 +447,8 @@ export default function GuidelineBookPage() {
                           <span
                             style={{
                               fontSize: "0.74rem",
-                              color: "#475569",
-                              background: "#f1f5f9",
+                              color: "var(--text-secondary)",
+                              background: "var(--bg-main)",
                               padding: "2px 8px",
                               borderRadius: "999px",
                             }}
@@ -465,18 +465,18 @@ export default function GuidelineBookPage() {
                               flexDirection: "column",
                               gap: "6px",
                               fontSize: "0.83rem",
-                              color: "#334155",
+                              color: "var(--text-secondary)",
                               lineHeight: 1.55,
                             }}
                           >
                             <div>
-                              <strong style={{ color: "#1e40af" }}>
+                              <strong style={{ color: "var(--text-heading-blue)" }}>
                                 <Lightbulb className="ic" /> สิ่งที่ต้องรู้:
                               </strong>{" "}
                               {renderVectorText(lvGuide.summary)}
                             </div>
                             <div>
-                              <strong style={{ color: "#0f766e" }}>
+                              <strong style={{ color: "var(--text-emerald)" }}>
                                 <FlaskConical className="ic" /> แนวทางในห้องแลป:
                               </strong>{" "}
                               {lvGuide.labTip}
@@ -488,9 +488,9 @@ export default function GuidelineBookPage() {
                                     display: "inline-block",
                                     fontSize: "0.76rem",
                                     fontWeight: 700,
-                                    color: "#0f766e",
-                                    background: "#f0fdfa",
-                                    border: "1px solid #99f6e4",
+                                    color: "var(--text-emerald)",
+                                    background: "var(--green-light)",
+                                    border: "1px solid var(--green-primary)",
                                     padding: "3px 8px 2px",
                                     borderRadius: "6px",
                                   }}
@@ -506,9 +506,9 @@ export default function GuidelineBookPage() {
                           style={{
                             marginTop: "8px",
                             paddingTop: "8px",
-                            borderTop: "1px dashed #e2e8f0",
+                            borderTop: "1px dashed var(--border-subtle)",
                             fontSize: "0.78rem",
-                            color: "#475569",
+                            color: "var(--text-secondary)",
                           }}
                         >
                           <strong><Target className="ic" /> ภารกิจในด่าน:</strong>{" "}

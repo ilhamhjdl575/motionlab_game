@@ -37,8 +37,8 @@ export default function ChallengeHubPage() {
             <article key={lab.slug} className="stage-card" data-stage={lab.stage}>
               <div>
                 <div style={{ fontSize: "2rem", marginBottom: 8 }}>{lab.icon}</div>
-                <h2 style={{ fontSize: "1.12rem", fontWeight: 800, color: "#0f172a", marginBottom: 6 }}>{lab.title}</h2>
-                <p style={{ fontSize: "0.86rem", color: "#475569", lineHeight: 1.55 }}>{lab.blurb}</p>
+                <h2 style={{ fontSize: "1.12rem", fontWeight: 800, color: "var(--text-primary)", marginBottom: 6 }}>{lab.title}</h2>
+                <p style={{ fontSize: "0.86rem", color: "var(--text-secondary)", lineHeight: 1.55 }}>{lab.blurb}</p>
                 <div className="quest-level-diff" style={{ display: "inline-block", marginTop: 12 }}>
                   ทำถูกแล้ว {solved[lab.slug] ?? 0} โจทย์
                 </div>

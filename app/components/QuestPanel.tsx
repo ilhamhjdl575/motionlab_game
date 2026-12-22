@@ -144,14 +144,14 @@ export function QuestPanel({
             marginTop: "10px",
             padding: "10px 12px",
             borderRadius: "12px",
-            background: "#ecfdf5",
-            border: "1px solid #6ee7b7",
+            background: "var(--green-light)",
+            border: "1px solid var(--green-primary)",
             display: "flex",
             flexDirection: "column",
             gap: "8px",
           }}
         >
-          <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "#065f46" }}>
+          <div style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--text-emerald)" }}>
             <PartyPopper className="ic" /> ทำภารกิจครบทุกข้อแล้ว!
           </div>
           <Link
@@ -171,14 +171,14 @@ export function QuestPanel({
               marginTop: "10px",
               padding: "10px 12px",
               borderRadius: "12px",
-              background: "#fffbeb",
-              border: "1px solid #fcd34d",
+              background: "var(--amber-light)",
+              border: "1px solid var(--border-color)",
               display: "flex",
               flexDirection: "column",
               gap: "8px",
             }}
           >
-            <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "#b45309" }}>
+            <div style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--text-amber-dark)" }}>
               <Timer className="ic" /> ภารกิจสำเร็จ! รีเซ็ตห้องทดลองใน {resetIn} วินาที
             </div>
             <button
