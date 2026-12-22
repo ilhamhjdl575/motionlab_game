@@ -94,6 +94,9 @@ export function drawVectorArrow(
   const angle = Math.atan2(dy, dx);
 
   ctx.save();
+  ctx.shadowColor = "rgba(15, 23, 42, 0.22)";
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetY = 2;
   ctx.strokeStyle = color;
   ctx.fillStyle = color;
   ctx.lineWidth = lineWidth;
@@ -146,5 +149,145 @@ export function drawVectorArrow(
     ctx.fillStyle = color;
     ctx.fillText(label, midX, midY);
   }
+  ctx.restore();
+}
+
+/** วาดฉากท้องฟ้า เมฆ และเนินเขาไกล ๆ เพื่อให้หน้าจอเกมมีมิติ */
+export function drawSkyBackdrop(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  groundY: number,
+  palette: {
+    skyTop: string;
+    skyBottom: string;
+    hillBack: string;
+    hillFront: string;
+    sun?: boolean;
+  }
+): void {
+  ctx.save();
+  const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+  sky.addColorStop(0, palette.skyTop);
+  sky.addColorStop(1, palette.skyBottom);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, groundY);
+
+  if (palette.sun !== false) {
+    const sunX = w * 0.86;
+    const sunY = Math.min(48, groundY * 0.24);
+    const glow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 44);
+    glow.addColorStop(0, "rgba(254, 240, 138, 0.9)");
+    glow.addColorStop(0.45, "rgba(253, 224, 71, 0.35)");
+    glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 44, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // เมฆนุ่ม ๆ
+  const drawCloud = (cx: number, cy: number, s: number) => {
+    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 28 * s, 11 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx - 16 * s, cy + 3 * s, 18 * s, 8 * s, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx + 18 * s, cy + 3 * s, 20 * s, 9 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  drawCloud(w * 0.22, Math.max(46, groundY * 0.26), 0.95);
+  drawCloud(w * 0.62, Math.max(36, groundY * 0.2), 0.8);
+
+  // เนินเขา 2 ชั้นเพิ่มระยะตื้นลึก
+  ctx.fillStyle = palette.hillBack;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.quadraticCurveTo(w * 0.25, groundY - 46, w * 0.52, groundY - 14);
+  ctx.quadraticCurveTo(w * 0.78, groundY - 52, w, groundY - 12);
+  ctx.lineTo(w, groundY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = palette.hillFront;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.quadraticCurveTo(w * 0.18, groundY - 22, w * 0.42, groundY - 4);
+  ctx.quadraticCurveTo(w * 0.72, groundY - 30, w, groundY - 6);
+  ctx.lineTo(w, groundY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/** วาดกล่องมวลแบบมีมิติ 2.5D พร้อมเงา ขอบนูน และลายลังไม้ */
+export function draw3DCrate(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  label: string,
+  opts?: {
+    topColor?: string;
+    bottomColor?: string;
+    borderColor?: string;
+    textColor?: string;
+    radius?: number;
+    shadowY?: number;
+  }
+): void {
+  const top = opts?.topColor ?? "#fbbf24";
+  const bot = opts?.bottomColor ?? "#d97706";
+  const border = opts?.borderColor ?? "#92400e";
+  const textCol = opts?.textColor ?? "#ffffff";
+  const r = opts?.radius ?? 8;
+
+  ctx.save();
+  // เงาตกกระทบบนพื้น
+  if (opts?.shadowY !== undefined) {
+    ctx.fillStyle = "rgba(15, 23, 42, 0.18)";
+    ctx.beginPath();
+    ctx.ellipse(x + w / 2, opts.shadowY, w * 0.48, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // ตัวกล่องไล่สี
+  const grad = ctx.createLinearGradient(x, y, x, y + h);
+  grad.addColorStop(0, top);
+  grad.addColorStop(1, bot);
+  ctx.fillStyle = grad;
+  fillRoundRect(ctx, x, y, w, h, r);
+  ctx.fill();
+
+  // แสงสะท้อนขอบบน
+  ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+  fillRoundRect(ctx, x + 3, y + 3, w - 6, Math.max(8, h * 0.22), Math.max(3, r - 2));
+  ctx.fill();
+
+  // เส้นกากบาทลายลังไม้จาง ๆ
+  ctx.strokeStyle = "rgba(120, 53, 15, 0.18)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + 8);
+  ctx.lineTo(x + w - 8, y + h - 8);
+  ctx.moveTo(x + w - 8, y + 8);
+  ctx.lineTo(x + 8, y + h - 8);
+  ctx.stroke();
+
+  // กรอบกล่อง
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 2.5;
+  fillRoundRect(ctx, x, y, w, h, r);
+  ctx.stroke();
+
+  // ป้ายข้อความตรงกลาง
+  ctx.fillStyle = textCol;
+  ctx.shadowColor = "rgba(15, 23, 42, 0.35)";
+  ctx.shadowBlur = 2;
+  ctx.shadowOffsetY = 1;
+  ctx.font = (w < 56 ? "bold 12px" : "bold 14px") + ' "Prompt", sans-serif';
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + w / 2, y + h / 2 + 0.5);
   ctx.restore();
 }

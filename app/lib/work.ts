@@ -9,7 +9,7 @@ import {
   getDoneQuestIds,
   getQuestParams,
 } from "@/app/lib/quests";
-import { setupCanvas, fillRoundRect, drawVectorArrow } from "./canvas";
+import { setupCanvas, fillRoundRect, drawVectorArrow, drawSkyBackdrop, draw3DCrate } from "./canvas";
 
 export type WorkMode = "push" | "lift" | "carry" | "wall";
 export const MODES: Record<WorkMode, { label: string; icon: string }> = {
@@ -263,14 +263,25 @@ export function renderWorkCanvas(): void {
   if (!setup) return;
   const { ctx, width, height } = setup;
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(0, 0, width, height);
 
   const groundY = height - 46;
-  ctx.fillStyle = "#cbd5e1";
+  drawSkyBackdrop(ctx, width, height, groundY, {
+    skyTop: "#fef3c7",
+    skyBottom: "#fffbeb",
+    hillBack: "rgba(251, 191, 36, 0.22)",
+    hillFront: "rgba(245, 158, 11, 0.18)",
+  });
+
+  // พื้นคอนกรีตไซต์ก่อสร้าง + แถบขอบเตือนสีเหลือง-ดำ
+  const gGrad = ctx.createLinearGradient(0, groundY, 0, height);
+  gGrad.addColorStop(0, "#cbd5e1");
+  gGrad.addColorStop(1, "#94a3b8");
+  ctx.fillStyle = gGrad;
   ctx.fillRect(0, groundY, width, height - groundY);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(0, groundY - 3, width, 4);
   ctx.fillStyle = "#334155";
-  ctx.fillRect(0, groundY - 2, width, 3);
+  ctx.fillRect(0, groundY + 1, width, 2);
 
   const size = 34 + (wState.mode === "lift" ? wState.mass : 5) * 1.6;
   const f = effectiveForce();
@@ -278,43 +289,54 @@ export function renderWorkCanvas(): void {
   ctx.font = 'bold 12px "Prompt", sans-serif';
   ctx.textAlign = "center";
 
-  const drawBox = (x: number, y: number, label: string) => {
-    ctx.fillStyle = "#f59e0b";
-    fillRoundRect(ctx, x, y, size, size, 6);
-    ctx.fill();
-    ctx.strokeStyle = "#b45309";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#451a03";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, x + size / 2, y + size / 2);
-    ctx.textBaseline = "alphabetic";
+  const drawBox = (x: number, y: number, label: string, withShadow = true) => {
+    draw3DCrate(ctx, x, y, size, size, label, {
+      radius: 7,
+      shadowY: withShadow ? groundY + 2 : undefined,
+    });
   };
 
   if (wState.mode === "lift") {
     const pxPerM = (groundY - 70) / 5;
     const x = width / 2 - size / 2;
     const y = groundY - size - wState.s * pxPerM;
+    // คานเหล็กเครนด้านบน
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(width / 2 - 120, 0, 240, 12);
+    ctx.fillStyle = "#f59e0b";
+    ctx.fillRect(width / 2 - 120, 10, 240, 4);
+
     // เส้นเป้าหมาย
     const ty = groundY - size - wState.target * pxPerM;
     ctx.strokeStyle = "#16a34a";
+    ctx.lineWidth = 2;
     ctx.setLineDash([6, 4]);
     ctx.beginPath();
     ctx.moveTo(width / 2 - 90, ty);
     ctx.lineTo(width / 2 + 90, ty);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = "#16a34a";
+    ctx.fillStyle = "#15803d";
     ctx.textAlign = "left";
-    ctx.fillText("เป้าหมาย " + wState.target + " m", width / 2 + 96, ty + 4);
+    ctx.fillText("🚩 เป้าหมาย " + wState.target + " m", width / 2 + 94, ty + 4);
     ctx.textAlign = "center";
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 2;
+
+    // ลวดสลิงเครน + รอก
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(width / 2, 14);
     ctx.lineTo(width / 2, y);
     ctx.stroke();
-    drawBox(x, y, wState.mass + " kg");
+    ctx.beginPath();
+    ctx.arc(width / 2, 16, 7, 0, Math.PI * 2);
+    ctx.fillStyle = "#fbbf24";
+    ctx.fill();
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawBox(x, y, wState.mass + " kg", true);
     drawVectorArrow(ctx, x + size + 14, y + size / 2, x + size + 14, y + size / 2 - arrow, "#2563eb", 4, "F = " + f + " N", -6);
     if (wState.s > 0.05) {
       drawVectorArrow(ctx, x - 16, groundY - size / 2, x - 16, y + size / 2, "#dc2626", 3, "s = " + wState.s.toFixed(1) + " m", 0);
@@ -334,27 +356,48 @@ export function renderWorkCanvas(): void {
   ctx.lineTo(tx + size, groundY);
   ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = "#16a34a";
-  ctx.fillText("เป้าหมาย " + wState.target + " m", tx + size, groundY - 96);
+  ctx.fillStyle = "#15803d";
+  ctx.fillText("🚩 เป้าหมาย " + wState.target + " m", tx + size, groundY - 96);
 
   if (wState.mode === "wall") {
     const wx = width - 90;
+    const wy = groundY - 150;
     ctx.fillStyle = "#9a3412";
-    ctx.fillRect(wx, groundY - 150, 40, 150);
-    ctx.fillStyle = "#fed7aa";
-    ctx.fillText("🧱 กำแพง", wx + 20, groundY - 158);
+    fillRoundRect(ctx, wx, wy, 44, 150, 4);
+    ctx.fill();
+    // ลายอิฐก่อ
+    ctx.strokeStyle = "#fed7aa";
+    ctx.lineWidth = 1.2;
+    for (let row = 0; row < 10; row++) {
+      const ry = wy + row * 15;
+      ctx.beginPath();
+      ctx.moveTo(wx, ry);
+      ctx.lineTo(wx + 44, ry);
+      ctx.stroke();
+      const bxOff = row % 2 === 0 ? 22 : 11;
+      ctx.beginPath();
+      ctx.moveTo(wx + bxOff, ry);
+      ctx.lineTo(wx + bxOff, ry + 15);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#7c2d12";
+    ctx.fillText("🧱 กำแพง", wx + 22, wy - 8);
     const bx = wx - size - 8;
-    drawBox(bx, groundY - size, "คน");
+    drawBox(bx, groundY - size, "คน", true);
     drawVectorArrow(ctx, bx - arrow - 6, groundY - size / 2, bx - 6, groundY - size / 2, "#2563eb", 4, "F = " + f + " N", -26);
     return;
   }
   if (wState.mode === "push") {
-    drawBox(x, groundY - size, "กล่อง");
+    drawBox(x, groundY - size, "กล่อง", true);
     drawVectorArrow(ctx, x - arrow - 6, groundY - size / 2, x - 6, groundY - size / 2, "#2563eb", 4, "F = " + f + " N", -26);
   } else {
     const y = groundY - size - 22;
-    drawBox(x, y, "กล่อง");
+    drawBox(x, y, "กล่อง", false);
     drawVectorArrow(ctx, x + size / 2, y, x + size / 2, y - arrow * 0.6, "#2563eb", 4, "F = " + f + " N", -8);
+    ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(x + size / 2, groundY + 1, 14, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.font = '22px sans-serif';
     ctx.fillText("🚶", x + size / 2, groundY - 4);
     ctx.font = 'bold 12px "Prompt", sans-serif';

@@ -11,7 +11,7 @@ import {
   SURFACE_KEYS,
 } from "@/app/lib/quests";
 import type { LevelRow } from "@/app/lib/levelStore";
-import { setupCanvas, fillRoundRect, drawVectorArrow } from "./canvas";
+import { setupCanvas, drawVectorArrow, drawSkyBackdrop, draw3DCrate } from "./canvas";
 
 export type SurfaceKey = "ice" | "wood" | "sand";
 
@@ -346,11 +346,19 @@ export function renderFrictionCanvas(): void {
   const s = SURFACES[frState.surface];
 
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#f0f9ff";
-  ctx.fillRect(0, 0, width, height);
-
   const groundY = height * 0.7;
-  ctx.fillStyle = s.ground;
+
+  drawSkyBackdrop(ctx, width, height, groundY, {
+    skyTop: frState.surface === "ice" ? "#bae6fd" : frState.surface === "sand" ? "#fed7aa" : "#fde68a",
+    skyBottom: "#f8fafc",
+    hillBack: frState.surface === "ice" ? "rgba(186, 230, 253, 0.7)" : "rgba(253, 186, 116, 0.35)",
+    hillFront: frState.surface === "ice" ? "rgba(125, 211, 252, 0.45)" : "rgba(251, 146, 60, 0.25)",
+  });
+
+  const gGrad = ctx.createLinearGradient(0, groundY, 0, height);
+  gGrad.addColorStop(0, s.ground);
+  gGrad.addColorStop(1, frState.surface === "ice" ? "#7dd3fc" : frState.surface === "wood" ? "#b45309" : "#44403c");
+  ctx.fillStyle = gGrad;
   ctx.fillRect(0, groundY, width, height - groundY);
 
   // เส้น/จุดบนพื้นเลื่อนตามการเคลื่อนที่ เพื่อให้เห็นว่ากล่องไถลไป
@@ -364,34 +372,46 @@ export function renderFrictionCanvas(): void {
       ctx.moveTo(x, groundY);
       ctx.lineTo(x, height);
       ctx.stroke();
+      ctx.fillStyle = "rgba(120, 53, 15, 0.35)";
+      ctx.beginPath();
+      ctx.arc(x + 8, groundY + 12, 2, 0, Math.PI * 2);
+      ctx.arc(x + 52, groundY + 12, 2, 0, Math.PI * 2);
+      ctx.fill();
     } else if (frState.surface === "sand") {
-      for (let k = 0; k < 6; k++) {
-        ctx.fillRect(x + ((k * 23) % 55), groundY + 8 + ((k * 17) % (height - groundY - 14)), 3, 3);
+      ctx.fillStyle = s.line;
+      for (let k = 0; k < 7; k++) {
+        ctx.fillRect(x + ((k * 23) % 55), groundY + 6 + ((k * 17) % (height - groundY - 12)), 3, 3);
       }
     } else {
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(x, groundY + 10);
-      ctx.lineTo(x + 28, groundY + 10);
+      ctx.moveTo(x, groundY + 14);
+      ctx.lineTo(x + 30, groundY + 6);
       ctx.stroke();
     }
   }
   ctx.fillStyle = "#334155";
-  ctx.fillRect(0, groundY - 2, width, 3);
+  ctx.fillRect(0, groundY - 2, width, 3.5);
 
   const size = 54 + frState.mass * 1.4;
   const bx = width / 2 - size / 2;
   const by = groundY - size;
-  ctx.fillStyle = "#f59e0b";
-  fillRoundRect(ctx, bx, by, size, size, 8);
-  ctx.fill();
-  ctx.strokeStyle = "#b45309";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.fillStyle = "#451a03";
-  ctx.font = 'bold 14px "Prompt", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(frState.mass + " kg", bx + size / 2, by + size / 2);
+
+  if (frState.vel > 0.25) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.arc(bx - 10 - i * 11, groundY - 5 - i * 3, 5 + i * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  draw3DCrate(ctx, bx, by, size, size, frState.mass + " kg", {
+    shadowY: groundY + 1,
+  });
 
   const cx = bx + size / 2;
   const cy = by + size / 2;
@@ -405,5 +425,5 @@ export function renderFrictionCanvas(): void {
       "#dc2626", 4, "f = " + frState.friction.toFixed(0) + " N", 18);
   }
   drawVectorArrow(ctx, cx, by, cx, by - 34, "#16a34a", 3, "N", -2);
-  drawVectorArrow(ctx, cx, groundY, cx, groundY + 26, "#64748b", 3);
+  drawVectorArrow(ctx, cx, groundY, cx, groundY + 26, "#475569", 3);
 }

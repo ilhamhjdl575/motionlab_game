@@ -545,7 +545,15 @@ export function renderMapCanvas(): void {
     py: (pt.y + 0.5) * cellH,
   });
 
-  ctx.strokeStyle = "#cbd5e1";
+  // พื้นตารางสนามหญ้าแบบสลับเฉด (Checkerboard) มีมิติ
+  for (let r = 0; r < mapState.rows; r++) {
+    for (let c = 0; c < mapState.cols; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#ecfdf5" : "#d1fae5";
+      ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+    }
+  }
+
+  ctx.strokeStyle = "rgba(16, 185, 129, 0.25)";
   ctx.lineWidth = 1;
   for (let c = 0; c <= mapState.cols; c++) {
     ctx.beginPath();
@@ -560,6 +568,7 @@ export function renderMapCanvas(): void {
     ctx.stroke();
   }
 
+  // ช่องที่เดินต่อได้ (เรืองแสงขอบมน)
   const planned = getPlannedEndPos();
   const dirs: GridPoint[] = [
     { x: planned.x + 1, y: planned.y },
@@ -567,7 +576,6 @@ export function renderMapCanvas(): void {
     { x: planned.x, y: planned.y + 1 },
     { x: planned.x, y: planned.y - 1 },
   ];
-  ctx.fillStyle = "rgba(79, 70, 229, 0.12)";
   dirs.forEach((n) => {
     if (
       n.x >= 0 &&
@@ -576,7 +584,14 @@ export function renderMapCanvas(): void {
       n.y < mapState.rows &&
       !isObstacle(n.x, n.y)
     ) {
-      ctx.fillRect(n.x * cellW + 2, n.y * cellH + 2, cellW - 4, cellH - 4);
+      ctx.save();
+      ctx.fillStyle = "rgba(99, 102, 241, 0.16)";
+      ctx.strokeStyle = "rgba(99, 102, 241, 0.45)";
+      ctx.lineWidth = 1.5;
+      fillRoundRect(ctx, n.x * cellW + 4, n.y * cellH + 4, cellW - 8, cellH - 8, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
   });
 
@@ -585,13 +600,36 @@ export function renderMapCanvas(): void {
   ctx.textBaseline = "middle";
   mapState.obstacles.forEach((o) => {
     const c = centerOf(o);
-    ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
-    ctx.fillRect(o.x * cellW + 1, o.y * cellH + 1, cellW - 2, cellH - 2);
+    ctx.save();
+    ctx.fillStyle =
+      o.icon === "🌊"
+        ? "rgba(56, 189, 248, 0.32)"
+        : o.icon === "🌲"
+          ? "rgba(22, 163, 74, 0.24)"
+          : "rgba(100, 116, 139, 0.26)";
+    fillRoundRect(ctx, o.x * cellW + 3, o.y * cellH + 3, cellW - 6, cellH - 6, 8);
+    ctx.fill();
     ctx.fillText(o.icon, c.px, c.py);
+    ctx.restore();
   });
 
+  // แท่นบ้านและโรงเรียนมีเงา
   const startPx = centerOf(mapState.start);
   const goalPx = centerOf(mapState.goal);
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+  ctx.strokeStyle = "#f43f5e";
+  ctx.lineWidth = 2;
+  fillRoundRect(ctx, mapState.start.x * cellW + 4, mapState.start.y * cellH + 4, cellW - 8, cellH - 8, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = "#f59e0b";
+  fillRoundRect(ctx, mapState.goal.x * cellW + 4, mapState.goal.y * cellH + 4, cellW - 8, cellH - 8, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
   ctx.fillText("🏠", startPx.px, startPx.py);
   ctx.fillText("🏫", goalPx.px, goalPx.py);
 

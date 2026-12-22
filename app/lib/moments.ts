@@ -9,7 +9,7 @@ import {
   getDoneQuestIds,
   getQuestParams,
 } from "@/app/lib/quests";
-import { setupCanvas, fillRoundRect } from "./canvas";
+import { setupCanvas, fillRoundRect, drawSkyBackdrop, draw3DCrate } from "./canvas";
 
 export type Side = "l" | "r";
 export const FORCES = [10, 20, 30, 40, 50, 60] as const;
@@ -208,37 +208,70 @@ export function renderMomentsCanvas(): void {
   if (!setup) return;
   const { ctx, width, height } = setup;
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#f8fafc";
-  ctx.fillRect(0, 0, width, height);
+
+  const groundY = height - 20;
+  drawSkyBackdrop(ctx, width, height, groundY, {
+    skyTop: "#ccfbf1",
+    skyBottom: "#f0fdfa",
+    hillBack: "rgba(52, 211, 153, 0.35)",
+    hillFront: "rgba(16, 185, 129, 0.3)",
+  });
+
+  // พื้นหญ้าสนามเด็กเล่น
+  const gGrad = ctx.createLinearGradient(0, groundY, 0, height);
+  gGrad.addColorStop(0, "#22c55e");
+  gGrad.addColorStop(1, "#15803d");
+  ctx.fillStyle = gGrad;
+  ctx.fillRect(0, groundY, width, height - groundY);
 
   const px = Math.min(width * 0.42, 330) / (MAX_DIST_CM / 100); // px ต่อเมตร
   const cx = width / 2;
   const pivotY = height * 0.62;
   const rad = (-mState.angle * Math.PI) / 180; // ซ้ายต่ำ = หมุนทวนเข็ม
 
-  // ฐาน/จุดหมุน
-  ctx.fillStyle = "#475569";
+  // เงาใต้ฐานจุดหมุน
+  ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+  ctx.beginPath();
+  ctx.ellipse(cx, groundY + 2, 42, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // ฐาน/จุดหมุนแบบโลหะไล่เฉด
+  const fGrad = ctx.createLinearGradient(cx - 28, pivotY, cx + 28, groundY);
+  fGrad.addColorStop(0, "#64748b");
+  fGrad.addColorStop(0.5, "#334155");
+  fGrad.addColorStop(1, "#1e293b");
+  ctx.fillStyle = fGrad;
   ctx.beginPath();
   ctx.moveTo(cx, pivotY);
-  ctx.lineTo(cx - 28, height - 14);
-  ctx.lineTo(cx + 28, height - 14);
+  ctx.lineTo(cx - 30, groundY + 2);
+  ctx.lineTo(cx + 30, groundY + 2);
   ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
   ctx.save();
   ctx.translate(cx, pivotY);
   ctx.rotate(rad);
 
   const half = px * (MAX_DIST_CM / 100) + 22;
-  ctx.fillStyle = "#a16207";
-  fillRoundRect(ctx, -half, -9, half * 2, 12, 4);
+  const plankGrad = ctx.createLinearGradient(0, -10, 0, 4);
+  plankGrad.addColorStop(0, "#d97706");
+  plankGrad.addColorStop(0.5, "#b45309");
+  plankGrad.addColorStop(1, "#78350f");
+  ctx.fillStyle = plankGrad;
+  fillRoundRect(ctx, -half, -10, half * 2, 14, 5);
   ctx.fill();
+  ctx.strokeStyle = "#451a03";
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
 
   // ขีดบอกระยะทุก 10 cm
   ctx.strokeStyle = "#fef3c7";
-  ctx.lineWidth = 1.5;
-  ctx.fillStyle = "#713f12";
-  ctx.font = '10px "Prompt", sans-serif';
+  ctx.lineWidth = 1.6;
+  ctx.fillStyle = "#0f172a";
+  ctx.font = '600 10px "Prompt", sans-serif';
   ctx.textAlign = "center";
   for (let cm = 10; cm <= MAX_DIST_CM; cm += 10) {
     for (const sgn of [-1, 1]) {
@@ -247,35 +280,53 @@ export function renderMomentsCanvas(): void {
       ctx.moveTo(x, -9);
       ctx.lineTo(x, 3);
       ctx.stroke();
-      ctx.fillText(String(cm), x, 16);
+      ctx.fillText(String(cm), x, 17);
     }
   }
 
-  const drawWeight = (side: -1 | 1, force: number, distCm: number, color: string) => {
+  // หมุดทองเหลืองตรงจุดหมุน
+  ctx.beginPath();
+  ctx.arc(0, -3, 6, 0, Math.PI * 2);
+  ctx.fillStyle = "#fbbf24";
+  ctx.fill();
+  ctx.strokeStyle = "#78350f";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const drawWeight = (side: -1 | 1, force: number, distCm: number, top: string, bot: string, border: string) => {
     const x = side * (distCm / 100) * px;
-    const size = 20 + force * 0.45;
-    ctx.fillStyle = color;
-    fillRoundRect(ctx, x - size / 2, -9 - size, size, size, 4);
-    ctx.fill();
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.fillStyle = "#fff";
-    ctx.font = 'bold 11px "Prompt", sans-serif';
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(force + " N", x, -9 - size / 2);
-    ctx.textBaseline = "alphabetic";
+    const size = 22 + force * 0.45;
+    draw3DCrate(ctx, x - size / 2, -10 - size, size, size, force + " N", {
+      topColor: top,
+      bottomColor: bot,
+      borderColor: border,
+      radius: 6,
+    });
   };
-  drawWeight(-1, mState.fl, mState.dl, "#dc2626");
-  drawWeight(1, mState.fr, mState.dr, "#2563eb");
+  drawWeight(-1, mState.fl, mState.dl, "#f87171", "#dc2626", "#7f1d1d");
+  drawWeight(1, mState.fr, mState.dr, "#60a5fa", "#2563eb", "#1e3a8a");
   ctx.restore();
 
+  // ป้ายบอกทิศทวนเข็ม/ตามเข็ม
+  ctx.save();
+  ctx.font = 'bold 11.5px "Prompt", sans-serif';
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  fillRoundRect(ctx, 10, 10, 104, 24, 99);
+  ctx.fill();
+  ctx.strokeStyle = "#fca5a5";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
   ctx.fillStyle = "#dc2626";
-  ctx.font = 'bold 12px "Prompt", sans-serif';
-  ctx.textAlign = "left";
-  ctx.fillText("ซ้าย", 14, 22);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("↺ ซ้าย (ทวนเข็ม)", 62, 22);
+
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  fillRoundRect(ctx, width - 114, 10, 104, 24, 99);
+  ctx.fill();
+  ctx.strokeStyle = "#93c5fd";
+  ctx.stroke();
   ctx.fillStyle = "#2563eb";
-  ctx.textAlign = "right";
-  ctx.fillText("ขวา", width - 14, 22);
+  ctx.fillText("ขวา (ตามเข็ม) ↻", width - 62, 22);
+  ctx.restore();
 }

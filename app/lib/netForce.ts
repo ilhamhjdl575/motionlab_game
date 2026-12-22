@@ -12,6 +12,8 @@ import {
   setupCanvas,
   fillRoundRect,
   drawVectorArrow,
+  drawSkyBackdrop,
+  draw3DCrate,
 } from "./canvas";
 
 type ForceMag = 10 | 20 | 50;
@@ -501,6 +503,14 @@ export function renderNetForceCanvas(): void {
   const fRight = getRightForce();
   const netF = fRight - fLeft;
 
+  // ฉากท้องฟ้า เนินเขา และลานสนามชักเย่อมีมิติ
+  drawSkyBackdrop(ctx, w, h, trackY, {
+    skyTop: "#bae6fd",
+    skyBottom: "#f0f9ff",
+    hillBack: "rgba(134, 239, 172, 0.45)",
+    hillFront: "rgba(74, 222, 128, 0.42)",
+  });
+
   if (nfState.showDots) {
     ctx.save();
     const legendText = isCompact
@@ -511,13 +521,13 @@ export function renderNetForceCanvas(): void {
     const tw = ctx.measureText(legendText).width;
     const lx = 10;
     const ly = 10;
-    ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 1;
-    fillRoundRect(ctx, lx, ly, tw + 16, 22, 7);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+    ctx.strokeStyle = "#93c5fd";
+    ctx.lineWidth = 1.2;
+    fillRoundRect(ctx, lx, ly, tw + 16, 22, 8);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = "#334155";
+    ctx.fillStyle = "#1e293b";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(legendText, lx + 8, ly + 11.5);
@@ -530,10 +540,10 @@ export function renderNetForceCanvas(): void {
     ctx.font = 'bold 11px "Prompt", sans-serif';
     const tw = ctx.measureText(slowText).width;
     const rx = w - tw - 24;
-    ctx.fillStyle = "rgba(2, 132, 199, 0.14)";
+    ctx.fillStyle = "rgba(2, 132, 199, 0.16)";
     ctx.strokeStyle = "#0284c7";
     ctx.lineWidth = 1.2;
-    fillRoundRect(ctx, rx, 10, tw + 14, 22, 7);
+    fillRoundRect(ctx, rx, 10, tw + 14, 22, 8);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "#0369a1";
@@ -543,26 +553,43 @@ export function renderNetForceCanvas(): void {
     ctx.restore();
   }
 
-  ctx.fillStyle = "#cbd5e1";
+  // พื้นรางลานประลองแบบไล่เฉดมีมิติ + ขอบหญ้าสีเขียว
+  const groundGrad = ctx.createLinearGradient(0, trackY, 0, h);
+  groundGrad.addColorStop(0, "#e2e8f0");
+  groundGrad.addColorStop(0.18, "#cbd5e1");
+  groundGrad.addColorStop(1, "#94a3b8");
+  ctx.fillStyle = groundGrad;
   ctx.fillRect(0, trackY, w, h - trackY);
-  ctx.strokeStyle = "#64748b";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(0, trackY);
-  ctx.lineTo(w, trackY);
-  ctx.stroke();
 
-  ctx.fillStyle = "#334155";
-  ctx.font = (isCompact ? "10px" : "11px") + ' "Prompt", sans-serif';
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(0, trackY - 3, w, 4);
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(0, trackY + 1, w, 2);
+
+  // เส้นกึ่งกลางสนาม (0m)
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(centerX, trackY + 3);
+  ctx.lineTo(centerX, h);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#1e293b";
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 2;
+  ctx.font = (isCompact ? "600 10px" : "600 11px") + ' "Prompt", sans-serif';
   ctx.textAlign = "center";
   const tickStep = isCompact ? 5 : 2;
   for (let m = -10; m <= 10; m += tickStep) {
     const tx = centerX + (m / nfState.maxPos) * trackHalfW;
     ctx.beginPath();
-    ctx.moveTo(tx, trackY);
-    ctx.lineTo(tx, trackY + 7);
+    ctx.moveTo(tx, trackY + 1);
+    ctx.lineTo(tx, trackY + (m === 0 ? 10 : 7));
     ctx.stroke();
-    ctx.fillText(m + "m", tx, trackY + 20);
+    ctx.fillText(m + "m", tx, trackY + 21);
   }
 
   if (nfState.showDots && nfState.motionDots.length > 0) {
@@ -578,19 +605,36 @@ export function renderNetForceCanvas(): void {
             : "rgba(249, 115, 22, " + alpha + ")";
 
       ctx.beginPath();
-      ctx.arc(dx, trackY, 4.5, 0, Math.PI * 2);
+      ctx.arc(dx, trackY, 4.8, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
       ctx.strokeStyle = "rgba(255, 255, 255, " + alpha + ")";
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     });
   }
 
+  // เสากั้นขอบสนามแบบลายขาว-แดงมีฐาน
   const postOffset = isCompact ? 38 : 48;
-  ctx.fillStyle = "#ef4444";
-  ctx.fillRect(centerX - trackHalfW - postOffset, trackY - 34, 8, 34);
-  ctx.fillRect(centerX + trackHalfW + postOffset - 8, trackY - 34, 8, 34);
+  const drawPost = (px: number) => {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(px + 5, trackY + 1, 9, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#dc2626";
+    fillRoundRect(ctx, px, trackY - 38, 10, 38, 3);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(px + 1, trackY - 30, 8, 6);
+    ctx.fillRect(px + 1, trackY - 16, 8, 6);
+    ctx.fillStyle = "#334155";
+    fillRoundRect(ctx, px - 3, trackY - 5, 16, 6, 2);
+    ctx.fill();
+    ctx.restore();
+  };
+  drawPost(centerX - trackHalfW - postOffset);
+  drawPost(centerX + trackHalfW + postOffset - 10);
 
   const massScale =
     nfState.mass === 5 ? 0.85 : nfState.mass === 20 ? 1.18 : 1.0;
@@ -607,36 +651,71 @@ export function renderNetForceCanvas(): void {
       ? Math.sin(nfState.animTime * 45) * tension * 1.4
       : 0;
 
-  ctx.strokeStyle = "#92400e";
-  ctx.lineWidth = isCompact ? 3 : 4;
+  // เชือกชักเย่อมีเกลียว
+  ctx.save();
+  ctx.strokeStyle = "#78350f";
+  ctx.lineWidth = isCompact ? 5 : 6;
+  ctx.lineCap = "round";
   ctx.beginPath();
   ctx.moveTo(leftEnd, ropeY);
   ctx.quadraticCurveTo(boxX - boxW * 0.6, ropeY + quiver, boxX, ropeY);
   ctx.quadraticCurveTo(boxX + boxW * 0.6, ropeY - quiver, rightEnd, ropeY);
   ctx.stroke();
+  ctx.strokeStyle = "#d97706";
+  ctx.lineWidth = isCompact ? 2 : 2.5;
+  ctx.setLineDash([5, 5]);
+  ctx.stroke();
+  ctx.restore();
 
   const pullerStart = boxW / 2 + (isCompact ? 14 : 20);
   const pullerGap = isCompact ? 13 : 20;
   const pullerScale = isCompact ? 0.78 : 1;
+
+  const drawPuller = (px: number, mag: ForceMag, side: -1 | 1) => {
+    const r = (mag === 50 ? 12 : mag === 20 ? 9.5 : 7.5) * pullerScale;
+    const bodyH = 22 * pullerScale;
+    const headY = -(bodyH + r + 3);
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.2)";
+    ctx.beginPath();
+    ctx.ellipse(px, trackY + 1, r * 0.9, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(px, trackY);
+    ctx.rotate(side * 0.18);
+    const bodyGrad = ctx.createLinearGradient(0, -bodyH, 0, 0);
+    if (side === -1) {
+      bodyGrad.addColorStop(0, "#3b82f6");
+      bodyGrad.addColorStop(1, "#1d4ed8");
+    } else {
+      bodyGrad.addColorStop(0, "#fb923c");
+      bodyGrad.addColorStop(1, "#c2410c");
+    }
+    ctx.fillStyle = bodyGrad;
+    fillRoundRect(ctx, -r * 0.7, -bodyH - 2, r * 1.4, bodyH, 5);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, headY, r, 0, Math.PI * 2);
+    ctx.fillStyle = side === -1 ? "#2563eb" : "#ea580c";
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.beginPath();
+    ctx.arc(-r * 0.28, headY - r * 0.28, r * 0.32, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  };
 
   const leftPullers: ForceMag[] = [];
   ([50, 20, 10] as ForceMag[]).forEach((mag) => {
     for (let i = 0; i < nfState.left[mag]; i++) leftPullers.push(mag);
   });
   leftPullers.forEach((mag, idx) => {
-    const px = boxX - pullerStart - idx * pullerGap;
-    const r = (mag === 50 ? 12 : mag === 20 ? 9.5 : 7.5) * pullerScale;
-    ctx.save();
-    ctx.translate(px, trackY);
-    ctx.rotate(-0.16);
-    ctx.fillStyle = "#2563eb";
-    const bodyH = 20 * pullerScale;
-    const headY = -(bodyH + r + 4);
-    ctx.beginPath();
-    ctx.arc(0, headY, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(-r * 0.65, -bodyH - 2, r * 1.3, bodyH);
-    ctx.restore();
+    drawPuller(boxX - pullerStart - idx * pullerGap, mag, -1);
   });
 
   const rightPullers: ForceMag[] = [];
@@ -644,27 +723,12 @@ export function renderNetForceCanvas(): void {
     for (let i = 0; i < nfState.right[mag]; i++) rightPullers.push(mag);
   });
   rightPullers.forEach((mag, idx) => {
-    const px = boxX + pullerStart + idx * pullerGap;
-    const r = (mag === 50 ? 12 : mag === 20 ? 9.5 : 7.5) * pullerScale;
-    ctx.save();
-    ctx.translate(px, trackY);
-    ctx.rotate(0.16);
-    ctx.fillStyle = "#ea580c";
-    const bodyH = 20 * pullerScale;
-    const headY = -(bodyH + r + 4);
-    ctx.beginPath();
-    ctx.arc(0, headY, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillRect(-r * 0.65, -bodyH - 2, r * 1.3, bodyH);
-    ctx.restore();
+    drawPuller(boxX + pullerStart + idx * pullerGap, mag, 1);
   });
 
-  ctx.fillStyle = "#f59e0b";
-  ctx.strokeStyle = "#b45309";
-  ctx.lineWidth = 3;
-  fillRoundRect(ctx, boxX - boxW / 2, trackY - boxH - 8, boxW, boxH, 8);
-  ctx.fill();
-  ctx.stroke();
+  draw3DCrate(ctx, boxX - boxW / 2, trackY - boxH - 8, boxW, boxH, nfState.mass + " kg", {
+    shadowY: trackY + 1,
+  });
 
   const wheelR = isCompact ? 5.5 : 6.5;
   drawWheel(
@@ -681,12 +745,6 @@ export function renderNetForceCanvas(): void {
     wheelR,
     nfState.wheelAngle
   );
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = (isCompact ? "bold 12px" : "bold 14px") + ' "Prompt", sans-serif';
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(nfState.mass + " kg", boxX, trackY - boxH / 2 - 8);
 
   const scale = isCompact ? 0.3 : 0.42;
   const maxSideArrow = Math.min(165, w * 0.36);

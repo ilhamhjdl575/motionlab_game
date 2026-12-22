@@ -12,7 +12,7 @@ import {
   LIQ_RHO,
   MATERIAL_KEYS,
 } from "@/app/lib/quests";
-import { setupCanvas, drawVectorArrow } from "./canvas";
+import { setupCanvas, drawVectorArrow, fillRoundRect } from "./canvas";
 
 export type MaterialKey = "wood" | "ice" | "plastic" | "alu";
 export type LiquidKey = "oil" | "water" | "salt";
@@ -307,7 +307,13 @@ export function renderBuoyancyCanvas(): void {
   if (!setup) return;
   const { ctx, width, height } = setup;
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "#f8fafc";
+
+  // พื้นหลังห้องแลปของเหลวไล่เฉด + โต๊ะไม้ด้านล่าง
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, "#e0f2fe");
+  bg.addColorStop(0.82, "#f8fafc");
+  bg.addColorStop(1, "#e2e8f0");
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
   const tankW = Math.min(260, width * 0.5);
@@ -316,23 +322,89 @@ export function renderBuoyancyCanvas(): void {
   const bottomY = height - 24;
   const scale = (bottomY - surfaceY) / TANK_DEPTH; // px ต่อเมตร
 
-  // ตัววัตถุ
+  // พื้นโต๊ะรองถัง
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillRect(0, bottomY, width, height - bottomY);
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillRect(0, bottomY, width, 3);
+
+  // เงาใต้ถัง
+  ctx.fillStyle = "rgba(15, 23, 42, 0.14)";
+  ctx.beginPath();
+  ctx.ellipse(width / 2, bottomY + 3, tankW * 0.52, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // พื้นกระจกด้านหลังถัง
+  ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.fillRect(tankX, surfaceY - 40, tankW, bottomY - (surfaceY - 40));
+
+  // ตัววัตถุแบบ 2.5D มีขอบและไฮไลต์
   const side = sideLength() * scale;
   const cx = width / 2;
   const cy = surfaceY + bState.y * scale;
+  ctx.save();
   ctx.fillStyle = MATERIALS[bState.material].color;
-  ctx.fillRect(cx - side / 2, cy - side / 2, side, side);
+  fillRoundRect(ctx, cx - side / 2, cy - side / 2, side, side, 6);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+  fillRoundRect(ctx, cx - side / 2 + 3, cy - side / 2 + 3, side - 6, Math.max(6, side * 0.25), 3);
+  ctx.fill();
   ctx.strokeStyle = "#1e293b";
   ctx.lineWidth = 2;
-  ctx.strokeRect(cx - side / 2, cy - side / 2, side, side);
+  fillRoundRect(ctx, cx - side / 2, cy - side / 2, side, side, 6);
+  ctx.stroke();
+  ctx.restore();
 
-  // ของเหลว (วาดทับ ทำให้ส่วนที่จมดูมีสี)
+  // ของเหลวพร้อมผิวน้ำคลื่นและฟองอากาศเล็ก ๆ
+  ctx.save();
   ctx.fillStyle = LIQUIDS[bState.liquid].color;
-  ctx.fillRect(tankX, surfaceY, tankW, bottomY - surfaceY);
+  ctx.beginPath();
+  ctx.moveTo(tankX, surfaceY);
+  for (let x = 0; x <= tankW; x += 20) {
+    const wy = surfaceY + Math.sin((x / tankW) * Math.PI * 4) * 2;
+    ctx.lineTo(tankX + x, wy);
+  }
+  ctx.lineTo(tankX + tankW, bottomY);
+  ctx.lineTo(tankX, bottomY);
+  ctx.closePath();
+  ctx.fill();
 
-  // ถัง
+  // แถบผิวน้ำสะท้อนแสง
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tankX + 2, surfaceY);
+  ctx.lineTo(tankX + tankW - 2, surfaceY);
+  ctx.stroke();
+
+  // ฟองอากาศตกแต่งเล็กน้อย
+  ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+  [0.18, 0.32, 0.78, 0.85].forEach((rx, idx) => {
+    ctx.beginPath();
+    ctx.arc(tankX + tankW * rx, surfaceY + 28 + idx * 24, 3 + (idx % 2), 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // แสงสะท้อนกระจกด้านหน้าถัง
+  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.fillRect(tankX + 8, surfaceY - 34, 10, bottomY - surfaceY + 26);
+
+  // สเกลวัดความลึกข้างถังทุก 10 cm
+  ctx.strokeStyle = "rgba(51, 65, 85, 0.45)";
+  ctx.lineWidth = 1.2;
+  for (let cm = 10; cm < TANK_DEPTH * 100; cm += 10) {
+    const ty = surfaceY + (cm / 100) * scale;
+    ctx.beginPath();
+    ctx.moveTo(tankX, ty);
+    ctx.lineTo(tankX + 8, ty);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // ขอบถังแก้ว
   ctx.strokeStyle = "#334155";
   ctx.lineWidth = 4;
+  ctx.lineJoin = "round";
   ctx.beginPath();
   ctx.moveTo(tankX, surfaceY - 40);
   ctx.lineTo(tankX, bottomY);
@@ -351,14 +423,29 @@ export function renderBuoyancyCanvas(): void {
     ctx.lineTo(tankX + tankW, py);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(tankX + tankW - 10, py, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = "#ef4444";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    const pText = "h = " + bState.probeCm + " cm  P = " + probePressure().toFixed(0) + " Pa";
+    ctx.font = 'bold 11.5px "Prompt", sans-serif';
+    const tw = ctx.measureText(pText).width;
+    const px = Math.min(width - tw - 18, tankX + tankW + 8);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    fillRoundRect(ctx, px, py - 11, tw + 12, 22, 7);
+    ctx.fill();
+    ctx.strokeStyle = "#fca5a5";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
     ctx.fillStyle = "#dc2626";
-    ctx.font = 'bold 12px "Prompt", sans-serif';
     ctx.textAlign = "left";
-    ctx.fillText(
-      "h = " + bState.probeCm + " cm  P = " + probePressure().toFixed(0) + " Pa",
-      tankX + tankW + 8,
-      py + 4
-    );
+    ctx.textBaseline = "middle";
+    ctx.fillText(pText, px + 6, py);
+    ctx.textBaseline = "alphabetic";
   }
 
   // ลูกศรแรง (น้ำหนักลง แรงพยุงขึ้น)
@@ -369,8 +456,19 @@ export function renderBuoyancyCanvas(): void {
     drawVectorArrow(ctx, cx + side / 2 + 10, cy, cx + side / 2 + 10, cy - Math.max(16, f.buoy * k), "#16a34a", 3, "B", 0);
   }
 
-  ctx.fillStyle = "#475569";
-  ctx.font = '12px "Prompt", sans-serif';
+  // ป้ายชื่อของเหลว
+  const liqLabel = LIQUIDS[bState.liquid].label + " (ρ = " + LIQUIDS[bState.liquid].rho + " g/cm³)";
+  ctx.font = 'bold 11.5px "Prompt", sans-serif';
+  const lw = ctx.measureText(liqLabel).width;
+  ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+  fillRoundRect(ctx, tankX, surfaceY - 64, lw + 16, 22, 99);
+  ctx.fill();
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.fillStyle = "#1e293b";
   ctx.textAlign = "left";
-  ctx.fillText(LIQUIDS[bState.liquid].label + " (ρ = " + LIQUIDS[bState.liquid].rho + " g/cm³)", tankX, surfaceY - 46);
+  ctx.textBaseline = "middle";
+  ctx.fillText(liqLabel, tankX + 8, surfaceY - 53);
+  ctx.textBaseline = "alphabetic";
 }
