@@ -76,6 +76,7 @@ import { LawModal } from "@/app/components/LawModal";
 import { QuestPanel, useDoneQuests } from "@/app/components/QuestPanel";
 import {
   LEVELS,
+  FORMAT_INFO,
   QUESTS_SYNCED_EVENT,
   QUESTS_UPDATED_EVENT,
   areLevelQuestsComplete,
@@ -275,11 +276,18 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
   const mission = useSyncExternalStore(subscribeMission, getMission, () => 1);
   const doneQuests = useDoneQuests();
   const questsDone = areLevelQuestsComplete(stage, level, doneQuests);
+  const fmtInfo = FORMAT_INFO[levelInfo.format];
+  const themeVars = {
+    "--w-primary": stageInfo.theme.primary,
+    "--w-dark": stageInfo.theme.dark,
+    "--w-light": stageInfo.theme.light,
+    "--w-border": stageInfo.theme.border,
+  } as React.CSSProperties;
 
   return (
-    <>
+    <div className="lab-room-shell" data-stage={stage} style={themeVars}>
       <GameHeader
-        title={`MotionLab — ${stageInfo.title}`}
+        title={`MotionLab — ${stageInfo.shortLabel}: ${stageInfo.worldName}`}
         subtitle={`ด่านย่อย ${level + 1}/${levels.length}: ${levelInfo.title} (${levelInfo.difficulty})`}
         actions={
           <>
@@ -305,6 +313,23 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
         </main>
       ) : (
         <main className="main-container with-sidebar">
+          <div className="lab-stage-strip">
+            <div className="lab-stage-strip-left">
+              <span className="lab-strip-zone">
+                {stageInfo.icon} {stageInfo.shortLabel}: {stageInfo.worldName}
+              </span>
+              <span className="lab-strip-level">
+                ด่าน {level + 1}/{levels.length} · {levelInfo.title}
+              </span>
+            </div>
+            <div className="lab-stage-strip-right">
+              <span className="lab-strip-format">
+                <fmtInfo.icon className="ic" /> {fmtInfo.label}
+              </span>
+              <span className="lab-strip-formula">{stageInfo.formulaBadge}</span>
+            </div>
+          </div>
+
           <div className="lab-workspace-grid">
             <div className="lab-workspace-main" data-level-format={levelInfo.format}>
               <NetForceLab isActive={stage === 1} />
@@ -376,6 +401,6 @@ export function LabPlayer({ stage, level }: LabPlayerProps) {
 
       <LawModal stage={stage} level={level} />
       <GameFooter />
-    </>
+    </div>
   );
 }

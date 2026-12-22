@@ -57,7 +57,7 @@ export function MomentsLab({ isActive }: { isActive: boolean }) {
               <Timer className="ic" /> <span id="mo-timer">0.0 s</span>
             </span>
           </div>
-          <span id="mo-status-text" style={{ fontSize: "0.83rem", fontWeight: 600, color: "#475569" }}>
+          <span id="mo-status-text" className="console-status-text">
             ปรับแรงและระยะห่างจากจุดหมุนของแต่ละฝั่ง
           </span>
         </div>

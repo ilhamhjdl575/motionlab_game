@@ -66,7 +66,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
                 onChange={(e) => setWorkForce(Number(e.target.value))}
                 style={{ width: "150px" }}
               />
-              <span id="wk-force-label" style={{ minWidth: "52px", color: "#2563eb" }}>
+              <span id="wk-force-label" className="console-val-pill">
                 20 N
               </span>
             </label>
@@ -77,7 +77,7 @@ export function WorkLab({ isActive }: { isActive: boolean }) {
               <Timer className="ic" /> <span id="wk-timer">0.0 s</span>
             </span>
           </div>
-          <span id="wk-status-text" style={{ fontSize: "0.83rem", fontWeight: 600, color: "#475569" }}>
+          <span id="wk-status-text" className="console-status-text">
             <Pause className="ic" /> ตั้งค่าแล้วกด &quot;เริ่ม&quot; เพื่อดูงานที่เกิดขึ้น
           </span>
         </div>

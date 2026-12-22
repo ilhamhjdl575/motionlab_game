@@ -75,7 +75,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
                 onChange={(e) => setFrictionForce(Number(e.target.value))}
                 style={{ width: "200px" }}
               />
-              <span id="fr-force-label" style={{ minWidth: "52px", color: "#2563eb" }}>
+              <span id="fr-force-label" className="console-val-pill">
                 0 N
               </span>
             </label>
@@ -91,7 +91,7 @@ export function FrictionLab({ isActive }: FrictionLabProps) {
           </div>
           <span
             id="fr-status-text"
-            style={{ fontSize: "0.83rem", fontWeight: 600, color: "#0369a1" }}
+            className="console-status-text"
           >
             กล่องหยุดนิ่ง — เลื่อนแถบแรงผลักเพื่อออกแรงดันกล่อง
           </span>

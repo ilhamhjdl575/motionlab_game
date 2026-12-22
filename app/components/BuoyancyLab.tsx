@@ -74,7 +74,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
                 onChange={(e) => setProbeDepth(Number(e.target.value))}
                 style={{ width: "160px" }}
               />
-              <span id="bu-probe-label" style={{ minWidth: "48px", color: "#dc2626" }}>
+              <span id="bu-probe-label" className="console-val-pill">
                 0 cm
               </span>
             </label>
@@ -85,7 +85,7 @@ export function BuoyancyLab({ isActive }: { isActive: boolean }) {
               <Timer className="ic" /> <span id="bu-timer">0.0 s</span>
             </span>
           </div>
-          <span id="bu-status-text" style={{ fontSize: "0.83rem", fontWeight: 600, color: "#475569" }}>
+          <span id="bu-status-text" className="console-status-text">
             <Pause className="ic" /> ยังไม่ปล่อยวัตถุ
           </span>
         </div>
