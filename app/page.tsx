@@ -8,8 +8,13 @@ import { HeroArt } from "@/app/components/HeroArt";
 import { Mascot } from "@/app/components/Mascot";
 import { MotionLabLogo } from "@/app/components/MotionLabLogo";
 import { STAGES } from "@/app/lib/stages";
+import { LEVELS } from "@/app/lib/quests";
+import { BOSS_IDS } from "@/app/lib/bossIds";
 
 export default function HomePage() {
+  const zoneCount = STAGES.length;
+  const bossCount = BOSS_IDS.length;
+  const totalLevels = STAGES.reduce((n, st) => n + LEVELS[st.id].length, 0);
   return (
     <div className="game-shell home-title-shell">
       <GameHeader
@@ -50,7 +55,7 @@ export default function HomePage() {
 
             <p className="home-subtitle">
               สวมบทนักทดลองฟิสิกส์! ลองดึงเชือกชักเย่อ เข็นกล่องบนพื้นผิวต่าง ๆ
-              หาสมดุลไม้กระดานหก ดำน้ำวัดความดัน และปราบบอสทั้ง 6 โซน
+              หาสมดุลไม้กระดานหก ดำน้ำวัดความดัน และปราบบอสทั้ง {zoneCount} โซน
               พร้อมสะสมดาวและเลเวลไปกับน้องมวล
             </p>
 
@@ -61,13 +66,13 @@ export default function HomePage() {
 
             <div className="home-quick-stats">
               <span className="home-stat-pill">
-                <Sparkles className="ic" /> 6 โซนแรงในชีวิตประจำวัน
+                <Sparkles className="ic" /> {zoneCount} โซนแรงในชีวิตประจำวัน
               </span>
               <span className="home-stat-pill">
-                <Trophy className="ic" /> 46 ด่านย่อย + สะสมดาว
+                <Trophy className="ic" /> {totalLevels} ด่านย่อย + สะสมดาว
               </span>
               <span className="home-stat-pill">
-                <Swords className="ic" /> 7 ด่านบอสสุดท้าทาย
+                <Swords className="ic" /> {bossCount} ด่านบอสสุดท้าทาย
               </span>
             </div>
           </div>
@@ -93,10 +98,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* แถบตัวอย่าง 6 โซนแรงในชีวิตประจำวัน */}
-        <section className="home-worlds-preview" aria-label="ตัวอย่าง 6 โซนในเกม">
+        {/* แถบตัวอย่างโซนแรงในชีวิตประจำวัน */}
+        <section className="home-worlds-preview" aria-label={`ตัวอย่าง ${zoneCount} โซนในเกม`}>
           <div className="home-worlds-head">
-            <h2>สำรวจ 6 โซนแรงในชีวิตประจำวัน</h2>
+            <h2>สำรวจ {zoneCount} โซนแรงในชีวิตประจำวัน</h2>
             <span>เรียงลำดับจากง่ายไปยาก ตามหลักสูตรวิทยาศาสตร์ ม.ต้น</span>
           </div>
 

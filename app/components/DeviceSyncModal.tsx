@@ -48,6 +48,14 @@ export function DeviceSyncModal({ onClose }: DeviceSyncModalProps) {
     };
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [busy, onClose]);
+
   const copyText = async (kind: "code" | "link") => {
     if (!shortCode) return;
     const text =

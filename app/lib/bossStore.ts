@@ -4,10 +4,10 @@ import { useSyncExternalStore } from "react";
 import { getStore, isTeacherMode } from "@/app/lib/teacherMode";
 import { saveBoss } from "@/app/lib/api";
 
-/** ด่านบอส: id "1".."6" = บอสของหัวข้อ, "final" = บอสรวมทุกหัวข้อ */
-export type BossId = "1" | "2" | "3" | "4" | "5" | "6" | "final";
-export const BOSS_IDS: BossId[] = ["1", "2", "3", "4", "5", "6", "final"];
-export const TOPIC_BOSS_IDS: BossId[] = ["1", "2", "3", "4", "5", "6"];
+import { BOSS_IDS, TOPIC_BOSS_IDS, type BossId } from "@/app/lib/bossIds";
+
+export { BOSS_IDS, TOPIC_BOSS_IDS };
+export type { BossId };
 
 export const BOSS_XP = 30;
 export const FINAL_BOSS_XP = 100;
