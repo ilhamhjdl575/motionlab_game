@@ -8,6 +8,7 @@ import { getMomentsInfo } from "@/app/lib/moments";
 import { getBuoyancyInfo } from "@/app/lib/buoyancy";
 import { getWorkInfo } from "@/app/lib/work";
 import { getMapInfo } from "@/app/lib/explorerMap";
+import { grid, r as r2 } from "@/app/lib/quizBank/types";
 import type { BossId } from "@/app/lib/bossStore";
 
 /**
@@ -38,6 +39,9 @@ export interface BossDef {
 }
 
 const G = 10;
+/** ฝั่งขวาจัดให้โมเมนต์เท่า M ได้จริงไหม (แรง 10–60 N, ระยะ 10–50 cm ทีละ 5) */
+const canBalance = (M: number) => [10, 20, 30, 40, 50, 60].some((f) => M % f === 0 && M / f >= 10 && M / f <= 50 && (M / f) % 5 === 0);
+
 const fmt = (n: number) => String(Math.round(n * 100) / 100);
 
 /** ความคลาดเคลื่อนที่ยอมรับของคำตอบตัวเลข (กรอกปัดทศนิยมได้) */
@@ -58,11 +62,8 @@ const dirTh = (d: 1 | -1) => (d === 1 ? "ไปทางขวา ▶" : "ไป
 // ---------------------------------------------------------------- บอส 1: แรงลัพธ์
 function boss1(r: Rng): BossStep[] {
   // (มวล, ความเร่ง) ที่ให้ ΣF เป็นจำนวนเต็มคูณ 10 N จัดได้ด้วยชิปแรง
-  const { m, a } = pick(r, [
-    { m: 5, a: 2 }, { m: 5, a: 4 }, { m: 5, a: 6 },
-    { m: 10, a: 1 }, { m: 10, a: 2 }, { m: 10, a: 3 }, { m: 10, a: 4 },
-    { m: 20, a: 1 }, { m: 20, a: 2 }, { m: 20, a: 3 },
-  ]);
+  const { m, a } = pick(r, grid([5, 10, 20], r2(1, 8, 1)).filter(([m, a]) => (m * a) % 10 === 0 && m * a <= 100)
+    .map(([m, a]) => ({ m, a })));
   const dir = pick(r, [1, -1] as const);
   const F = m * a;
   return [
@@ -93,7 +94,7 @@ function boss1(r: Rng): BossStep[] {
 
 // ---------------------------------------------------------------- บอส 2: การเคลื่อนที่
 function boss2(r: Rng): BossStep[] {
-  const v = pick(r, [5, 10, 20]);
+  const v = pick(r, [2, 4, 5, 8, 10, 16, 20, 25]);
   return [
     setup("b2-1", 2, "เดินจากบ้านไปให้ถึงโรงเรียน (เป้าหมาย) บนแผนที่ แล้วหยุดที่นั่น",
       "คลิกช่องที่ติดกับตัวละคร หรือกดปุ่มลูกศร เลี่ยงสิ่งกีดขวาง",
@@ -115,7 +116,7 @@ function boss2(r: Rng): BossStep[] {
 // ---------------------------------------------------------------- บอส 3: แรงเสียดทาน
 function boss3(r: Rng): BossStep[] {
   const surf = pick(r, ["ice", "wood", "sand"] as SurfaceKey[]);
-  const m = pick(r, [5, 10, 20]);
+  const m = pick(r, [5, 10, 15, 20, 25, 30]);
   const S = SURFACES[surf];
   return [
     setup("b3-1", 3, `ตั้ง ${S.label} มวล ${m} kg แล้วตั้งแรงดึงให้กล่อง "ยังไม่ขยับ" แต่ใกล้จะขยับ (แรงดึงไม่เกิน f_s,max และมากกว่า 80% ของ f_s,max)`,
@@ -149,9 +150,12 @@ function boss3(r: Rng): BossStep[] {
 // ---------------------------------------------------------------- บอส 4: โมเมนต์
 function boss4(r: Rng): BossStep[] {
   // (แรงซ้าย, ระยะซ้าย cm) ที่ฝั่งขวาจัดสมดุลได้ด้วยแรง 10–60 N และระยะ 10–50 cm
-  const L = pick(r, [{ f: 40, d: 15 }, { f: 30, d: 20 }, { f: 20, d: 25 }, { f: 50, d: 20 }, { f: 60, d: 10 }, { f: 40, d: 25 }]);
+  const L = pick(r, grid([20, 30, 40, 50, 60], [10, 15, 20, 25, 30]).filter(([f, d]) => canBalance(f * d))
+    .map(([f, d]) => ({ f, d })));
   // โจทย์คำนวณ: (แรงซ้าย, ระยะซ้าย, ระยะขวา) → แรงขวา (จำนวนเต็ม)
-  const Q = pick(r, [{ f: 30, dl: 20, dr: 15 }, { f: 40, dl: 15, dr: 10 }, { f: 20, dl: 30, dr: 15 }, { f: 60, dl: 10, dr: 20 }]);
+  const Q = pick(r, grid([20, 30, 40, 50, 60], [10, 15, 20, 25, 30, 40], [10, 15, 20, 25, 30, 40])
+    .filter(([f, dl, dr]) => dl !== dr && Number.isInteger((f * dl) / dr) && (f * dl) / dr <= 100)
+    .map(([f, dl, dr]) => ({ f, dl, dr })));
   return [
     setup("b4-1", 4, "ทำให้คานสมดุล (โมเมนต์ซ้าย = โมเมนต์ขวา) โดยแรงสองฝั่งไม่เท่ากัน",
       "M = F × d ใช้ระยะห่างช่วยชดเชยแรงที่ต่างกัน",
@@ -181,7 +185,7 @@ function boss4(r: Rng): BossStep[] {
 // ---------------------------------------------------------------- บอส 5: ความดัน/แรงพยุง
 function boss5(r: Rng): BossStep[] {
   const V = pick(r, [100, 200, 300]);
-  const h = pick(r, [0.1, 0.2, 0.3]);
+  const h = pick(r, [0.05, 0.1, 0.15, 0.2, 0.25, 0.3]);
   return [
     setup("b5-1", 5, "ตั้งของเหลวเป็นน้ำมัน แล้วเลือกวัตถุที่ \"จมในน้ำมัน แต่ลอยในน้ำเกลือ\"",
       "ดูตารางความหนาแน่น: วัตถุต้องหนาแน่นกว่าน้ำมัน (0.8) แต่เบากว่าน้ำเกลือ (1.2)",
@@ -208,10 +212,11 @@ function boss5(r: Rng): BossStep[] {
 
 // ---------------------------------------------------------------- บอส 6: งาน
 function boss6(r: Rng): BossStep[] {
-  const push = pick(r, [{ F: 20, s: 4 }, { F: 50, s: 2 }, { F: 30, s: 5 }, { F: 50, s: 4 }, { F: 40, s: 5 }]);
+  // แรงเข็นปรับทีละ 10 N (10–100) ระยะเป้าหมาย 1/2/4/5 m
+  const push = pick(r, grid([20, 30, 40, 50, 60, 70, 80, 90], [2, 4, 5]).map(([F, s]) => ({ F, s })));
   const lift = { m: pick(r, [2, 5, 10]), h: pick(r, [1, 2, 4, 5]) };
-  const Q = pick(r, [{ F: 30, s: 3 }, { F: 40, s: 5 }, { F: 25, s: 4 }, { F: 60, s: 2 }]);
-  const T = pick(r, [{ W: 120, s: 4 }, { W: 150, s: 5 }, { W: 90, s: 3 }, { W: 200, s: 5 }]);
+  const Q = pick(r, grid([15, 25, 30, 35, 40, 45, 60], [2, 3, 4, 6, 8]).map(([F, s]) => ({ F, s })));
+  const T = pick(r, grid([15, 20, 25, 30, 35, 40, 45], [3, 4, 5, 6, 8]).map(([F, s]) => ({ W: F * s, s })));
   return [
     setup("b6-1", 6, `เลือกโหมดเข็น ตั้งแรง ${push.F} N และระยะเป้าหมาย ${push.s} m`, "งานจากการผลัก W = F × s ตั้งแรงและระยะให้ตรง",
       () => {
@@ -245,9 +250,9 @@ function bossFinal(r: Rng): BossStep[] {
     { surf: "wood" as SurfaceKey, m: 10, fk: 40 },
     { surf: "sand" as SurfaceKey, m: 10, fk: 60 },
   ]);
-  const s = pick(r, [2, 3, 5]);
+  const s = pick(r, [2, 3, 4, 5, 6, 8]);
   const V = pick(r, [100, 200, 300]);
-  const extra = pick(r, [20, 30, 40]);
+  const extra = pick(r, [20, 30, 40, 50, 60, 70]);
   const S = SURFACES[C.surf];
   return [
     setup("f-1", 3, `[แรงเสียดทาน] ตั้ง ${S.label} และมวลกล่อง ${C.m} kg`, "เลือกพื้นผิวและมวลให้ตรงโจทย์",
