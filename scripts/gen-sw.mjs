@@ -33,7 +33,7 @@ function walk(dir) {
       continue;
     }
     const rel = path.relative(OUT, file).split(path.sep).join("/");
-    if (rel === "sw.js" || rel === "404.html" || rel.startsWith(".")) continue;
+    if (rel === "sw.js" || rel === "404.html" || rel.startsWith(".") || rel.startsWith("screenshots/")) continue;
     hash.update(rel).update(fs.readFileSync(file));
     // hosting เปิด cleanUrls: หน้า x.html ถูกเรียกเป็น /x
     urls.push("/" + rel.replace(/(^|\/)index\.html$/, "").replace(/\.html$/, ""));
