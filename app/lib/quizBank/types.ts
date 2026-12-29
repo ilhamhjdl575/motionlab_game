@@ -24,7 +24,14 @@ export interface NumItem {
   build: (p: number[]) => NumBuilt;
 }
 
-export type QuizItem = McqItem | NumItem;
+/** ข้อตัวเลือกที่ตัวเลขต่างกันต่อผู้เล่น: build คืน [โจทย์, คำตอบถูก, ตัวลวง 1, ตัวลวง 2, ตัวลวง 3, วิธีคิด] */
+export interface McqParamItem {
+  kind: "mcqp";
+  params: number[][];
+  build: (p: number[]) => [string, string, string, string, string, string];
+}
+
+export type QuizItem = McqItem | McqParamItem | NumItem;
 
 /** ข้อสอบของหนึ่งด่านย่อย */
 export type LevelBank = QuizItem[];
@@ -38,6 +45,10 @@ export function mcq(
   explain: string
 ): McqItem {
   return { kind: "mcq", text, correct, distractors: [d1, d2, d3], explain };
+}
+
+export function mq(params: number[][], build: McqParamItem["build"]): McqParamItem {
+  return { kind: "mcqp", params, build };
 }
 
 export function num(params: number[][], build: (p: number[]) => NumBuilt): NumItem {
@@ -63,4 +74,23 @@ export type LevelDetail = DetailEntry[];
 
 export function dt(q: string, x: DetailText): DetailEntry {
   return { q, x };
+}
+
+// ---------------------------------------------------------------------
+// ตัวช่วยสร้างชุดตัวเลขของข้อพิมพ์ตัวเลขจากช่วงค่า (ยิ่งหลายชุด ยิ่งลอกกันยาก)
+// ---------------------------------------------------------------------
+/** ค่าจาก from ถึง to ทีละ step */
+export function r(from: number, to: number, step: number): number[] {
+  return Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
+}
+
+/** ทุกชุดที่จับคู่ได้จากรายการค่าของแต่ละตัวแปร (ใช้ .filter คัดเฉพาะชุดที่สมเหตุผล) */
+export function grid(...lists: number[][]): number[][] {
+  return lists.reduce<number[][]>((acc, list) => acc.flatMap((a) => list.map((v) => [...a, v])), [[]]);
+}
+
+/** x เขียนเป็นทศนิยมไม่เกิน d ตำแหน่งได้พอดี (กันคำตอบทศนิยมไม่รู้จบ) */
+export function clean(x: number, d = 2): boolean {
+  const k = 10 ** d;
+  return Math.abs(x * k - Math.round(x * k)) < 1e-6;
 }

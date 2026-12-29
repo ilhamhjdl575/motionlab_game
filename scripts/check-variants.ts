@@ -21,6 +21,7 @@ const store: Record<string, string> = {};
 
 import { LEVELS, QUESTS, SURF_MUK, SURF_MUS, LIQ_RHO, MAT_RHO, minStartForce } from "../app/lib/quests";
 import { QUIZ_BANK } from "../app/lib/quizBank";
+import { QUIZ_DETAIL } from "../app/lib/quizBank/detail";
 import { QUESTION_COUNT, buildQuiz, passMark } from "../app/lib/quiz";
 import { MAP_LAYOUTS, MAP_COLS, MAP_ROWS } from "../app/lib/mapLayouts";
 import { LAYOUT_V2_MAP, migrateLevelKeysV2 } from "../app/lib/progress";
@@ -215,7 +216,19 @@ for (const st of Object.keys(LEVELS) as unknown as StageId[]) {
     if (bank.length < n + 3) bad(`quiz ${st}-${li + 1} (${lv.format}): pool ${bank.length} < ${n + 3}`);
     const texts = new Set<string>();
     bank.forEach((it, bi) => {
-      if (it.kind === "mcq") {
+      if (it.kind === "mcqp") {
+        const seen = new Set<string>();
+        if (it.params.length < 3) bad(`quiz ${st}-${li + 1}#${bi}: ชุดตัวเลขน้อยกว่า 3`);
+        for (const p of it.params) {
+          const [text, correct, d1, d2, d3, how] = it.build(p);
+          const opts = [correct, d1, d2, d3];
+          const all = [text, ...opts, how].join(" | ");
+          if (new Set(opts).size !== 4) bad(`quiz ${st}-${li + 1}#${bi} [${p}]: ตัวเลือกซ้ำ ${opts.join(" / ")}`);
+          if (/NaN|undefined|Infinity|\d\.\d{5,}|(^|[\s(=])-\d/.test(all)) bad(`quiz ${st}-${li + 1}#${bi} [${p}]: ค่าผิดปกติ ${all}`);
+          seen.add(text + correct);
+        }
+        if (seen.size !== it.params.length) bad(`quiz ${st}-${li + 1}#${bi}: มีชุดที่โจทย์ซ้ำกัน`);
+      } else if (it.kind === "mcq") {
         const all = [it.correct, ...it.distractors];
         if (new Set(all).size !== 4) bad(`quiz ${st}-${li + 1}#${bi}: ตัวเลือกซ้ำกัน`);
         if (texts.has(it.text)) bad(`quiz ${st}-${li + 1}#${bi}: คำถามซ้ำ`);
@@ -224,6 +237,10 @@ for (const st of Object.keys(LEVELS) as unknown as StageId[]) {
       } else {
         if (it.params.length < 4) bad(`quiz ${st}-${li + 1}#${bi}: params ${it.params.length} < 4`);
         const seen = new Set<string>();
+        const x = QUIZ_DETAIL[st][li]?.[bi]?.x;
+        it.params.forEach((p) => {
+          if (typeof x === "function" && /NaN|undefined|Infinity|\d\.\d{5,}/.test(x(p))) bad(`detail ${st}-${li + 1}#${bi} [${p}]: ตัวเลขผิดรูป`);
+        });
         it.params.forEach((p) => {
           const b = it.build(p);
           if (!Number.isFinite(b.answer)) bad(`quiz ${st}-${li + 1}#${bi}: คำตอบไม่จำกัด`);

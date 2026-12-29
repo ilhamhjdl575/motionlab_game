@@ -75,7 +75,12 @@ export function buildQuiz(
       return { id, kind: "mcq" as const, text: item.text, correct: 0, explain: typeof detail === "string" ? detail : item.explain, options: [item.correct, ...item.distractors] };
     }
     const p = item.params[Math.floor(qr() * item.params.length)];
-    const b = item.build(p);
+
+    if (item.kind === "mcqp") {
+      // เฉลยต้องตามตัวเลขของผู้เล่น จึงใช้วิธีคิดจาก build เอง
+      const [text, correct, d1, d2, d3, how] = item.build(p);
+      return { id, kind: "mcq" as const, text, correct: 0, explain: `เฉลย: ${correct}\nวิธีคิด: ${how}`, options: [correct, d1, d2, d3] };
+    }    const b = item.build(p);
     return {
       id,
       kind: "num" as const,
