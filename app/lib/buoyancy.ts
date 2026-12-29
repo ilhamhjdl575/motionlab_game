@@ -50,6 +50,7 @@ const bState = {
   restTime: 0,
   sinceReset: 0,
   probeTime: 0,
+  calcTime: 0, // เวลาที่ค้างหัววัดตรงความลึกของโจทย์คำนวณ
 };
 
 function sideLength(): number {
@@ -135,6 +136,7 @@ export function resetBuoyancyAll(): void {
   dropObject(false);
   bState.sinceReset = 0;
   bState.probeTime = 0;
+  bState.calcTime = 0;
 }
 
 /** ตั้งค่าสำหรับด่านย่อยแบบนำทาง: ไม้ในน้ำ 200 cm³ */
@@ -222,7 +224,9 @@ function trackQuests(dt: number): void {
 
   // ด่านย่อย 7: คำนวณ (ต้องตอบโจทย์ถูกก่อน)
   const p20 = getQuestParams("bu-p20");
-  if (liquid === LIQUID_KEYS[p20.l] && probeCm === p20.h && bState.probeTime >= 1.5) award("bu-p20");
+  // จับเวลาแยกจาก probeTime (ซึ่งเดินเฉพาะที่ลึก ≥ 20 cm) เพราะโจทย์อาจให้ความลึกตื้นกว่านั้น
+  bState.calcTime = liquid === LIQUID_KEYS[p20.l] && probeCm === p20.h ? bState.calcTime + dt : 0;
+  if (bState.calcTime >= 1.5) award("bu-p20");
   const b2 = getQuestParams("bu-b2");
   if (sunk && material === "alu" && liquid === LIQUID_KEYS[b2.l] && volume === b2.v) award("bu-b2");
 
