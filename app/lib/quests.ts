@@ -12,6 +12,7 @@ import { StageId } from "@/app/lib/stages";
 import { saveQuest } from "@/app/lib/api";
 import { isCalcSolved } from "@/app/lib/levelStore";
 import { getMapLayout } from "@/app/lib/mapLayouts";
+import { QUEST_VARIANTS as QV } from "@/app/lib/questVariants";
 import { getVariantKey, shuffle, variantRng } from "@/app/lib/variant";
 
 /** พารามิเตอร์ตัวเลขของภารกิจ (ค่าที่เป็นตัวเลือก เช่น พื้นผิว เก็บเป็นลำดับในตารางด้านล่าง) */
@@ -80,6 +81,8 @@ export interface TableSpec {
   tableQuestId: string;
   mcqQuestId: string;
   question: TableQuestion;
+  /** คำถามสรุปที่ตัวเลขต่างกันต่อผู้เล่น (ใช้แทน `question` เมื่อภารกิจ mcqQuestId มี variants) */
+  vquestion?: (p: QP) => TableSpec["question"];
 }
 
 /** โจทย์คำนวณของภารกิจแบบ gate "calc" ใช้ตัวเลขชุดเดียวกับภารกิจ (variants ของภารกิจนั้น) */
@@ -149,8 +152,10 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
         },
         {
           id: "nf-balance-big",
+          variants: QV["nf-balance-big"],
           title: "แรงสมดุลแม้แต่ละฝั่งแรงมาก",
-          hint: "ใส่แรงฝั่งละอย่างน้อย 50 N ให้เท่ากัน แล้วกด Go — แรงมากแต่ ΣF ยังเป็น 0",
+          vtitle: (p) => `แรงสมดุลแม้ฝั่งละ ${p.B} N ขึ้นไป`,
+          hint: (p) => `ใส่แรงฝั่งละอย่างน้อย ${p.B} N ให้เท่ากัน แล้วกด Go — แรงมากแต่ ΣF ยังเป็น 0`,
         },
       ],
     },
@@ -170,7 +175,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `แรงทิศเดียวกันรวม ${p.T} N ขึ้นไป`,
           hint: (p) =>
             `ใส่แรงฝั่งเดียวให้รวมกันตั้งแต่ ${p.T} N (อีกฝั่งว่าง) แล้วกด Go ดูว่ากล่องเร่งแรงขึ้นเท่าใด`,
-          variants: [{ T: 60 }, { T: 70 }, { T: 80 }, { T: 90 }],
+          variants: QV["nf-same-big"],
         },
       ],
     },
@@ -195,7 +200,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `แรงลัพธ์เกิดจากผลต่าง ${p.D} N`,
           hint: (p) =>
             `ใส่แรงทั้งสองฝั่ง (ไม่เป็น 0) ให้ผลต่างเป็น ${p.D} N แล้วกด Go — ทิศของแรงลัพธ์ไปทางฝั่งที่แรงมากกว่า`,
-          variants: [{ D: 10 }, { D: 20 }, { D: 30 }, { D: 40 }],
+          variants: QV["nf-sub"],
         },
       ],
     },
@@ -301,13 +306,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: สร้างความเร่งตามโจทย์",
           vtitle: (p) => `ยืนยัน: กล่อง ${p.m} kg เร่ง ${fmt(p.a)} m/s² ไปทางขวา`,
           hint: "ตั้งมวลตามโจทย์ แล้วจัดแรงสองฝั่งให้ผลต่างเท่ากับแรงลัพธ์ที่คำนวณได้ (ฝั่งขวามากกว่า) แล้วกด Go",
-          variants: [
-            { m: 10, a: 2 },
-            { m: 10, a: 3 },
-            { m: 5, a: 4 },
-            { m: 20, a: 2.5 },
-            { m: 5, a: 6 },
-          ],
+          variants: QV["nf-acc2"],
         },
         {
           id: "nf-acc15",
@@ -315,13 +314,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: แรงลัพธ์ตามโจทย์ แล้วอ่านความเร่ง",
           vtitle: (p) => `ยืนยัน: กล่อง ${p.m} kg แรงลัพธ์ ${p.F} N ไปทางขวา`,
           hint: "ตั้งมวลตามโจทย์ จัดแรงให้แรงลัพธ์ไปทางขวาเท่ากับโจทย์ แล้วกด Go เทียบความเร่งที่ได้กับคำตอบ",
-          variants: [
-            { m: 20, F: 30 },
-            { m: 10, F: 70 },
-            { m: 20, F: 50 },
-            { m: 5, F: 40 },
-            { m: 10, F: 40 },
-          ],
+          variants: QV["nf-acc15"],
         },
       ],
     },
@@ -332,8 +325,10 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
       quests: [
         {
           id: "nf-multi",
-          title: "สมดุลด้วยแรงรวม 5 ก้อนพอดี",
-          constraint: "ใช้ก้อนแรงรวมสองฝั่งเท่ากับ 5 ก้อน และชนิดแรงสองฝั่งต้องไม่เหมือนกัน (ΣF = 0)",
+          variants: QV["nf-multi"],
+          title: "สมดุลด้วยจำนวนก้อนแรงที่กำหนด",
+          vtitle: (p) => `สมดุลด้วยแรงรวม ${p.n} ก้อนพอดี`,
+          constraint: (p) => `ใช้ก้อนแรงรวมสองฝั่งเท่ากับ ${p.n} ก้อน และชนิดแรงสองฝั่งต้องไม่เหมือนกัน (ΣF = 0)`,
           hint: "คิดเองว่าจะแบ่งแรงอย่างไรให้ผลรวมสองฝั่งเท่ากัน แล้วกด Go",
         },
         {
@@ -342,13 +337,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `กล่อง ${p.m} kg: เร่งไปทางซ้าย ${fmt(p.a)} m/s²`,
           constraint: "ใช้ก้อนแรงรวมสองฝั่งไม่เกิน 3 ก้อน",
           hint: "ใช้ ΣF = m × a หาแรงลัพธ์ที่ต้องการก่อน แล้วคิดว่าจะใช้ก้อนแรงซ้าย-ขวาอย่างไร แล้วกด Go",
-          variants: [
-            { m: 20, a: 2 },
-            { m: 10, a: 3 },
-            { m: 20, a: 3 },
-            { m: 10, a: 7 },
-            { m: 5, a: 8 },
-          ],
+          variants: QV["nf-left-acc2"],
         },
         {
           id: "nf-acc6",
@@ -356,13 +345,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `กล่อง ${p.m} kg: เร่งไปทางขวา ${fmt(p.a)} m/s²`,
           constraint: "ใช้ก้อนแรงรวมสองฝั่งไม่เกิน 3 ก้อน",
           hint: "ΣF = m × a แล้วปรับแรงสองฝั่งให้ได้ผลต่างนี้ไปทางขวา แล้วกด Go",
-          variants: [
-            { m: 5, a: 6 },
-            { m: 10, a: 4 },
-            { m: 20, a: 4.5 },
-            { m: 5, a: 10 },
-            { m: 10, a: 8 },
-          ],
+          variants: QV["nf-acc6"],
         },
       ],
     },
@@ -400,14 +383,14 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "การกระจัดไปทางตะวันออกตามเป้าหมาย",
           vtitle: (p) => `การกระจัดไปทางตะวันออก ${p.n * 10} m`,
           hint: "การกระจัดวัดจากบ้านเป็นเส้นตรงไปยังตำแหน่งสุดท้าย (ไปทางขวาของแผนที่ = ตะวันออก) ช่องละ 10 m",
-          variants: [{ n: 2 }, { n: 3 }, { n: 4 }, { n: 5 }],
+          variants: QV["map-east30"],
         },
         {
           id: "map-north20",
           title: "การกระจัดไปทางเหนือตามเป้าหมาย",
           vtitle: (p) => `การกระจัดไปทางเหนือ ${p.n * 10} m`,
           hint: "ทิศเหนืออยู่ด้านบนของแผนที่ ตำแหน่งสุดท้ายต้องอยู่เหนือบ้านพอดี ไม่เยื้องซ้าย-ขวา",
-          variants: [{ n: 2 }, { n: 3 }, { n: 4 }],
+          variants: QV["map-north20"],
         },
       ],
     },
@@ -421,7 +404,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "เดินวนให้ระยะทางมาก แต่การกระจัด 0 m",
           vtitle: (p) => `ระยะทาง ≥ ${p.D} m แต่การกระจัด 0 m`,
           hint: (p) => `เดินวนให้ได้ระยะทางตั้งแต่ ${p.D} m แล้วกลับมาจุดเริ่มต้น`,
-          variants: [{ D: 60 }, { D: 80 }, { D: 100 }],
+          variants: QV["map-m2"],
         },
         {
           id: "map-d60",
@@ -429,13 +412,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `ระยะทาง ${p.s * 10} m แต่การกระจัด ${p.d * 10} m`,
           hint: (p) =>
             `เดินไปแล้วย้อนกลับบางส่วน ให้เดินรวม ${p.s} ช่อง แต่สุดท้ายห่างจากบ้าน ${p.d} ช่อง`,
-          variants: [
-            { s: 6, d: 2 },
-            { s: 8, d: 2 },
-            { s: 6, d: 4 },
-            { s: 8, d: 4 },
-            { s: 10, d: 2 },
-          ],
+          variants: QV["map-d60"],
         },
       ],
     },
@@ -448,6 +425,15 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
         distinct: 3,
         tableQuestId: "map-table",
         mcqQuestId: "map-table-q",
+        vquestion: (p) => {
+          const d = Math.hypot(p.x, p.y);
+          return {
+            text: `ตัวละครเดินไปทางตะวันออก ${p.x} m แล้วไปทางเหนือ ${p.y} m ขนาดการกระจัดเท่าใด?`,
+            options: [`${p.x + p.y} m`, `${d} m`, `${Math.abs(p.x - p.y)} m`],
+            correct: 1,
+            explain: `ใช้ทฤษฎีบทพีทาโกรัส √(${p.x}² + ${p.y}²) = ${d} m ส่วนระยะทางรวมคือ ${p.x + p.y} m`,
+          };
+        },
         question: {
           text: "ตัวละครเดินไปทางตะวันออก 30 m แล้วไปทางเหนือ 40 m ขนาดการกระจัดเท่าใด?",
           options: ["70 m", "50 m", "10 m"],
@@ -463,6 +449,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
         },
         {
           id: "map-table-q",
+          variants: QV["map-table-q"],
           title: "ตอบคำถามสรุปผลจากตาราง",
           hint: "คำถามจะปรากฏหลังบันทึกผลครบ 3 จุด",
         },
@@ -497,20 +484,14 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
             `ความเร็วเฉลี่ยชี้ไปทาง${p.dir === 0 ? "ตะวันออก" : "เหนือ"} (การกระจัด ${p.n * 10} m)`,
           hint: (p) =>
             `เดินจากบ้านไปทาง${p.dir === 0 ? "ตะวันออก" : "เหนือ"} จนการกระจัดเป็น ${p.n * 10} m ความเร็วเฉลี่ยจะมีทิศเดียวกับการกระจัด`,
-          variants: [
-            { dir: 0, n: 3 },
-            { dir: 0, n: 4 },
-            { dir: 0, n: 5 },
-            { dir: 1, n: 3 },
-            { dir: 1, n: 4 },
-          ],
+          variants: QV["map-v-east"],
         },
         {
           id: "map-v-zero",
           title: "เดินแล้วกลับบ้าน อัตราเร็วมากแต่ความเร็วเฉลี่ย 0",
           hint: (p) =>
             `เดินออกไปรวมอย่างน้อย ${p.D} m แล้วกลับมาที่บ้าน การกระจัดเป็น 0 ความเร็วเฉลี่ยจึงเป็น 0`,
-          variants: [{ D: 40 }, { D: 60 }, { D: 80 }],
+          variants: QV["map-v-zero"],
         },
       ],
     },
@@ -542,13 +523,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `ยืนยัน: อ้อมไปโรงเรียนระยะทาง ${p.short + p.e * 10} m ด้วยความเร็วเดิน ${p.v} m/s`,
           hint: "เลือกความเร็วเดินตามโจทย์ แล้วไปถึงโรงเรียนโดยเดินอ้อมให้ระยะทางรวมเท่ากับโจทย์พอดี เทียบเวลากับที่คำนวณ",
-          variants: [
-            { e: 2, v: 10 },
-            { e: 2, v: 5 },
-            { e: 4, v: 10 },
-            { e: 4, v: 20 },
-            { e: 2, v: 20 },
-          ],
+          variants: QV["map-far"],
         },
         {
           id: "map-spd",
@@ -556,11 +531,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: ไปโรงเรียนด้วยความเร็วเดินต่างกัน 2 ค่า",
           vtitle: (p) => `ยืนยัน: ไปโรงเรียนด้วยความเร็วเดิน ${p.v1} m/s และ ${p.v2} m/s`,
           hint: "ไปถึงโรงเรียนด้วยความเร็วหนึ่ง กดรีเซ็ต เปลี่ยนความเร็วเดิน แล้วไปอีกครั้ง เทียบเวลาที่ใช้",
-          variants: [
-            { v1: 5, v2: 20 },
-            { v1: 10, v2: 20 },
-            { v1: 5, v2: 10 },
-          ],
+          variants: QV["map-spd"],
         },
       ],
     },
@@ -574,7 +545,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "เดินวนแล้วกลับจุดเริ่มต้น",
           constraint: (p) => `ระยะทางรวม ${p.R}–${p.R + 20} m และการกระจัดต้องเป็น 0 m`,
           hint: "ความเร็วเฉลี่ยของการเดินวนจะเป็น 0 เพราะการกระจัดเป็น 0",
-          variants: [{ R: 80 }, { R: 100 }, { R: 120 }],
+          variants: QV["map-loop100"],
         },
         {
           id: "map-short",
@@ -746,13 +717,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `ยืนยัน: ${p.m} kg บน${SURF_LABEL[p.s]} เลื่อนด้วยความเร็วคงที่ 2 วินาที`,
           hint: "ตั้งมวลและพื้นผิวตามโจทย์ ผลักให้เลื่อนเกิน 1 m/s ก่อน แล้วลดแรงผลักให้เท่ากับ f_k ที่คำนวณได้",
-          variants: [
-            { m: 5, s: 1 },
-            { m: 10, s: 1 },
-            { m: 20, s: 1 },
-            { m: 10, s: 0 },
-            { m: 20, s: 0 },
-          ],
+          variants: QV["fr-const-wood"],
         },
         {
           id: "fr-const-sand",
@@ -761,11 +726,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `ยืนยัน: ${p.m} kg บน${SURF_LABEL[p.s]} เลื่อนด้วยความเร็วคงที่ 2 วินาที`,
           hint: "ผลักให้เลื่อนก่อน แล้วลดแรงผลักให้เท่ากับแรงที่คำนวณได้",
-          variants: [
-            { m: 5, s: 2 },
-            { m: 10, s: 2 },
-            { m: 20, s: 2 },
-          ],
+          variants: QV["fr-const-sand"],
         },
       ],
     },
@@ -780,13 +741,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `${p.m} kg บน${SURF_LABEL[p.s]}: หาแรงน้อยที่สุดที่ทำให้เริ่มขยับ`,
           constraint: "ต้องทำให้สำเร็จภายใน 25 วินาทีหลังกดรีเซ็ต (ตั้งมวลและพื้นผิวก่อนกดรีเซ็ต)",
           hint: "คำนวณ f_s,max = μs × N แล้วเพิ่มแรงทีละ 5 N ให้กล่องเริ่มขยับพอดีที่ค่าน้อยที่สุด",
-          variants: [
-            { m: 20, s: 2 },
-            { m: 10, s: 2 },
-            { m: 20, s: 1 },
-            { m: 10, s: 1 },
-            { m: 5, s: 2 },
-          ],
+          variants: QV["fr-min-sand"],
         },
         {
           id: "fr-min-ice",
@@ -794,12 +749,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `${p.m} kg บน${SURF_LABEL[p.s]}: หาแรงน้อยที่สุดที่ทำให้เริ่มขยับ`,
           constraint: "ต้องทำให้สำเร็จภายใน 25 วินาทีหลังกดรีเซ็ต",
           hint: "เทียบกับข้อก่อนหน้า: พื้นผิวและมวลต่างกัน ต้องใช้แรงเท่าใด",
-          variants: [
-            { m: 20, s: 0 },
-            { m: 10, s: 0 },
-            { m: 5, s: 0 },
-            { m: 5, s: 1 },
-          ],
+          variants: QV["fr-min-ice"],
         },
         {
           id: "fr-acc2",
@@ -807,14 +757,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `${p.m} kg บน${SURF_LABEL[p.s]}: ทำให้เร่งด้วย ${fmt(p.a)} m/s²`,
           constraint: "ต้องทำให้สำเร็จภายใน 30 วินาทีหลังกดรีเซ็ต",
           hint: "a = (F − f_k) / m คำนวณแรงผลักที่ต้องใช้ แล้วตั้งค่าให้ได้ความเร่งตามเป้าหมาย",
-          variants: [
-            { m: 10, s: 1, a: 2 },
-            { m: 10, s: 1, a: 1.5 },
-            { m: 5, s: 1, a: 2 },
-            { m: 20, s: 1, a: 1.5 },
-            { m: 10, s: 2, a: 3 },
-            { m: 5, s: 2, a: 3 },
-          ],
+          variants: QV["fr-acc2"],
         },
       ],
     },
@@ -855,7 +798,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
               ? "หมุนตามเข็มนาฬิกา ทั้งที่แรงฝั่งขวาน้อยกว่าฝั่งซ้าย"
               : "หมุนตามเข็มนาฬิกา ทั้งที่ฝั่งขวาอยู่ใกล้จุดหมุนกว่าฝั่งซ้าย",
           hint: "คานหมุนตามเข็มนาฬิกาเมื่อโมเมนต์ฝั่งขวา (F × d) มากกว่าฝั่งซ้าย ฝั่งขวาจะต่ำลง ค้างไว้ 1 วินาที",
-          variants: [{ c: 0 }, { c: 1 }],
+          variants: QV["mo-cw"],
         },
         {
           id: "mo-ccw",
@@ -865,7 +808,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
               ? "หมุนทวนเข็มนาฬิกา ทั้งที่แรงฝั่งซ้ายน้อยกว่าฝั่งขวา"
               : "หมุนทวนเข็มนาฬิกา ทั้งที่ฝั่งซ้ายอยู่ใกล้จุดหมุนกว่าฝั่งขวา",
           hint: "คานหมุนทวนเข็มนาฬิกาเมื่อโมเมนต์ฝั่งซ้ายมากกว่า ไม่ได้ขึ้นกับแรงอย่างเดียว ค้างไว้ 1 วินาที",
-          variants: [{ c: 0 }, { c: 1 }],
+          variants: QV["mo-ccw"],
         },
       ],
     },
@@ -897,13 +840,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `ยกของ ${p.fr} N (ฝั่งขวา ห่างจุดหมุน ${fmt(p.dr / 100)} m) ด้วยแรงฝั่งซ้ายไม่เกิน ${p.max} N`,
           hint: "ตั้งฝั่งขวาตามโจทย์ แล้ววางแรงฝั่งซ้ายให้ห่างจุดหมุนพอที่โมเมนต์จะเท่ากัน (เหมือนชะแลงงัดของ) ค้างสมดุลไว้ 1 วินาที",
-          variants: [
-            { fr: 60, dr: 20, max: 30 },
-            { fr: 60, dr: 15, max: 20 },
-            { fr: 50, dr: 20, max: 20 },
-            { fr: 40, dr: 25, max: 20 },
-            { fr: 60, dr: 25, max: 30 },
-          ],
+          variants: QV["mo-lever-light"],
         },
         {
           id: "mo-lever-near",
@@ -911,13 +848,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `สมดุลกับ ${p.fr} N ที่ ${fmt(p.dr / 100)} m โดยฝั่งซ้ายออกแรงที่ระยะ ${fmt(p.dl / 100)} m`,
           hint: "ตั้งฝั่งขวาและระยะฝั่งซ้ายตามโจทย์ แล้วหาแรงฝั่งซ้ายที่ทำให้สมดุล สังเกตว่าแรงมากกว่าฝั่งขวา ค้างไว้ 1 วินาที",
-          variants: [
-            { dl: 10, fr: 20, dr: 30 },
-            { dl: 15, fr: 20, dr: 30 },
-            { dl: 10, fr: 10, dr: 50 },
-            { dl: 20, fr: 20, dr: 50 },
-            { dl: 10, fr: 30, dr: 20 },
-          ],
+          variants: QV["mo-lever-near"],
         },
       ],
     },
@@ -978,13 +909,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `ยืนยัน: ขวา ${p.fr} N ที่ ${fmt(p.dr / 100)} m และซ้าย ${p.fl} N สมดุล`,
           hint: "ตั้งค่าตามโจทย์ โดยวางแรงฝั่งซ้ายที่ระยะที่คำนวณได้ ให้คานสมดุลค้างไว้ 1.5 วินาที",
-          variants: [
-            { fr: 30, dr: 40, fl: 40 },
-            { fr: 20, dr: 45, fl: 30 },
-            { fr: 40, dr: 30, fl: 60 },
-            { fr: 50, dr: 20, fl: 40 },
-            { fr: 60, dr: 25, fl: 50 },
-          ],
+          variants: QV["mo-calc1"],
         },
         {
           id: "mo-calc2",
@@ -993,13 +918,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) =>
             `ยืนยัน: ซ้าย ${p.fl} N ที่ ${fmt(p.dl / 100)} m และขวาที่ ${fmt(p.dr / 100)} m สมดุล`,
           hint: "ตั้งแรงฝั่งขวาตามที่คำนวณได้ ให้คานสมดุลค้างไว้ 1.5 วินาที",
-          variants: [
-            { fl: 20, dl: 50, dr: 25 },
-            { fl: 30, dl: 40, dr: 20 },
-            { fl: 10, dl: 45, dr: 15 },
-            { fl: 40, dl: 25, dr: 50 },
-            { fl: 50, dl: 30, dr: 25 },
-          ],
+          variants: QV["mo-calc2"],
         },
       ],
     },
@@ -1014,7 +933,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `คานสมดุลด้วยแรงรวมสองฝั่ง ${p.S} N`,
           constraint: (p) => `ภายใน 30 วินาทีหลังกดรีเซ็ต และแรงซ้าย + ขวา = ${p.S} N`,
           hint: "เลือกคู่แรงที่รวมกันได้ตามโจทย์ แล้วหาระยะที่ทำให้ F × d สองฝั่งเท่ากัน",
-          variants: [{ S: 90 }, { S: 70 }, { S: 80 }, { S: 100 }],
+          variants: QV["mo-p90"],
         },
         {
           id: "mo-p60",
@@ -1023,12 +942,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           constraint: (p) =>
             `ภายใน 30 วินาทีหลังกดรีเซ็ต และมีระยะฝั่งหนึ่งเป็น ${fmt(p.D / 100)} m`,
           hint: "ลองแยกแรงรวมเป็นคู่ต่าง ๆ แล้วคำนวณระยะอีกฝั่งจาก F₁ × d₁ = F₂ × d₂",
-          variants: [
-            { S: 60, D: 50 },
-            { S: 90, D: 40 },
-            { S: 80, D: 30 },
-            { S: 50, D: 40 },
-          ],
+          variants: QV["mo-p60"],
         },
         {
           id: "mo-m15",
@@ -1036,7 +950,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `สมดุลโดยโมเมนต์แต่ละฝั่งเท่ากับ ${fmt(p.M / 100)} N·m`,
           constraint: "ภายใน 30 วินาทีหลังกดรีเซ็ต",
           hint: "แยกตัวประกอบของโมเมนต์เป้าหมายเป็น F × d ที่ตั้งได้ แล้วหาอีกฝั่งที่ได้ค่าเดียวกัน",
-          variants: [{ M: 1500 }, { M: 1200 }, { M: 1800 }, { M: 2000 }],
+          variants: QV["mo-m15"],
         },
       ],
     },
@@ -1074,19 +988,14 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "แรงพยุงเมื่อวัตถุใหญ่ขึ้น",
           vtitle: (p) => `วัตถุ ${p.v} cm³ จมถึงก้นถังใน${LIQ_LABEL[p.l]} อ่านแรงพยุง`,
           hint: "เลือกวัตถุที่หนาแน่นกว่าของเหลว (เช่น อะลูมิเนียม) ตั้งของเหลวและปริมาตรตามโจทย์ ปล่อยให้จมถึงก้นถัง แล้วดู B = ρgV",
-          variants: [
-            { l: 1, v: 200 },
-            { l: 1, v: 300 },
-            { l: 2, v: 200 },
-            { l: 2, v: 300 },
-          ],
+          variants: QV["bu-b-vol"],
         },
         {
           id: "bu-b-oil",
           title: "แรงพยุงในน้ำมัน",
           vtitle: (p) => `วัตถุ ${p.v} cm³ จมถึงก้นถังในน้ำมัน เทียบแรงพยุงกับในน้ำ`,
           hint: "ให้วัตถุจมถึงก้นถังในน้ำมัน แล้วเทียบแรงพยุงกับในน้ำ (น้ำมันหนาแน่นน้อยกว่า แรงพยุงน้อยกว่า)",
-          variants: [{ v: 100 }, { v: 200 }, { v: 300 }],
+          variants: QV["bu-b-oil"],
         },
       ],
     },
@@ -1105,12 +1014,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ลอยในของเหลวที่กำหนด",
           vtitle: (p) => `ทำให้${MAT_LABEL[p.m]}ลอยใน${LIQ_LABEL[p.l]}`,
           hint: "ปล่อยวัตถุแล้วรอให้นิ่ง สังเกตสัดส่วนที่จมใต้ผิว = ρวัตถุ / ρของเหลว",
-          variants: [
-            { m: 1, l: 1 },
-            { m: 1, l: 2 },
-            { m: 0, l: 0 },
-            { m: 0, l: 2 },
-          ],
+          variants: QV["bu-float-ice"],
         },
       ],
     },
@@ -1129,11 +1033,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ทำให้วัตถุที่ (อาจ) ลอยในน้ำ จมในของเหลวอื่น",
           vtitle: (p) => `ทำให้${MAT_LABEL[p.m]}จมใน${LIQ_LABEL[p.l]}`,
           hint: "เทียบความหนาแน่นของวัตถุกับของเหลว: ถ้าวัตถุหนาแน่นกว่า วัตถุจะจม",
-          variants: [
-            { m: 1, l: 0 },
-            { m: 2, l: 1 },
-            { m: 2, l: 0 },
-          ],
+          variants: QV["bu-ice-oil"],
         },
       ],
     },
@@ -1222,14 +1122,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: วัดความดันตามโจทย์",
           vtitle: (p) => `ยืนยัน: หัววัดลึก ${p.h} cm ใน${LIQ_LABEL[p.l]} เทียบกับที่คำนวณ`,
           hint: "เลือกของเหลวและความลึกหัววัดตามโจทย์ ค้างไว้ 1.5 วินาที แล้วเทียบค่าความดัน",
-          variants: [
-            { l: 1, h: 20 },
-            { l: 1, h: 15 },
-            { l: 0, h: 25 },
-            { l: 2, h: 10 },
-            { l: 0, h: 30 },
-            { l: 2, h: 25 },
-          ],
+          variants: QV["bu-p20"],
         },
         {
           id: "bu-b2",
@@ -1237,14 +1130,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: อะลูมิเนียมจมแล้วอ่านแรงพยุง",
           vtitle: (p) => `ยืนยัน: อะลูมิเนียม ${p.v} cm³ จมใน${LIQ_LABEL[p.l]} อ่านแรงพยุง`,
           hint: "เลือกอะลูมิเนียม ของเหลวและปริมาตรตามโจทย์ ปล่อยวัตถุ รอให้จมถึงก้นถัง แล้วเทียบแรงพยุงกับที่คำนวณ",
-          variants: [
-            { l: 1, v: 200 },
-            { l: 0, v: 300 },
-            { l: 2, v: 100 },
-            { l: 1, v: 100 },
-            { l: 2, v: 300 },
-            { l: 0, v: 200 },
-          ],
+          variants: QV["bu-b2"],
         },
       ],
     },
@@ -1265,7 +1151,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `ทำให้วัตถุจมใต้ผิว ${p.f}% ของปริมาตร`,
           constraint: "ภายใน 40 วินาทีหลังกดรีเซ็ต และวัตถุต้องลอยนิ่ง",
           hint: "สัดส่วนที่จม = ρวัตถุ / ρของเหลว เลือกคู่วัตถุและของเหลวที่ได้สัดส่วนตามโจทย์",
-          variants: [{ f: 50 }, { f: 60 }, { f: 75 }, { f: 90 }],
+          variants: QV["bu-wood-oil"],
         },
         {
           id: "bu-b24",
@@ -1273,7 +1159,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `ทำให้อะลูมิเนียมจมโดยมีแรงพยุง ${fmt(p.B)} N`,
           constraint: "ภายใน 40 วินาทีหลังกดรีเซ็ต",
           hint: "B = ρของเหลว × g × V เลือกของเหลวและปริมาตรที่ให้แรงพยุงตามโจทย์",
-          variants: [{ B: 2.4 }, { B: 1.6 }, { B: 3 }, { B: 1.2 }, { B: 3.6 }],
+          variants: QV["bu-b24"],
         },
       ],
     },
@@ -1316,13 +1202,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยกกล่องตามมวลและความสูงที่กำหนด",
           vtitle: (p) => `ยกกล่อง ${p.m} kg ขึ้นสูง ${p.h} m`,
           hint: "เลือกโหมดยก ตั้งมวลและระยะเป้าหมาย (ความสูง) ตามโจทย์ แล้วกดเริ่ม ดูว่างานเท่ากับ mg × h",
-          variants: [
-            { m: 10, h: 2 },
-            { m: 5, h: 4 },
-            { m: 10, h: 1 },
-            { m: 2, h: 5 },
-            { m: 5, h: 2 },
-          ],
+          variants: QV["wk-lift-h"],
         },
       ],
     },
@@ -1341,7 +1221,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ดันกำแพงแต่กำแพงไม่ขยับ",
           vtitle: (p) => `ดันกำแพงด้วยแรง ${p.F} N แล้วดูว่างานเป็นเท่าใด`,
           hint: "เลือก \"ดันกำแพง\" ตั้งแรงตามโจทย์ แล้วกดเริ่ม ออกแรงมากแต่ระยะทาง s = 0 งานจึงเป็น 0",
-          variants: [{ F: 40 }, { F: 60 }, { F: 80 }, { F: 100 }],
+          variants: QV["wk-wall"],
         },
       ],
     },
@@ -1428,13 +1308,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: งานจากการผลักตามโจทย์",
           vtitle: (p) => `ยืนยัน: ผลัก ${p.F} N ไป ${p.s} m`,
           hint: "เลือกโหมดผลัก ตั้งแรงและระยะเป้าหมายตามโจทย์ แล้วกดเริ่ม เทียบงานกับที่คำนวณ",
-          variants: [
-            { F: 30, s: 4 },
-            { F: 50, s: 2 },
-            { F: 40, s: 5 },
-            { F: 70, s: 4 },
-            { F: 90, s: 2 },
-          ],
+          variants: QV["wk-c1"],
         },
         {
           id: "wk-c2",
@@ -1442,13 +1316,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           title: "ยืนยัน: งานจากการยกตามโจทย์",
           vtitle: (p) => `ยืนยัน: ยกกล่อง ${p.m} kg ขึ้น ${p.h} m`,
           hint: "เลือกโหมดยก ตั้งมวลและระยะเป้าหมายตามโจทย์ แล้วกดเริ่ม เทียบงานกับที่คำนวณ",
-          variants: [
-            { m: 5, h: 2 },
-            { m: 2, h: 4 },
-            { m: 10, h: 5 },
-            { m: 5, h: 5 },
-            { m: 10, h: 2 },
-          ],
+          variants: QV["wk-c2"],
         },
       ],
     },
@@ -1463,13 +1331,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `ทำงาน ${p.W} J ด้วยการผลัก`,
           constraint: (p) => `ภายใน 30 วินาทีหลังกดรีเซ็ต และแรงผลักไม่เกิน ${p.max} N`,
           hint: "W = F × s ถ้าแรงถูกจำกัด ต้องผลักไกลเท่าใดจึงได้งานตามเป้าหมาย",
-          variants: [
-            { W: 200, max: 40 },
-            { W: 240, max: 60 },
-            { W: 180, max: 90 },
-            { W: 160, max: 40 },
-            { W: 300, max: 60 },
-          ],
+          variants: QV["wk-p1"],
         },
         {
           id: "wk-p2",
@@ -1477,12 +1339,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `ถือกล่องเดิน ${p.s} m ด้วยแรง ${p.F} N แต่ได้งาน 0 J`,
           constraint: "ภายใน 30 วินาทีหลังกดรีเซ็ต",
           hint: "แรงที่ตั้งฉากกับการเคลื่อนที่ไม่ทำงาน",
-          variants: [
-            { F: 60, s: 4 },
-            { F: 80, s: 5 },
-            { F: 100, s: 5 },
-            { F: 100, s: 4 },
-          ],
+          variants: QV["wk-p2"],
         },
         {
           id: "wk-p3",
@@ -1490,7 +1347,7 @@ export const LEVELS: Record<StageId, QuestLevel[]> = {
           vtitle: (p) => `ยกกล่องให้ทำงาน ${p.W} J`,
           constraint: "ภายใน 30 วินาทีหลังกดรีเซ็ต",
           hint: "W = mg × h เลือกมวลและความสูงที่คูณกันได้ตามเป้าหมาย",
-          variants: [{ W: 200 }, { W: 250 }, { W: 400 }, { W: 500 }, { W: 100 }],
+          variants: QV["wk-p3"],
         },
       ],
     },
@@ -1603,13 +1460,14 @@ export function resolveLevel(stage: StageId, levelIndex: number): ResolvedLevel 
   if (table) {
     // สลับลำดับตัวเลือกคำถามสรุปตาราง ต่อผู้เล่น
     const rng = variantRng("table", table.mcqQuestId);
-    const order = shuffle(rng, table.question.options.map((_, i) => i));
+    const question = table.vquestion ? table.vquestion(getQuestParams(table.mcqQuestId)) : table.question;
+    const order = shuffle(rng, question.options.map((_, i) => i));
     table = {
       ...table,
       question: {
-        ...table.question,
-        options: order.map((i) => table!.question.options[i]),
-        correct: order.indexOf(table.question.correct),
+        ...question,
+        options: order.map((i) => question.options[i]),
+        correct: order.indexOf(question.correct),
       },
     };
   }

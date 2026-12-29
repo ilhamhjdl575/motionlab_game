@@ -68,10 +68,25 @@ V("nf-left-acc2").forEach(({ m, a }) => (!nfChips(m * a, 3) ? bad(`nf-left-acc2 
 V("nf-acc6").forEach(({ m, a }) => (!nfChips(m * a, 3) ? bad(`nf-acc6 ${m},${a}`) : 0));
 V("nf-sub").forEach(({ D }) => (!nfChips(D, 6) ? bad(`nf-sub ${D}`) : 0));
 
+V("nf-balance-big").forEach(({ B }) => (B % 10 === 0 && B > 0 ? 0 : bad(`nf-balance-big ${B}`)));
+V("nf-same-big").forEach(({ T }) => (T % 10 === 0 ? 0 : bad(`nf-same-big ${T}`)));
+V("nf-multi").forEach(({ n }) => {
+  // ต้องมีชิปสองฝั่งรวม n ก้อน ผลรวมเท่ากัน แต่ส่วนประกอบไม่เหมือนกัน
+  const sides: number[][] = [];
+  const build = (cur: number[], min: number) => {
+    if (cur.length) sides.push(cur);
+    if (cur.length < n - 1) [10, 20, 50].filter((f) => f >= min).forEach((f) => build([...cur, f], f));
+  };
+  build([], 0);
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  const ok = sides.some((a) => sides.some((b) => a.length + b.length === n && sum(a) === sum(b) && a.join() !== b.join()));
+  if (!ok) bad(`nf-multi ${n}`);
+});
+
 // friction
 const fk = (m: number, s: number) => SURF_MUK[s] * m * 10;
 V("fr-const-wood").concat(V("fr-const-sand")).forEach(({ m, s }) => {
-  if (![5, 10, 20].includes(m)) bad(`fr-const m=${m}`);
+  if (![5, 10, 15, 20, 25, 30].includes(m)) bad(`fr-const m=${m}`);
   if (!isMult(fk(m, s), forceStep) || fk(m, s) < forceStep) bad(`fr-const ${m},${s}: f_k=${fk(m, s)} ตั้งไม่ได้`);
 });
 V("fr-min-sand").concat(V("fr-min-ice")).forEach(({ m, s }) => {
@@ -96,7 +111,7 @@ V("bu-b24").forEach(({ B }) => {
   const ok = LIQ_RHO.some((lr) => [100, 200, 300].some((v) => near(lr * v * 0.01, B, 1e-6)));
   if (!ok) bad(`bu-b24 ${B}`);
 });
-V("bu-p20").forEach(({ h }) => (isMult(h, 5) && h <= 30 ? 0 : bad(`bu-p20 ${h}`)));
+V("bu-p20").forEach(({ h }) => (Number.isInteger(h) && h >= 1 && h <= 30 ? 0 : bad(`bu-p20 ${h}`)));
 
 // moments
 const FORCES = [10, 20, 30, 40, 50, 60];
@@ -152,6 +167,10 @@ V("wk-p3").forEach(({ W }) => {
   if (!ok) bad(`wk-p3 ${W}`);
 });
 V("wk-wall").forEach(({ F }) => (wForce(F) ? 0 : bad(`wk-wall ${F}`)));
+
+// ---------- จำนวนชุดต่อภารกิจ ----------
+const counts = (Object.values(QUESTS).flat().filter((q) => q.variants)).map((q) => ({ id: q.id, n: q.variants!.length }));
+console.log("จำนวนชุดตัวเลขต่อภารกิจ: " + counts.map((c) => `${c.id}=${c.n}`).join(" "));
 
 // ---------- maps ----------
 const bfs = (L: (typeof MAP_LAYOUTS)[number]) => {

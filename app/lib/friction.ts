@@ -115,7 +115,7 @@ export function setFrictionForce(f: number): void {
 
 export function setFrictionMass(m: number): void {
   frState.mass = m;
-  [5, 10, 20].forEach((x) => {
+  [5, 10, 15, 20, 25, 30].forEach((x) => {
     document.getElementById("fr-mass-btn-" + x)?.classList.toggle("active", x === m);
   });
 }

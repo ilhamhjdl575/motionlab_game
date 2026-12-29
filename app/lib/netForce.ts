@@ -360,7 +360,7 @@ function trackQuests(netF: number, acc: number, dt: number): void {
 
   // ด่านย่อย 1: แรงสมดุล
   if (netF === 0 && L > 0) award("nf-balance");
-  if (netF === 0 && L >= 50) award("nf-balance-big");
+  if (netF === 0 && L >= getQuestParams("nf-balance-big").B) award("nf-balance-big");
 
   // ด่านย่อย 2: แรงทิศเดียวกัน (อีกฝั่งไม่มีแรง)
   if (L === 0 && chips("right") >= 2 && R >= 40 && vel >= 0.3) award("nf-same-dir");
@@ -391,7 +391,7 @@ function trackQuests(netF: number, acc: number, dt: number): void {
   if (mass === a15.m && Math.abs(netF - a15.F) < 1e-9) award("nf-acc15");
 
   // ด่านย่อย 8: ปริศนาจำกัดเงื่อนไข
-  if (netF === 0 && totalChips() === 5 && !sameComposition()) award("nf-multi");
+  if (netF === 0 && totalChips() === getQuestParams("nf-multi").n && !sameComposition()) award("nf-multi");
   const la = getQuestParams("nf-left-acc2");
   if (mass === la.m && Math.abs(acc + la.a) < 1e-9 && totalChips() <= 3) {
     award("nf-left-acc2");

@@ -16,7 +16,7 @@ interface FrictionLabProps {
   isActive: boolean;
 }
 
-const MASS_OPTIONS = [5, 10, 20] as const;
+const MASS_OPTIONS = [5, 10, 15, 20, 25, 30] as const;
 const SURFACE_KEYS: SurfaceKey[] = ["ice", "wood", "sand"];
 
 export function FrictionLab({ isActive }: FrictionLabProps) {
