@@ -65,9 +65,12 @@ export function AuthStartModal({
     }
   };
 
-  const handleNewGuest = () => {
+  const handleNewGuest = async () => {
     setError(null);
-    startFreshGuest();
+    setBusy(true);
+    const started = await startFreshGuest();
+    setBusy(false);
+    if (!started) return;
     setAuthType("guest");
     setStep("name");
   };
@@ -204,7 +207,7 @@ export function AuthStartModal({
                   type="button"
                   className="btn btn-green"
                   disabled={busy}
-                  onClick={handleNewGuest}
+                  onClick={() => void handleNewGuest()}
                   style={{ width: "100%", justifyContent: "center", padding: "10px 14px" }}
                 >
                   ▶ เริ่มเล่นใหม่แบบ Guest

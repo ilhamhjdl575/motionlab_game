@@ -8,15 +8,18 @@ import { bumpRound, setRound } from "@/app/lib/variant";
 import { clearStars, replaceStars } from "@/app/lib/stars";
 import { clearBosses, replaceBosses } from "@/app/lib/bossStore";
 import { replaceStreak } from "@/app/lib/streak";
+import { confirmDialog } from "@/app/lib/notify";
 import {
   clearOutbox,
   fetchPlayerProfile,
   fetchPlayerSnapshot,
   fetchServerProgress,
   getApiUrl,
+  getPendingOps,
   getPlayerId,
   loginWithGoogleToken,
   parseTransferInput,
+  pumpOutbox,
   resetServerProgress,
   resolveTransferCode,
   saveLevel,
@@ -288,6 +291,23 @@ export function useProfile(): LocalProfile {
   return useMemo(() => JSON.parse(raw) as LocalProfile, [raw]);
 }
 
+const SWITCH_CANCELLED = "ยกเลิกแล้ว ข้อมูลของผู้เล่นเดิมยังอยู่ในเครื่องนี้";
+
+/**
+ * ก่อนเปลี่ยนผู้เล่น: ส่งข้อมูลที่ค้างของผู้เล่นเดิมขึ้นเซิร์ฟเวอร์ให้หมดก่อน
+ * ถ้าส่งไม่ได้จะถามผู้เล่น คืน false เมื่อเลือกไม่เปลี่ยน
+ */
+async function flushBeforeSwitch(): Promise<boolean> {
+  if (getPendingOps().length === 0) return true;
+  if (await pumpOutbox()) return true;
+  return confirmDialog({
+    title: "มีข้อมูลที่ยังไม่ได้ส่ง",
+    text: "ความคืบหน้าล่าสุดของผู้เล่นเดิมยังส่งขึ้นเซิร์ฟเวอร์ไม่ได้ ถ้าเปลี่ยนผู้เล่นตอนนี้ ข้อมูลส่วนนั้นจะหายถาวร",
+    confirmText: "เปลี่ยนผู้เล่นเลย",
+    cancelText: "ยังไม่เปลี่ยน",
+  });
+}
+
 /**
  * สลับรหัสผู้เล่นไปยังอุปกรณ์เดิม (รองรับรหัสสั้น 8 หลัก, UUID หรือลิงก์)
  * โดยดึงความคืบหน้าจากเซิร์ฟเวอร์มาก่อน แล้วค่อยแทนที่ข้อมูลในเครื่อง
@@ -320,6 +340,8 @@ export async function switchPlayerAccount(
     targetPlayerId = target.id;
   }
 
+  if (!(await flushBeforeSwitch())) return { ok: false, message: SWITCH_CANCELLED };
+
   const [snapshot, profile] = await Promise.all([
     fetchPlayerSnapshot(targetPlayerId),
     fetchPlayerProfile(targetPlayerId),
@@ -340,6 +362,7 @@ export async function switchPlayerAccount(
   replaceStreak(snapshot.rewards?.streak);
   setRound(snapshot.round);
   resetLevelState();
+  resetQuizState();
   setStoredProfile({
     fullName: profile?.fullName ?? null,
     authType: profile?.authType ?? "guest",
@@ -352,6 +375,8 @@ export async function switchPlayerAccount(
 export async function completeGoogleLogin(
   idToken: string
 ): Promise<{ ok: true; needsName: boolean } | { ok: false; message: string }> {
+  if (!(await flushBeforeSwitch())) return { ok: false, message: SWITCH_CANCELLED };
+
   const authRes = await loginWithGoogleToken(idToken);
   if (authRes.kind === "rejected") {
     return {
@@ -377,6 +402,7 @@ export async function completeGoogleLogin(
   replaceBosses(bosses);
   replaceStreak(streak);
   resetLevelState();
+  resetQuizState();
   // รอบการสุ่มของบัญชีนี้ (ดึงจากเซิร์ฟเวอร์ ไม่ทิ้งไว้เป็นของบัญชีเดิม)
   void fetchServerProgress().then((p) => {
     if (p && typeof p.round === "number") setRound(p.round);
@@ -397,19 +423,19 @@ export async function saveFullName(
   const trimmed = fullName.trim();
   if (!trimmed) return false;
   getPlayerId(); // ensure playerId exists
-  const res = await savePlayerProfile(trimmed, authType);
   const current = getStoredProfile();
   setStoredProfile({
     fullName: trimmed,
     authType,
     email: current.email ?? null,
   });
-  return res !== null;
+  return savePlayerProfile(trimmed, authType);
 }
 
-/** เริ่มเล่นแบบ Guest ใหม่บนเครื่อง */
-export function startFreshGuest(): void {
-  if (typeof window === "undefined") return;
+/** เริ่มเล่นแบบ Guest ใหม่บนเครื่อง คืน false เมื่อผู้เล่นเลือกไม่เปลี่ยน */
+export async function startFreshGuest(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  if (!(await flushBeforeSwitch())) return false;
   const newId = crypto.randomUUID();
   clearOutbox();
   setPlayerId(newId);
@@ -419,7 +445,10 @@ export function startFreshGuest(): void {
   clearStars();
   clearBosses();
   replaceStreak(null);
+  setRound(0);
   resetLevelState();
+  resetQuizState();
   setStoredProfile({ fullName: null, authType: "guest", email: null });
   window.dispatchEvent(new CustomEvent(PROGRESS_UPDATED_EVENT));
+  return true;
 }

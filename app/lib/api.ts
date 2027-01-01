@@ -232,16 +232,15 @@ export function fetchPlayerProfile(id: string): Promise<PlayerProfile | null> {
   return call<PlayerProfile>("GET", `/api/players/${id}/profile`);
 }
 
-export function savePlayerProfile(
+/** บันทึกชื่อผ่าน outbox (ส่งซ้ำเองเมื่อกลับมาออนไลน์) คืน true เมื่อส่งถึงเซิร์ฟเวอร์แล้ว */
+export async function savePlayerProfile(
   fullName: string,
   authType: "guest" | "google"
-): Promise<{ playerId: string; fullName: string } | null> {
-  const id = getPlayerId();
-  if (!id) return Promise.resolve(null);
-  return call<{ playerId: string; fullName: string }>("PUT", `/api/players/${id}/profile`, {
-    fullName,
-    authType,
-  });
+): Promise<boolean> {
+  if (!getPlayerId()) return false;
+  enqueue({ t: "profile", fullName, authType });
+  await pumpOutbox();
+  return !getPendingOps().some((o) => o.t === "profile");
 }
 
 export interface GoogleAuthResponse {
@@ -289,6 +288,7 @@ export type OutboxOp =
   | { t: "stars"; stage: number; level: number; stars: number }
   | { t: "streak"; last: string; count: number }
   | { t: "boss"; boss: string }
+  | { t: "profile"; fullName: string; authType: "guest" | "google" }
   | { t: "reset" };
 type StoredOp = OutboxOp & { id: string };
 
@@ -327,9 +327,11 @@ export function clearOutbox(): void {
 }
 
 function enqueue(op: OutboxOp): void {
-  if (typeof window === "undefined" || isTeacherMode() || !getPlayerId()) return;
-  // รีเซ็ตล้างทุกอย่างบนเซิร์ฟเวอร์ รายการเขียนก่อนหน้าที่ยังค้างจึงไม่มีความหมายอีกต่อไป
-  const base = op.t === "reset" ? [] : readOutbox();
+  if (typeof window === "undefined" || !getPlayerId()) return;
+  // โหมดครูไม่ส่งความคืบหน้า แต่ชื่อเป็นของผู้เล่นในเครื่องเสมอ จึงยังต้องส่ง
+  if (isTeacherMode() && op.t !== "profile") return;
+  // รีเซ็ตล้างความคืบหน้าทั้งหมดบนเซิร์ฟเวอร์ รายการที่ค้างก่อนหน้าจึงไม่มีความหมายอีกต่อไป (ยกเว้นชื่อ ซึ่งรีเซ็ตไม่ลบ)
+  const base = op.t === "reset" ? readOutbox().filter((o) => o.t === "profile") : readOutbox();
   writeOutbox([...base, { ...op, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8) }]);
   void pumpOutbox();
 }
@@ -370,6 +372,8 @@ function runOp(op: OutboxOp): Promise<RequestResult<unknown>> {
       return request("PUT", `/api/players/${id}/bosses/${encodeURIComponent(op.boss)}`);
     case "streak":
       return request("PUT", `/api/players/${id}/streak`, { last: op.last, count: op.count });
+    case "profile":
+      return request("PUT", `/api/players/${id}/profile`, { fullName: op.fullName, authType: op.authType });
     case "reset":
       return request("DELETE", `/api/players/${id}/progress`);
   }

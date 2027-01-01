@@ -68,6 +68,7 @@ export function ProgressSync() {
       running = true;
       try {
         if (!(await pumpOutbox())) return;
+        const playerId = getPlayerId();
 
         const [progress, levels, quests] = await Promise.all([
           fetchServerProgress(),
@@ -75,6 +76,8 @@ export function ProgressSync() {
           fetchServerQuests(),
         ]);
         if (!progress || !levels || !quests) return;
+        // เปลี่ยนผู้เล่นระหว่างดึงข้อมูล → ข้อมูลชุดนี้เป็นของคนเก่า ห้ามทับของคนใหม่
+        if (getPlayerId() !== playerId) return;
 
         // รายการที่เพิ่งเกิดระหว่างดึงข้อมูลยังไม่ถึงเซิร์ฟเวอร์ → ซ้อนทับไว้ไม่ให้หาย
         const pending = getPendingOps();
@@ -125,7 +128,7 @@ export function ProgressSync() {
         }
         // ดาว/streak: ผสาน (ไม่ใช่แทนที่) เพราะดาวเดิมเคยเก็บในเครื่องอย่างเดียว; ถ้าถูกรีเซ็ตจากเครื่องอื่นให้ล้างดาวด้วย
         const rewards = await fetchRewards();
-        if (rewards) {
+        if (rewards && getPlayerId() === playerId) {
           if (hadLocal && stageSet.size === 0 && levelSet.size === 0 && questSet.size === 0) {
             clearStars();
             clearBosses();
